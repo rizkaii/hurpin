@@ -1,14 +1,6 @@
 // Sound utility - plays audio from asset paths
 // When real audio files are added, this will work automatically
 
-let audioContext: AudioContext | null = null;
-
-function getAudioContext(): AudioContext {
-  if (!audioContext) {
-    audioContext = new AudioContext();
-  }
-  return audioContext;
-}
 
 export async function playSound(src: string): Promise<void> {
   try {

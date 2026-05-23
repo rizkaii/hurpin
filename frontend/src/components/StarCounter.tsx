@@ -9,6 +9,7 @@ export default function StarCounter() {
   useEffect(() => {
     const progress = getProgress();
     setStars(progress.stars);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

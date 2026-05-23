@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getProgress as getLocalProgress, resetProgress } from '@/lib/progress';
-import { GameProgress } from '@/lib/types';
+import { GameProgress, Letter } from '@/lib/types';
 import { isLoggedIn, getToken, getActiveChildId, logout } from '@/lib/auth';
 import { getProgress as getRemoteProgress, syncProgress, ProgressData } from '@/lib/api';
 
@@ -17,7 +17,7 @@ export default function ParentPage() {
   useEffect(() => {
     setProgress(getLocalProgress());
     setLoggedIn(isLoggedIn());
-  }, []);
+  }, [getLocalProgress, isLoggedIn]);
 
   const handleSync = async () => {
     const token = getToken();
@@ -36,8 +36,8 @@ export default function ParentPage() {
       };
       await syncProgress(token, childId, data);
       setSyncMessage('✅ Progress berhasil disinkronkan!');
-    } catch (err: any) {
-      setSyncMessage(`❌ Gagal sync: ${err.message}`);
+    } catch (err: unknown) {
+      setSyncMessage(`❌ Gagal sync: ${err instanceof Error ? err.message : 'Unknown error'}`);
     } finally {
       setSyncing(false);
     }
@@ -241,7 +241,7 @@ export default function ParentPage() {
               <span
                 key={letter}
                 className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold uppercase
-                  ${progress.lettersLearned.includes(letter as any)
+                  ${progress.lettersLearned.includes(letter as Letter)
                     ? 'bg-purple-100 text-purple-700 border-2 border-purple-300'
                     : 'bg-gray-100 text-gray-400 border-2 border-gray-200'
                   }
