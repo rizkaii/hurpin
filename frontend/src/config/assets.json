@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "description": "Asset mapping untuk aplikasi Hurpin. Ganti path dengan asset asli dari designer."
+  },
+  "character": {
+    "mascot": "/assets/characters/mascot-placeholder.svg",
+    "mascotHappy": "/assets/characters/mascot-happy-placeholder.svg",
+    "mascotSad": "/assets/characters/mascot-sad-placeholder.svg"
+  },
+  "letters": {
+    "a": { "image": "/assets/letters/a.svg", "sound": "/assets/sounds/a.mp3", "word": "apel", "wordImage": "/assets/letters/apel.svg" },
+    "b": { "image": "/assets/letters/b.svg", "sound": "/assets/sounds/b.mp3", "word": "bola", "wordImage": "/assets/letters/bola.svg" },
+    "c": { "image": "/assets/letters/c.svg", "sound": "/assets/sounds/c.mp3", "word": "ceri", "wordImage": "/assets/letters/ceri.svg" },
+    "d": { "image": "/assets/letters/d.svg", "sound": "/assets/sounds/d.mp3", "word": "dadu", "wordImage": "/assets/letters/dadu.svg" },
+    "e": { "image": "/assets/letters/e.svg", "sound": "/assets/sounds/e.mp3", "word": "elang", "wordImage": "/assets/letters/elang.svg" },
+    "f": { "image": "/assets/letters/f.svg", "sound": "/assets/sounds/f.mp3", "word": "foto", "wordImage": "/assets/letters/foto.svg" },
+    "g": { "image": "/assets/letters/g.svg", "sound": "/assets/sounds/g.mp3", "word": "gajah", "wordImage": "/assets/letters/gajah.svg" },
+    "h": { "image": "/assets/letters/h.svg", "sound": "/assets/sounds/h.mp3", "word": "hari", "wordImage": "/assets/letters/hari.svg" },
+    "i": { "image": "/assets/letters/i.svg", "sound": "/assets/sounds/i.mp3", "word": "ikan", "wordImage": "/assets/letters/ikan.svg" },
+    "j": { "image": "/assets/letters/j.svg", "sound": "/assets/sounds/j.mp3", "word": "jambu", "wordImage": "/assets/letters/jambu.svg" },
+    "k": { "image": "/assets/letters/k.svg", "sound": "/assets/sounds/k.mp3", "word": "kucing", "wordImage": "/assets/letters/kucing.svg" },
+    "l": { "image": "/assets/letters/l.svg", "sound": "/assets/sounds/l.mp3", "word": "lebah", "wordImage": "/assets/letters/lebah.svg" },
+    "m": { "image": "/assets/letters/m.svg", "sound": "/assets/sounds/m.mp3", "word": "mango", "wordImage": "/assets/letters/mango.svg" },
+    "n": { "image": "/assets/letters/n.svg", "sound": "/assets/sounds/n.mp3", "word": "nanas", "wordImage": "/assets/letters/nanas.svg" },
+    "o": { "image": "/assets/letters/o.svg", "sound": "/assets/sounds/o.mp3", "word": "onta", "wordImage": "/assets/letters/onta.svg" },
+    "p": { "image": "/assets/letters/p.svg", "sound": "/assets/sounds/p.mp3", "word": "panda", "wordImage": "/assets/letters/panda.svg" },
+    "q": { "image": "/assets/letters/q.svg", "sound": "/assets/sounds/q.mp3", "word": "quran", "wordImage": "/assets/letters/quran.svg" },
+    "r": { "image": "/assets/letters/r.svg", "sound": "/assets/sounds/r.mp3", "word": "rusa", "wordImage": "/assets/letters/rusa.svg" },
+    "s": { "image": "/assets/letters/s.svg", "sound": "/assets/sounds/s.mp3", "word": "sapi", "wordImage": "/assets/letters/sapi.svg" },
+    "t": { "image": "/assets/letters/t.svg", "sound": "/assets/sounds/t.mp3", "word": "topi", "wordImage": "/assets/letters/topi.svg" },
+    "u": { "image": "/assets/letters/u.svg", "sound": "/assets/sounds/u.mp3", "word": "ular", "wordImage": "/assets/letters/ular.svg" },
+    "v": { "image": "/assets/letters/v.svg", "sound": "/assets/sounds/v.mp3", "word": "vas", "wordImage": "/assets/letters/vas.svg" },
+    "w": { "image": "/assets/letters/w.svg", "sound": "/assets/sounds/w.mp3", "word": "wortel", "wordImage": "/assets/letters/wortel.svg" },
+    "x": { "image": "/assets/letters/x.svg", "sound": "/assets/sounds/x.mp3", "word": "xilofon", "wordImage": "/assets/letters/xilofon.svg" },
+    "y": { "image": "/assets/letters/y.svg", "sound": "/assets/sounds/y.mp3", "word": "yoyo", "wordImage": "/assets/letters/yoyo.svg" },
+    "z": { "image": "/assets/letters/z.svg", "sound": "/assets/sounds/z.mp3", "word": "zebra", "wordImage": "/assets/letters/zebra.svg" }
+  },
+  "backgrounds": {
+    "home": "/assets/backgrounds/home-bg.svg",
+    "learn": "/assets/backgrounds/learn-bg.svg",
+    "game": "/assets/backgrounds/game-bg.svg"
+  },
+  "ui": {
+    "buttonPrimary": "/assets/ui/btn-primary.svg",
+    "buttonSecondary": "/assets/ui/btn-secondary.svg",
+    "star": "/assets/ui/star.svg",
+    "starEmpty": "/assets/ui/star-empty.svg"
+  }
+}

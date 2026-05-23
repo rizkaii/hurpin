@@ -1,0 +1,33 @@
+{
+  "colors": {
+    "primary": "#FF6B35",
+    "secondary": "#4ECDC4",
+    "accent": "#FFE66D",
+    "success": "#2ECC71",
+    "danger": "#E74C3C",
+    "background": "#FFF8F0",
+    "card": "#FFFFFF",
+    "text": "#2D3436",
+    "textLight": "#636E72",
+    "vowel": "#FF6B9D",
+    "consonant": "#4A90D9"
+  },
+  "fonts": {
+    "heading": "'Nunito', sans-serif",
+    "body": "'Nunito', sans-serif"
+  },
+  "borderRadius": {
+    "small": "8px",
+    "medium": "16px",
+    "large": "24px",
+    "full": "9999px"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+    "xxl": "48px"
+  }
+}

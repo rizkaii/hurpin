@@ -1,0 +1,164 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { getToken, isLoggedIn, setActiveChildId } from '@/lib/auth';
+import { getChildren, createChild, Child } from '@/lib/api';
+import Link from 'next/link';
+
+export default function ChildrenPage() {
+  const router = useRouter();
+  const [children, setChildren] = useState<Child[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [childName, setChildName] = useState('');
+  const [childAge, setChildAge] = useState(5);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isLoggedIn()) {
+      router.push('/parent/login');
+      return;
+    }
+    loadChildren();
+  }, [router]);
+
+  const loadChildren = async () => {
+    try {
+      const token = getToken()!;
+      const data = await getChildren(token);
+      setChildren(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateChild = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = getToken()!;
+      await createChild(token, childName, childAge);
+      setChildName('');
+      setChildAge(5);
+      setShowForm(false);
+      loadChildren();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const selectChild = (childId: string) => {
+    setActiveChildId(childId);
+    router.push('/parent');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-white rounded-2xl px-6 py-4 shadow-lg border-2 border-purple-100">
+          <p className="text-purple-600 font-bold">Memuat...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-4 pt-6">
+      <div className="flex items-center justify-between mb-5">
+        <Link
+          href="/parent"
+          className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-purple-200 text-purple-600 font-bold hover:bg-purple-50 transition-all"
+        >
+          ←
+        </Link>
+        <h1 className="text-lg font-extrabold text-purple-900">Profil Anak</h1>
+        <div className="w-10" />
+      </div>
+
+      {error && (
+        <p className="text-sm text-red-600 bg-red-50 px-4 py-3 rounded-2xl border-2 border-red-200 font-bold mb-4">{error}</p>
+      )}
+
+      {/* Children list */}
+      <div className="space-y-3 mb-4">
+        {children.length === 0 ? (
+          <div className="bg-white/70 rounded-2xl p-6 text-center border-2 border-purple-100 shadow-md">
+            <p className="text-gray-500 font-bold">Belum ada profil anak.</p>
+            <p className="text-sm text-gray-400 mt-1">Tambahkan profil anak untuk mulai tracking progress.</p>
+          </div>
+        ) : (
+          children.map((child) => (
+            <button
+              key={child.id}
+              onClick={() => selectChild(child.id)}
+              className="w-full bg-white rounded-2xl p-4 border-2 border-purple-100 hover:border-purple-400 shadow-md flex items-center gap-4 transition-all text-left hover:scale-[1.02]"
+            >
+              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-2xl border-2 border-purple-300">
+                👶
+              </div>
+              <div className="flex-1">
+                <p className="font-extrabold text-purple-800">{child.name}</p>
+                <p className="text-sm text-gray-500">{child.age} tahun</p>
+              </div>
+              <div className="bg-yellow-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-full border-b-2 border-yellow-600">
+                ⭐ {child.progress?.stars || 0}
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Add child form */}
+      {showForm ? (
+        <form onSubmit={handleCreateChild} className="bg-white rounded-2xl p-5 border-2 border-purple-200 shadow-lg space-y-3">
+          <h3 className="font-extrabold text-purple-800">Tambah Anak</h3>
+          <input
+            type="text"
+            value={childName}
+            onChange={(e) => setChildName(e.target.value)}
+            placeholder="Nama anak"
+            className="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none font-bold"
+            required
+          />
+          <div className="flex items-center gap-3">
+            <label className="text-sm font-extrabold text-purple-700">Usia:</label>
+            <input
+              type="number"
+              value={childAge}
+              onChange={(e) => setChildAge(Number(e.target.value))}
+              min={3}
+              max={10}
+              className="w-20 px-3 py-2 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none font-bold"
+            />
+            <span className="text-sm text-gray-500 font-bold">tahun</span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="flex-1 py-3 bg-purple-600 text-white rounded-2xl font-extrabold hover:bg-purple-700 transition-all border-b-4 border-purple-800"
+            >
+              Simpan
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="px-4 py-3 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200 transition-all"
+            >
+              Batal
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          onClick={() => setShowForm(true)}
+          className="w-full py-3 bg-purple-100 text-purple-700 rounded-2xl font-extrabold hover:bg-purple-200 transition-all border-2 border-purple-200 border-b-4 border-b-purple-400"
+        >
+          ➕ Tambah Anak
+        </button>
+      )}
+    </div>
+  );
+}

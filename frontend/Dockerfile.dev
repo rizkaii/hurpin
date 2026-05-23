@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────────────
+# Hurpin Frontend — DEVELOPMENT image
+# Purpose: install deps once at build time so the container
+#          starts instantly without re-running npm install.
+# Hot reload is handled by Docker volumes + WATCHPACK_POLLING.
+# ─────────────────────────────────────────────────────────────
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy only the dependency manifests first.
+# Docker caches this layer — npm install only re-runs when
+# package.json / package-lock.json actually change.
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Source files are NOT copied here — they come in via the
+# bind-mount volume defined in docker-compose.yml, so every
+# save on the host is immediately visible inside the container.
+
+EXPOSE 3000
+
+# Run Next.js in development mode (no build step)
+CMD ["npm", "run", "dev"]
