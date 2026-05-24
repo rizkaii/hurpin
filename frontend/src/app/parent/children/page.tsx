@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getToken, isLoggedIn, setActiveChildId } from '@/lib/auth';
-import { getChildren, createChild, Child } from '@/lib/api';
+import { getToken, isLoggedIn, setActiveChildId, getActiveChildId } from '@/lib/auth';
+import { getChildren, createChild, deleteChild, Child } from '@/lib/api';
 import Link from 'next/link';
 
 export default function ChildrenPage() {
@@ -14,6 +14,8 @@ export default function ChildrenPage() {
   const [childName, setChildName] = useState('');
   const [childAge, setChildAge] = useState(5);
   const [error, setError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Child | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn()) {
@@ -52,7 +54,26 @@ export default function ChildrenPage() {
 
   const selectChild = (childId: string) => {
     setActiveChildId(childId);
-    router.push('/parent');
+    router.push(`/parent/children/${childId}`);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const token = getToken()!;
+      await deleteChild(token, deleteTarget.id);
+      setChildren((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+      if (getActiveChildId() === deleteTarget.id) {
+        localStorage.removeItem('hurpin_active_child');
+      }
+      setDeleteTarget(null);
+    } catch (err: any) {
+      setDeleteTarget(null);
+      setError(err.message);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (loading) {
@@ -91,22 +112,33 @@ export default function ChildrenPage() {
           </div>
         ) : (
           children.map((child) => (
-            <button
+            <div
               key={child.id}
-              onClick={() => selectChild(child.id)}
-              className="w-full bg-white rounded-2xl p-4 border-2 border-purple-100 hover:border-purple-400 shadow-md flex items-center gap-4 transition-all text-left hover:scale-[1.02]"
+              className="w-full bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md flex items-center gap-4 transition-all"
             >
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-2xl border-2 border-purple-300">
-                👶
-              </div>
-              <div className="flex-1">
-                <p className="font-extrabold text-purple-800">{child.name}</p>
-                <p className="text-sm text-gray-500">{child.age} tahun</p>
-              </div>
-              <div className="bg-yellow-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-full border-b-2 border-yellow-600">
-                ⭐ {child.progress?.stars || 0}
-              </div>
-            </button>
+              <button
+                onClick={() => selectChild(child.id)}
+                className="flex-1 flex items-center gap-4 text-left hover:scale-[1.02] transition-all"
+              >
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-2xl border-2 border-purple-300">
+                  👶
+                </div>
+                <div className="flex-1">
+                  <p className="font-extrabold text-purple-800">{child.name}</p>
+                  <p className="text-sm text-gray-500">{child.age} tahun</p>
+                </div>
+                <div className="bg-yellow-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-full border-b-2 border-yellow-600">
+                  ⭐ {child.progress?.stars || 0}
+                </div>
+              </button>
+              <button
+                onClick={() => setDeleteTarget(child)}
+                className="w-10 h-10 flex items-center justify-center rounded-full text-red-400 hover:bg-red-50 hover:text-red-600 transition-all"
+                aria-label={`Hapus ${child.name}`}
+              >
+                🗑️
+              </button>
+            </div>
           ))
         )}
       </div>
@@ -158,6 +190,33 @@ export default function ChildrenPage() {
         >
           ➕ Tambah Anak
         </button>
+      )}
+
+      {/* Delete confirmation dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl border-2 border-red-100">
+            <p className="text-center font-bold text-gray-800 mb-4">
+              Yakin ingin menghapus profil {deleteTarget.name}?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                disabled={deleting}
+                className="flex-1 py-3 bg-red-500 text-white rounded-2xl font-extrabold hover:bg-red-600 transition-all border-b-4 border-red-700 disabled:opacity-50"
+              >
+                {deleting ? 'Menghapus...' : 'Hapus'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -85,6 +85,13 @@ export function getChild(token: string, childId: string) {
   return request<Child>(`/children/${childId}`, { token });
 }
 
+export function deleteChild(token: string, childId: string) {
+  return request<{ message: string }>(`/children/${childId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 // Progress
 export interface ProgressData {
   letters_learned: string[];

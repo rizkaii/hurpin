@@ -1,4 +1,5 @@
 import { GameProgress, Letter } from './types';
+import type { ProgressData } from '@/lib/api';
 
 const STORAGE_KEY = 'hurpin_progress';
 
@@ -60,4 +61,20 @@ export function recordQuizAnswer(correct: boolean): GameProgress {
 export function resetProgress(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(STORAGE_KEY);
+}
+
+export function mergeProgress(local: GameProgress, remote: ProgressData): GameProgress {
+  return {
+    lettersLearned: [...new Set([...local.lettersLearned, ...remote.letters_learned])] as Letter[],
+    lettersTraced: [...new Set([...local.lettersTraced, ...remote.letters_traced])] as Letter[],
+    quizCorrect: Math.max(local.quizCorrect, remote.quiz_correct),
+    quizTotal: Math.max(local.quizTotal, remote.quiz_total),
+    stars: Math.max(local.stars, remote.stars),
+  };
+}
+
+export function updateStars(stars: number): void {
+  const progress = getProgress();
+  progress.stars = stars;
+  saveProgress(progress);
 }

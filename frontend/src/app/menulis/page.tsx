@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
@@ -9,9 +9,38 @@ import { speakLetter } from '@/lib/sound';
 import TracingCanvas, { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { Letter } from '@/lib/types';
 
-type View = 'select' | 'draw';
+type View = 'select' | 'draw' | 'complete';
 type LCase = 'lower' | 'upper';
 type State = 'idle' | 'error' | 'success';
+
+const MENULIS_LOWER_KEY = 'hurpin_menulis_lower';
+const MENULIS_UPPER_KEY = 'hurpin_menulis_upper';
+
+function getStorageKey(lc: LCase): string {
+  return lc === 'lower' ? MENULIS_LOWER_KEY : MENULIS_UPPER_KEY;
+}
+
+function loadIndex(lc: LCase): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const stored = localStorage.getItem(getStorageKey(lc));
+    if (!stored) return 0;
+    const idx = parseInt(stored, 10);
+    return isNaN(idx) ? 0 : idx;
+  } catch {
+    return 0;
+  }
+}
+
+function saveIndex(lc: LCase, index: number): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(getStorageKey(lc), index.toString());
+}
+
+function resetIndex(lc: LCase): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(getStorageKey(lc));
+}
 
 export default function MenulisPage() {
   const [view, setView] = useState<View>('select');
@@ -25,10 +54,18 @@ export default function MenulisPage() {
   const allLetters = getAllLetters();
   const current = allLetters[currentIndex];
 
+  // Persist current position whenever it changes
+  useEffect(() => {
+    if (view === 'draw') {
+      saveIndex(letterCase, currentIndex);
+    }
+  }, [currentIndex, letterCase, view]);
+
   // ── Handlers ──────────────────────────────────────────────────────────────
   const startMode = (lc: LCase) => {
+    const savedIdx = loadIndex(lc);
     setLetterCase(lc);
-    setCurrentIndex(0);
+    setCurrentIndex(savedIdx);
     setDrawState('idle');
     setView('draw');
   };
@@ -58,11 +95,17 @@ export default function MenulisPage() {
   };
 
   const goNext = () => {
-    const next = (currentIndex + 1) % allLetters.length;
-    setCurrentIndex(next);
-    setDrawState('idle');
-    setErrorMsg('');
-    canvasRef.current?.clear();
+    const next = currentIndex + 1;
+    if (next >= allLetters.length) {
+      // All letters completed — show completion screen
+      resetIndex(letterCase);
+      setView('complete');
+    } else {
+      setCurrentIndex(next);
+      setDrawState('idle');
+      setErrorMsg('');
+      canvasRef.current?.clear();
+    }
   };
 
   const owlSrc = drawState === 'success'
@@ -163,11 +206,16 @@ export default function MenulisPage() {
                 </span>
                 <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kecil</span>
                 <span className="text-xs text-gray-500 font-semibold">a - z</span>
+                {loadIndex('lower') > 0 && (
+                  <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                    Lanjut huruf {allLetters[loadIndex('lower')]?.letter ?? 'a'} ({loadIndex('lower') + 1}/{allLetters.length})
+                  </span>
+                )}
                 <div
                   className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 3px 0 #4c1d95' }}
                 >
-                  Pilih!
+                  {loadIndex('lower') > 0 ? 'Lanjut!' : 'Pilih!'}
                 </div>
               </button>
 
@@ -185,14 +233,90 @@ export default function MenulisPage() {
                 </span>
                 <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kapital</span>
                 <span className="text-xs text-gray-500 font-semibold">A - Z</span>
+                {loadIndex('upper') > 0 && (
+                  <span className="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">
+                    Lanjut huruf {allLetters[loadIndex('upper')]?.letter.toUpperCase() ?? 'A'} ({loadIndex('upper') + 1}/{allLetters.length})
+                  </span>
+                )}
                 <div
                   className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', boxShadow: '0 3px 0 #1e3a8a' }}
                 >
-                  Pilih!
+                  {loadIndex('upper') > 0 ? 'Lanjut!' : 'Pilih!'}
                 </div>
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // PANEL C — Completion screen (all letters done)
+  // ════════════════════════════════════════════════════════════════════════════
+  if (view === 'complete') {
+    const caseLabel = letterCase === 'upper' ? 'Huruf Kapital' : 'Huruf Kecil';
+    return (
+      <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
+        <div className="absolute inset-0 z-0">
+          <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+        </div>
+
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-6 px-6">
+          {/* Celebration */}
+          <div className="text-[6rem] drop-shadow-2xl" style={{ animation: 'pop 0.3s ease-out' }}>🎉</div>
+
+          <Image
+            src="/assets/owl/owl_amazed.png"
+            alt="owl"
+            width={200}
+            height={200}
+            className="object-contain drop-shadow-2xl"
+            priority
+          />
+
+          <div
+            className="bg-white/95 rounded-3xl border-4 border-yellow-300 px-8 py-6 shadow-2xl text-center"
+            style={{ maxWidth: 420, fontFamily: '"Nunito", sans-serif' }}
+          >
+            <h2 className="text-2xl font-extrabold text-purple-700 mb-2">Hebat Sekali! 🌟</h2>
+            <p className="text-gray-700 font-bold text-base">
+              Kamu sudah menyelesaikan semua {caseLabel}!
+            </p>
+          </div>
+
+          <div className="flex gap-4">
+            {/* Reset — mulai ulang dari awal */}
+            <button
+              onClick={() => {
+                resetIndex(letterCase);
+                setCurrentIndex(0);
+                setDrawState('idle');
+                setView('draw');
+              }}
+              className="px-6 py-3 rounded-2xl text-white font-extrabold text-base transition-all active:scale-95 hover:brightness-110 shadow-xl"
+              style={{
+                background: 'linear-gradient(135deg,#f59e0b,#d97706)',
+                boxShadow: '0 5px 0 #92400e',
+                fontFamily: '"Nunito", sans-serif',
+              }}
+            >
+              🔄 Ulangi dari Awal
+            </button>
+
+            {/* Kembali ke pilihan */}
+            <button
+              onClick={() => { setView('select'); }}
+              className="px-6 py-3 rounded-2xl text-white font-extrabold text-base transition-all active:scale-95 hover:brightness-110 shadow-xl"
+              style={{
+                background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
+                boxShadow: '0 5px 0 #4c1d95',
+                fontFamily: '"Nunito", sans-serif',
+              }}
+            >
+              ← Kembali
+            </button>
           </div>
         </div>
       </div>
