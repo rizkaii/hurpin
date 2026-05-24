@@ -1,23 +1,86 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getProgress as getLocalProgress, resetProgress } from '@/lib/progress';
+import { getProgress as getLocalProgress, resetProgress, mergeProgress, saveProgress } from '@/lib/progress';
 import { GameProgress, Letter } from '@/lib/types';
-import { isLoggedIn, getToken, getActiveChildId, logout } from '@/lib/auth';
-import { getProgress as getRemoteProgress, syncProgress, ProgressData } from '@/lib/api';
+import { isLoggedIn, getToken, getActiveChildId, logout, getUser, setUser } from '@/lib/auth';
+import { getProgress as getRemoteProgress, syncProgress, getMe, ProgressData } from '@/lib/api';
 
 export default function ParentPage() {
+  const router = useRouter();
   const [progress, setProgress] = useState<GameProgress | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
+  const [userName, setUserName] = useState<string | null>(null);
+  const [loadingRemote, setLoadingRemote] = useState(false);
 
   useEffect(() => {
     setProgress(getLocalProgress());
     setLoggedIn(isLoggedIn());
-  }, [getLocalProgress, isLoggedIn]);
+
+    // Load cached user name from localStorage
+    const cachedUser = getUser();
+    if (cachedUser) {
+      setUserName(cachedUser.name);
+    }
+
+    // Refresh user profile from backend
+    if (isLoggedIn()) {
+      const token = getToken();
+      if (token) {
+        getMe(token)
+          .then((data) => {
+            setUser({ id: data.id, email: data.email, name: data.name });
+            setUserName(data.name);
+          })
+          .catch((err: unknown) => {
+            // Detect 401 errors by checking for token-related error messages from backend
+            const message = err instanceof Error ? err.message.toLowerCase() : '';
+            const isAuthError = message.includes('token') || message.includes('unauthorized');
+            if (isAuthError) {
+              logout();
+              router.push('/parent/login');
+            }
+            // On other errors: retain existing local user data, continue displaying dashboard
+          });
+
+        // Bidirectional progress sync: fetch remote and merge with local
+        const childId = getActiveChildId();
+        if (childId) {
+          setLoadingRemote(true);
+          getRemoteProgress(token, childId)
+            .then((remoteData) => {
+              const localProgress = getLocalProgress();
+              const merged = mergeProgress(localProgress, remoteData);
+              // Check if merged differs from local
+              const isDifferent =
+                merged.quizCorrect !== localProgress.quizCorrect ||
+                merged.quizTotal !== localProgress.quizTotal ||
+                merged.stars !== localProgress.stars ||
+                merged.lettersLearned.length !== localProgress.lettersLearned.length ||
+                merged.lettersTraced.length !== localProgress.lettersTraced.length ||
+                !merged.lettersLearned.every((l) => localProgress.lettersLearned.includes(l)) ||
+                !merged.lettersTraced.every((l) => localProgress.lettersTraced.includes(l));
+
+              if (isDifferent) {
+                saveProgress(merged);
+              }
+              setProgress(merged);
+            })
+            .catch(() => {
+              setSyncMessage('❌ Gagal mengambil progress dari server');
+            })
+            .finally(() => {
+              setLoadingRemote(false);
+            });
+        }
+      }
+    }
+  }, [router]);
 
   const handleSync = async () => {
     const token = getToken();
@@ -49,6 +112,17 @@ export default function ParentPage() {
   };
 
   if (!progress) return null;
+
+  if (loadingRemote) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-10 h-10 border-4 border-purple-300 border-t-purple-600 rounded-full mx-auto mb-3"></div>
+          <p className="text-sm font-bold text-purple-600">Mengambil progress dari server...</p>
+        </div>
+      </div>
+    );
+  }
 
   const learnedPercent = Math.round((progress.lettersLearned.length / 26) * 100);
   const tracedPercent = Math.round((progress.lettersTraced.length / 26) * 100);
@@ -91,7 +165,9 @@ export default function ParentPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                <span className="text-sm font-bold text-gray-700">Terhubung ke server</span>
+                <span className="text-sm font-bold text-gray-700">
+                  {userName ? `Halo, ${userName}` : 'Terhubung ke server'}
+                </span>
               </div>
               <div className="flex gap-2">
                 <button

@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import { Letter, QuizQuestion } from '@/lib/types';
 import { generateQuizQuestion, getAllLetters } from '@/lib/letters';
-import { recordQuizAnswer } from '@/lib/progress';
+import { recordQuizAnswer, updateStars } from '@/lib/progress';
 import { speakWord, speakLetter } from '@/lib/sound';
+import { getToken, getActiveChildId } from '@/lib/auth';
+import { recordQuiz } from '@/lib/api';
 
 interface QuizGameProps {
   onComplete?: (correct: boolean) => void;
@@ -38,7 +40,24 @@ export default function QuizGame({ onComplete }: QuizGameProps) {
     setSelected(answer);
     setShowResult(true);
     const isCorrect = answer === question.correctAnswer;
+
+    // Always save locally first
     recordQuizAnswer(isCorrect);
+
+    // Fire-and-forget backend sync if authenticated
+    const token = getToken();
+    const childId = getActiveChildId();
+    if (token && childId) {
+      recordQuiz(token, childId, question.correctAnswer, isCorrect)
+        .then((result) => {
+          updateStars(result.total_stars);
+        })
+        .catch(() => {
+          // Silent failure - local save already succeeded
+        });
+    }
+
+    // Score update and transition happen immediately regardless of API result
     setScore((prev) => ({
       correct: prev.correct + (isCorrect ? 1 : 0),
       total: prev.total + 1,
