@@ -10,7 +10,9 @@ export default function TentangPage() {
       style={{ background: 'linear-gradient(160deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%)' }}
     >
       <div className="absolute inset-0 z-0">
-        <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
+          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
+        </video>
       </div>
 
       <div className="relative z-10 flex items-center gap-3 px-4 py-3"

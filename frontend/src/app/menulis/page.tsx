@@ -44,7 +44,7 @@ export default function MenulisPage() {
   const handleError = (msg: string) => {
     setDrawState('error');
     setErrorMsg(msg);
-    setTimeout(() => setDrawState('idle'), 2800);
+    setTimeout(() => setDrawState('idle'), 4500);
   };
 
   const handleClear = () => {
@@ -76,8 +76,12 @@ export default function MenulisPage() {
 
   const bubbleColor =
     drawState === 'success' ? 'border-green-400 text-green-700' :
-      drawState === 'error' ? 'border-red-400   text-red-600' :
+      drawState === 'error' ? 'border-red-400 text-red-600' :
         'border-purple-200 text-gray-700';
+
+  const displayGlyph = letterCase === 'upper'
+    ? current.letter.toUpperCase()
+    : current.letter.toLowerCase();
 
   // ════════════════════════════════════════════════════════════════════════════
   // PANEL A — Case selection screen
@@ -86,15 +90,17 @@ export default function MenulisPage() {
     return (
       <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
         <div className="absolute inset-0 z-0">
-          <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+          <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
+            <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
+          </video>
         </div>
 
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between px-6 pt-4 pb-2 flex-shrink-0">
+        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
           <Link
             href="/"
-            className="w-13 h-13 flex items-center justify-center rounded-2xl text-white font-extrabold text-2xl shadow-xl transition-all active:scale-90 hover:brightness-110"
-            style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95', width: 52, height: 52 }}
+            className="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl text-white font-extrabold text-xl sm:text-2xl shadow-xl transition-all active:scale-90 hover:brightness-110"
+            style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
           >
             ←
           </Link>
@@ -103,62 +109,62 @@ export default function MenulisPage() {
             <span className="absolute -top-3 -left-5 text-yellow-300 text-lg pointer-events-none">✦</span>
             <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
             <div
-              className="px-10 py-3 rounded-2xl font-extrabold text-white text-xl sm:text-2xl shadow-xl"
+              className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
               style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
             >
               Belajar Menulis
             </div>
           </div>
 
-          <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain" />
+          <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain hidden sm:block" />
+          <div className="sm:hidden w-11" />
         </div>
 
         {/* Owl + cards */}
-        <div className="relative z-10 flex-1 flex items-center justify-center px-6 gap-8 pb-8">
+        <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-4 sm:gap-8 pb-6 sm:pb-8">
           {/* Owl */}
-          <div className="hidden sm:flex flex-col items-center gap-3 flex-shrink-0">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
             <div
-              className="bg-white/90 rounded-3xl border-2 border-purple-200 px-5 py-3 shadow-2xl font-extrabold text-gray-700 text-center text-base"
+              className="bg-white/90 rounded-3xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-3 shadow-2xl font-extrabold text-gray-700 text-center text-sm sm:text-base"
               style={{ fontFamily: '"Nunito", sans-serif' }}
             >
               Mau latihan<br />huruf apa?
-              <div className="absolute translate-y-full bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-2 border-r-2 border-purple-200 rotate-45 mt-1" />
             </div>
             <Image
               src="/assets/owl/owl_draw_teach.png"
               alt="owl"
               width={220}
               height={220}
-              className="object-contain drop-shadow-2xl"
+              className="object-contain drop-shadow-2xl w-[160px] h-[160px] sm:w-[220px] sm:h-[220px]"
               style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
               priority
             />
           </div>
 
           {/* Two choice cards */}
-          <div className="flex flex-col gap-5 flex-shrink-0">
-            <p className="text-center font-extrabold text-blue text-lg sm:text-xl drop-shadow-lg"
+          <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0">
+            <p className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-lg"
               style={{ fontFamily: '"Nunito", sans-serif' }}>
               Pilih jenis huruf yang ingin dipelajari:
             </p>
 
-            <div className="flex gap-5 justify-center">
+            <div className="flex gap-4 sm:gap-5 justify-center">
               {/* Lowercase */}
               <button
                 onClick={() => startMode('lower')}
-                className="group bg-white hover:bg-yellow-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-yellow-300 transition-all p-6 sm:p-8 flex flex-col items-center gap-3"
-                style={{ boxShadow: '0 8px 0 #d97706', minWidth: 180 }}
+                className="group bg-white hover:bg-yellow-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-yellow-300 transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3"
+                style={{ boxShadow: '0 8px 0 #d97706', minWidth: 140 }}
               >
                 <span
-                  className="text-purple-700 font-extrabold leading-none select-none"
-                  style={{ fontSize: 80, fontFamily: '"Nunito", sans-serif' }}
+                  className="text-purple-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
+                  style={{ fontFamily: '"Nunito", sans-serif' }}
                 >
                   a
                 </span>
-                <span className="font-extrabold text-gray-700 text-base">Huruf Kecil</span>
+                <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kecil</span>
                 <span className="text-xs text-gray-500 font-semibold">a - z</span>
                 <div
-                  className="mt-1 px-5 py-2 rounded-full text-white font-extrabold text-sm"
+                  className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 3px 0 #4c1d95' }}
                 >
                   Pilih!
@@ -168,19 +174,19 @@ export default function MenulisPage() {
               {/* Uppercase */}
               <button
                 onClick={() => startMode('upper')}
-                className="group bg-white hover:bg-blue-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-blue-300 transition-all p-6 sm:p-8 flex flex-col items-center gap-3"
-                style={{ boxShadow: '0 8px 0 #2563eb', minWidth: 180 }}
+                className="group bg-white hover:bg-blue-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-blue-300 transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3"
+                style={{ boxShadow: '0 8px 0 #2563eb', minWidth: 140 }}
               >
                 <span
-                  className="text-blue-700 font-extrabold leading-none select-none"
-                  style={{ fontSize: 80, fontFamily: '"Nunito", sans-serif' }}
+                  className="text-blue-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
+                  style={{ fontFamily: '"Nunito", sans-serif' }}
                 >
                   A
                 </span>
-                <span className="font-extrabold text-gray-700 text-base">Huruf Kapital</span>
+                <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kapital</span>
                 <span className="text-xs text-gray-500 font-semibold">A - Z</span>
                 <div
-                  className="mt-1 px-5 py-2 rounded-full text-white font-extrabold text-sm"
+                  className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', boxShadow: '0 3px 0 #1e3a8a' }}
                 >
                   Pilih!
@@ -196,105 +202,164 @@ export default function MenulisPage() {
   // ════════════════════════════════════════════════════════════════════════════
   // PANEL B — Tracing screen
   // ════════════════════════════════════════════════════════════════════════════
-  const displayGlyph = letterCase === 'upper'
-    ? current.letter.toUpperCase()
-    : current.letter.toLowerCase();
-
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
       <div className="absolute inset-0 z-0">
-        <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
+          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
+        </video>
       </div>
 
       {/* ── Header ── */}
-      <div className="relative z-10 flex items-center justify-between px-6 pt-4 pb-2 flex-shrink-0">
+      <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-2 sm:pt-4 pb-1 sm:pb-2 flex-shrink-0">
         <button
           onClick={() => { setView('select'); setDrawState('idle'); }}
-          className="flex items-center justify-center rounded-2xl text-white font-extrabold text-xl shadow-xl transition-all active:scale-90 hover:brightness-110"
-          style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95', width: 52, height: 52 }}
+          className="flex items-center justify-center rounded-2xl text-white font-extrabold text-lg sm:text-xl shadow-xl transition-all active:scale-90 hover:brightness-110 w-10 h-10 sm:w-[52px] sm:h-[52px]"
+          style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
         >
           ←
         </button>
 
         <div className="relative flex items-center justify-center">
-          <span className="absolute -top-3 -left-5 text-yellow-300 text-lg pointer-events-none">✦</span>
-          <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
-            className="px-10 py-3 rounded-2xl font-extrabold text-white text-xl sm:text-2xl shadow-xl"
+            className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
             style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
           >
-            Belajar Menulis
+            Menulis: <span className="text-2xl sm:text-3xl">{displayGlyph}</span>
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1">
-          <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain" />
           <span className="text-xs font-extrabold text-white bg-purple-600/70 px-2.5 py-0.5 rounded-full">
             {currentIndex + 1} / {allLetters.length}
           </span>
         </div>
       </div>
 
-      {/* ── Main ── */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 gap-4 sm:gap-6 pb-5">
+      {/* ── Main — responsive layout ── */}
+      <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 gap-4 sm:gap-6 pb-3 sm:pb-5 overflow-hidden">
 
-        {/* LEFT: Owl */}
-        <div className="flex flex-col items-center gap-2 flex-shrink-0">
-          {/* Speech bubble */}
+        {/* LEFT: Owl — mengecil di medium, hilang di mobile kecil */}
+        <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
           <div
-            className={`relative bg-white rounded-3xl border-2 px-4 py-3 shadow-2xl font-extrabold text-sm sm:text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-            style={{ maxWidth: 175, fontFamily: '"Nunito", sans-serif' }}
+            className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
+            style={{ maxWidth: 180, fontFamily: '"Nunito", sans-serif' }}
           >
             {speechMsg}
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-5 h-5 bg-white border-b-2 border-r-2 border-current rotate-45" />
           </div>
-
           <Image
             src={owlSrc}
             alt="owl"
-            width={210}
-            height={210}
-            className="object-contain drop-shadow-2xl transition-all duration-300"
+            width={320}
+            height={320}
+            className="object-contain drop-shadow-2xl transition-all duration-300 w-[180px] h-[180px] lg:w-[320px] lg:h-[320px]"
             style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
             priority
           />
         </div>
 
-        {/* CENTER: Canvas card */}
-        <div className="flex-1 flex flex-col items-center gap-3" style={{ maxWidth: 600 }}>
-          <div
-            className="w-full bg-white rounded-3xl overflow-hidden shadow-2xl relative"
-            style={{
-              border: '5px solid #fbbf24',
-              boxShadow: '0 8px 0 #d97706, 0 14px 36px rgba(0,0,0,0.18)',
-            }}
-          >
-            <div className="w-full" style={{ aspectRatio: '27/20' }}>
-              <TracingCanvas
-                ref={canvasRef}
-                letter={current.letter as Letter}
-                letterCase={letterCase}
-                onComplete={handleSuccess}
-                onError={handleError}
-              />
-            </div>
-          </div>
-
+        {/* CENTER: Canvas — dominan, di tengah */}
+        <div className="flex flex-col items-center gap-2 sm:gap-3 w-full md:w-auto" style={{ maxWidth: '680px' }}>
           {/* Hint text */}
           <p
-            className="text-gray-500 font-bold text-sm sm:text-base tracking-wide"
+            className="text-gray-600 font-bold text-sm sm:text-base tracking-wide"
             style={{ fontFamily: '"Nunito", sans-serif' }}
           >
-            tulis huruf{' '}
-            <span className="font-extrabold text-purple-700 text-xl">
+            Tulis huruf{' '}
+            <span className="font-extrabold text-purple-700 text-lg sm:text-xl">
               {displayGlyph}
             </span>{' '}
             berikut!
           </p>
+
+          {/* Canvas container — 4:3, responsive: full width di mobile, fixed height di desktop */}
+          <div
+            className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl relative w-full md:w-auto"
+            style={{
+              border: '4px solid #fbbf24',
+              boxShadow: '0 8px 0 #d97706, 0 14px 36px rgba(0,0,0,0.18)',
+              aspectRatio: '4/3',
+            }}
+          >
+            <TracingCanvas
+              ref={canvasRef}
+              letter={current.letter as Letter}
+              letterCase={letterCase}
+              onComplete={handleSuccess}
+              onError={handleError}
+            />
+          </div>
+
+          {/* Buttons — muncul di bawah canvas pada layar kecil (< md) */}
+          <div className="flex md:hidden gap-3 mt-2">
+            <button
+              onClick={handleClear}
+              className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl px-5 py-3"
+              style={{
+                background: 'linear-gradient(135deg,#92400e,#78350f)',
+                boxShadow: '0 5px 0 #451a03',
+                fontSize: 14,
+                fontFamily: '"Nunito", sans-serif',
+              }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+              </svg>
+              Ulangi
+            </button>
+
+            <button
+              onClick={handleCheck}
+              disabled={drawState === 'success'}
+              className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl disabled:opacity-50 px-5 py-3"
+              style={{
+                background: 'linear-gradient(135deg,#166534,#15803d)',
+                boxShadow: '0 5px 0 #14532d',
+                fontSize: 14,
+                fontFamily: '"Nunito", sans-serif',
+              }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+              </svg>
+              Cek
+            </button>
+
+            {drawState === 'success' && (
+              <button
+                onClick={goNext}
+                className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl px-5 py-3"
+                style={{
+                  background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
+                  boxShadow: '0 5px 0 #4c1d95',
+                  fontSize: 14,
+                  fontFamily: '"Nunito", sans-serif',
+                }}
+              >
+                <span className="text-lg">→</span>
+                Lanjut
+              </button>
+            )}
+          </div>
+
+          {/* Mobile: feedback notification */}
+          <div className="md:hidden">
+            {drawState !== 'idle' && (
+              <div
+                className={`font-extrabold px-5 py-2.5 rounded-2xl text-center border-2 text-sm ${
+                  drawState === 'success'
+                    ? 'bg-green-100 text-green-700 border-green-300'
+                    : 'bg-red-100 text-red-600 border-red-300'
+                }`}
+              >
+                {drawState === 'success' ? '🎉 Luar biasa! Bagus sekali!' : `❌ ${errorMsg}`}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* RIGHT: Buttons */}
-        <div className="flex flex-col gap-4 flex-shrink-0">
+        {/* RIGHT: Buttons — muncul di desktop (md+) */}
+        <div className="hidden md:flex flex-col gap-4 flex-shrink-0">
           {/* Ulangi */}
           <button
             onClick={handleClear}
@@ -303,7 +368,7 @@ export default function MenulisPage() {
             style={{
               background: 'linear-gradient(135deg,#92400e,#78350f)',
               boxShadow: '0 6px 0 #451a03',
-              width: 108, height: 108,
+              width: 110, height: 110,
               fontSize: 14,
               fontFamily: '"Nunito", sans-serif',
             }}
@@ -323,7 +388,7 @@ export default function MenulisPage() {
             style={{
               background: 'linear-gradient(135deg,#166534,#15803d)',
               boxShadow: '0 6px 0 #14532d',
-              width: 108, height: 108,
+              width: 110, height: 110,
               fontSize: 14,
               fontFamily: '"Nunito", sans-serif',
             }}
@@ -334,7 +399,7 @@ export default function MenulisPage() {
             Cek
           </button>
 
-          {/* Lanjut — ONLY shows after success */}
+          {/* Lanjut — hanya muncul setelah success */}
           {drawState === 'success' && (
             <button
               onClick={goNext}
@@ -342,10 +407,9 @@ export default function MenulisPage() {
               style={{
                 background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
                 boxShadow: '0 6px 0 #4c1d95',
-                width: 108, height: 84,
+                width: 110, height: 88,
                 fontSize: 14,
                 fontFamily: '"Nunito", sans-serif',
-                animation: 'pop 0.3s ease-out',
               }}
             >
               <span className="text-2xl">→</span>
@@ -358,7 +422,7 @@ export default function MenulisPage() {
       {/* Star overlay */}
       {showStar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-          <div className="text-[9rem] drop-shadow-2xl" style={{ animation: 'pop 0.3s ease-out' }}>⭐</div>
+          <div className="text-[7rem] sm:text-[9rem] drop-shadow-2xl" style={{ animation: 'pop 0.3s ease-out' }}>⭐</div>
         </div>
       )}
     </div>

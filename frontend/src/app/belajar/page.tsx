@@ -37,22 +37,22 @@ export default function BelajarPage() {
   };
 
   // ═══════════════════════════════════════════════
-  // PANEL 3 — Belajar Huruf Detail
+  // PANEL — Belajar Huruf Detail
   // ═══════════════════════════════════════════════
   if (view === 'huruf') {
     const isVowel = selectedLetter.category === 'vowel';
-    // Dot progress: show 7 dots, highlight current bucket
     const totalDots = 7;
     const activeDot = Math.min(Math.floor((currentIndex / allLetters.length) * totalDots), totalDots - 1);
 
     return (
       <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-        {/* Sky+grass background */}
         <div className="absolute inset-0 z-0">
-          <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+          <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
+            <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
+          </video>
         </div>
 
-        {/* ── Pink ribbon header ── */}
+        {/* ── Header ── */}
         <div className="relative z-10 flex items-center justify-center pt-2 pb-1 px-4">
           <button
             onClick={() => setView('menu')}
@@ -62,7 +62,7 @@ export default function BelajarPage() {
             ←
           </button>
           <div
-            className="px-10 py-2.5 rounded-full font-extrabold text-white text-base sm:text-lg shadow-lg"
+            className="px-8 sm:px-10 py-2.5 rounded-full font-extrabold text-white text-base sm:text-lg shadow-lg"
             style={{ background: 'linear-gradient(135deg, #f472b6, #ec4899)', boxShadow: '0 4px 0 #be185d' }}
           >
             Belajar Huruf
@@ -70,31 +70,33 @@ export default function BelajarPage() {
         </div>
 
         {/* ── Main area ── */}
-        <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 gap-3 sm:gap-5 pb-4">
+        <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-3 sm:px-6 gap-3 sm:gap-5 pb-4">
 
-          {/* Left: progress sidebar */}
-          <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
+          {/* Progress dots — horizontal on mobile, vertical on desktop */}
+          <div className="flex sm:flex-col items-center gap-1.5 flex-shrink-0">
             <span className="text-xs font-extrabold text-white bg-black/20 px-2 py-0.5 rounded-full">
               {currentIndex + 1}/{allLetters.length}
             </span>
-            {Array.from({ length: totalDots }).map((_, i) => (
-              <div
-                key={i}
-                className={`rounded-full transition-all ${i === activeDot ? 'w-3 h-3 bg-green-400 shadow-md' : 'w-2 h-2 bg-white/40'}`}
-              />
-            ))}
+            <div className="flex sm:flex-col gap-1">
+              {Array.from({ length: totalDots }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`rounded-full transition-all ${i === activeDot ? 'w-3 h-3 bg-green-400 shadow-md' : 'w-2 h-2 bg-white/40'}`}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Center: main white card */}
-          <div className="bg-white rounded-3xl shadow-2xl flex overflow-hidden"
-            style={{ width: '100%', maxWidth: 460, minHeight: 280 }}>
+          <div className="bg-white rounded-3xl shadow-2xl flex flex-col sm:flex-row overflow-hidden w-full"
+            style={{ maxWidth: 520, minHeight: 240 }}>
 
             {/* LEFT: Ini huruf */}
-            <div className="flex-1 flex flex-col items-center justify-between p-4 sm:p-6 border-r border-gray-100">
+            <div className="flex-1 flex flex-col items-center justify-between p-5 sm:p-6 border-b sm:border-b-0 sm:border-r border-gray-100">
               <p className="text-xs sm:text-sm font-extrabold text-gray-500 uppercase tracking-wide">Ini huruf</p>
               <div
                 className={`font-extrabold leading-none select-none ${isVowel ? 'text-red-500' : 'text-blue-600'}`}
-                style={{ fontSize: 'clamp(5rem, 12vw, 8rem)' }}
+                style={{ fontSize: 'clamp(4rem, 12vw, 8rem)' }}
               >
                 {selectedLetter.letter}
               </div>
@@ -108,13 +110,11 @@ export default function BelajarPage() {
             </div>
 
             {/* RIGHT: Contohnya */}
-            <div className="flex-1 flex flex-col items-center justify-between p-4 sm:p-6">
+            <div className="flex-1 flex flex-col items-center justify-between p-5 sm:p-6">
               <p className="text-xs sm:text-sm font-extrabold text-gray-500 uppercase tracking-wide">Contohnya</p>
-              {/* Image box */}
               <div className="w-24 h-24 sm:w-32 sm:h-32 bg-amber-50 border-2 border-amber-200 rounded-2xl flex items-center justify-center shadow-inner text-6xl sm:text-7xl">
                 🖼️
               </div>
-              {/* Word */}
               <button
                 onClick={() => speakWord(selectedLetter.word)}
                 className="font-extrabold text-red-500 text-lg sm:text-2xl hover:scale-105 active:scale-95 transition-all"
@@ -125,12 +125,10 @@ export default function BelajarPage() {
             </div>
           </div>
 
-          {/* Right: Owl + speech bubble */}
-          <div className="hidden sm:flex flex-col items-start gap-0 flex-shrink-0">
-            {/* Speech bubble */}
+          {/* Right: Owl + speech bubble — hidden on mobile */}
+          <div className="hidden lg:flex flex-col items-start gap-0 flex-shrink-0">
             <div className="relative bg-white rounded-2xl border-2 border-purple-200 px-3 py-2 text-xs font-extrabold text-gray-700 shadow-md ml-2 mb-1">
               Ayo ulangi<br />bersama-sama!
-              {/* Triangle pointing left */}
               <div className="absolute -left-2 top-4 w-0 h-0 border-t-4 border-b-4 border-r-8 border-t-transparent border-b-transparent border-r-white" />
             </div>
             <Image
@@ -145,7 +143,7 @@ export default function BelajarPage() {
         </div>
 
         {/* ── Prev / Next ── */}
-        <div className="relative z-10 flex gap-3 px-4 pb-4 sm:pb-5" style={{ maxWidth: 520, margin: '0 auto', width: '100%' }}>
+        <div className="relative z-10 flex gap-3 px-4 pb-4 sm:pb-5 max-w-[520px] mx-auto w-full">
           <button
             onClick={goPrev}
             className="flex-1 py-3 bg-white text-pink-600 font-extrabold rounded-2xl border-2 border-pink-300 active:scale-95 transition-all shadow-md text-sm sm:text-base"
@@ -166,41 +164,40 @@ export default function BelajarPage() {
   }
 
   // ═══════════════════════════════════════════════
-  // PANEL 2 — Menu Pilih Belajar (purple bg)
+  // PANEL — Menu Pilih Belajar
   // ═══════════════════════════════════════════════
   const menuItems = [
     {
       label: 'Belajar Huruf', desc: 'Kenali huruf a sampai z',
-      iconBg: '#FFD6E8', iconText: 'abc', iconColor: '#e05',
-      arrowColor: '#F97316', action: () => openHuruf(0),
+      icon: '📖', color: 'from-pink-400 to-rose-500', border: 'border-pink-200',
+      action: () => openHuruf(0),
     },
     {
       label: 'Belajar Menulis', desc: 'Latihan menulis huruf',
-      iconBg: '#FEF3C7', iconText: '✏️', iconColor: '#D97706',
-      arrowColor: '#F59E0B', href: '/menulis',
+      icon: '✏️', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200',
+      href: '/menulis',
     },
     {
       label: 'Permainan Edukatif', desc: 'Main sambil belajar seru!',
-      iconBg: '#DCFCE7', iconText: '🎮', iconColor: '#16A34A',
-      arrowColor: '#22C55E', href: '/tebak',
+      icon: '🎮', color: 'from-green-400 to-emerald-500', border: 'border-green-200',
+      href: '/tebak',
     },
     {
       label: 'Tebak Huruf', desc: 'Coba tebak huruf yang tepat',
-      iconBg: '#DBEAFE', iconText: '🔍', iconColor: '#2563EB',
-      arrowColor: '#3B82F6', href: '/tebak',
+      icon: '🔍', color: 'from-sky-400 to-blue-500', border: 'border-sky-200',
+      href: '/tebak',
     },
     {
       label: 'Tentang Hurpin', desc: 'Pelajari lebih lanjut',
-      iconBg: '#E0E7FF', iconText: 'ℹ️', iconColor: '#4F46E5',
-      arrowColor: '#6366F1', href: '/tentang',
+      icon: 'ℹ️', color: 'from-indigo-400 to-purple-500', border: 'border-indigo-200',
+      href: '/tentang',
     },
     {
       label: 'Progress Belajar', desc: 'Lihat pencapaianmu!',
-      iconBg: '#FEE2E2', iconText: '🏆', iconColor: '#DC2626',
-      arrowColor: '#F97316', href: '/vokal',
+      icon: '🏆', color: 'from-amber-400 to-red-400', border: 'border-amber-200',
+      href: '/vokal',
     },
   ];
-
 
   return (
     <div
@@ -220,7 +217,6 @@ export default function BelajarPage() {
         >
           🏠
         </Link>
-        {/* Yellow pill */}
         <div
           className="font-extrabold text-gray-900 text-sm sm:text-base px-6 py-2 rounded-full shadow-lg"
           style={{ background: 'linear-gradient(135deg,#fde68a,#fbbf24)', boxShadow: '0 4px 0 #d97706' }}
@@ -231,10 +227,9 @@ export default function BelajarPage() {
       </div>
 
       {/* ── Main content ── */}
-      <div className="relative z-10 flex-1 flex items-center px-3 sm:px-6 gap-3 sm:gap-6 pb-4">
-        {/* Owl left */}
+      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-3 sm:px-6 gap-4 sm:gap-6 pb-4">
+        {/* Owl — hidden on mobile */}
         <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
-          {/* Speech bubble */}
           <div className="relative bg-white rounded-2xl border-2 border-purple-200 px-3 py-2 text-sm font-extrabold text-gray-700 shadow-md mr-1">
             Pilih yang mana ya?
             <div className="absolute -bottom-2 right-5 w-3 h-3 bg-white border-b-2 border-r-2 border-purple-200 rotate-45" />
@@ -244,51 +239,35 @@ export default function BelajarPage() {
             alt="owl"
             width={130}
             height={130}
-            className="object-contain float"
+            className="object-contain"
             loading="lazy"
           />
         </div>
 
-        {/* Menu 2×3 grid */}
-        <div className="flex-1 grid grid-cols-2 gap-2.5 sm:gap-3">
+        {/* Menu grid — 2 cols on mobile, 3 cols on larger */}
+        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-[700px]">
           {menuItems.map((item) => {
-            const inner = (
+            const card = (
               <div
-                key={item.label}
-                className="bg-white rounded-2xl p-3 sm:p-4 flex items-center gap-3 shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+                className={`group relative flex flex-col items-center justify-center gap-2 sm:gap-3 text-white font-extrabold p-4 sm:p-5 rounded-2xl transition-all hover:scale-105 active:scale-95 bg-gradient-to-br ${item.color} shadow-xl hover:shadow-2xl border-4 ${item.border} min-h-[130px] sm:min-h-[150px]`}
               >
-                {/* Icon box */}
-                <div
-                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-extrabold text-sm flex-shrink-0"
-                  style={{ background: item.iconBg, color: item.iconColor }}
-                >
-                  {item.iconText}
-                </div>
-                {/* Text */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-extrabold text-gray-800 text-xs sm:text-sm leading-tight">{item.label}</p>
-                  <p className="text-[10px] sm:text-xs text-gray-500 leading-tight mt-0.5">{item.desc}</p>
-                </div>
-                {/* Arrow */}
-                <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                  style={{ background: item.arrowColor, boxShadow: `0 3px 0 ${item.arrowColor}88` }}
-                >
-                  →
-                </div>
+                <div className="absolute inset-0 bg-white/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <span className="text-4xl sm:text-5xl relative z-10">{item.icon}</span>
+                <span className="text-xs sm:text-sm text-center leading-tight relative z-10 font-extrabold">{item.label}</span>
+                <span className="text-[10px] sm:text-xs text-center leading-tight relative z-10 opacity-80">{item.desc}</span>
               </div>
             );
 
             if ('action' in item && item.action) {
               return (
                 <button key={item.label} onClick={item.action} className="text-left w-full">
-                  {inner}
+                  {card}
                 </button>
               );
             }
             return (
               <Link key={item.label} href={(item as { href: string }).href} className="block">
-                {inner}
+                {card}
               </Link>
             );
           })}

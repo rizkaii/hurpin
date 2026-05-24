@@ -21,7 +21,7 @@ interface TracingCanvasProps {
 
 // ── Child-friendly thresholds ────────────────────────────────────────────────
 // Kids draw big and wobbly — we reward effort, not perfection
-const MIN_COVERAGE = 0.58;  // must cover ≥ 38% of the letter shape
+const MIN_COVERAGE = 0.48;  // must cover ≥ 38% of the letter shape
 const MAX_OUTSIDE = 0.62;  // up to 62% of strokes can be outside (kids overshoot a lot)
 const MIN_PIXELS = 400;   // must draw at least this many pixels (can't just tap)
 
