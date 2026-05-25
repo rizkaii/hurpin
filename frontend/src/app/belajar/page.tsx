@@ -4,36 +4,56 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
-import { markLetterLearned, getProgress } from '@/lib/progress';
-import { speakLetter, speakWord } from '@/lib/sound';
-import { LetterData } from '@/lib/types';
+import { markLetterLearned } from '@/lib/progress';
+import { speakWord } from '@/lib/sound';
+
+// Speak "{huruf} untuk {kata}" — cancel previous speech first
+function speakLetterForWord(letter: string, word: string) {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const text = `${letter}, untuk ${word}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'id-ID';
+    utterance.rate = 0.75;
+    utterance.pitch = 1.2;
+    speechSynthesis.speak(utterance);
+  }
+}
+
+// Cancel any ongoing speech
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
+}
 
 export default function BelajarPage() {
   const [view, setView] = useState<'menu' | 'huruf'>('menu');
   const [currentIndex, setCurrentIndex] = useState(0);
   const allLetters = getAllLetters();
-  const progress = getProgress();
   const selectedLetter = allLetters[currentIndex];
 
   const openHuruf = (idx = 0) => {
     setCurrentIndex(idx);
     markLetterLearned(allLetters[idx].letter);
-    speakLetter(allLetters[idx].letter);
+    speakLetterForWord(allLetters[idx].letter, allLetters[idx].word);
     setView('huruf');
   };
 
   const goNext = () => {
+    stopSpeech();
     const next = (currentIndex + 1) % allLetters.length;
     setCurrentIndex(next);
     markLetterLearned(allLetters[next].letter);
-    speakLetter(allLetters[next].letter);
+    speakLetterForWord(allLetters[next].letter, allLetters[next].word);
   };
 
   const goPrev = () => {
+    stopSpeech();
     const prev = (currentIndex - 1 + allLetters.length) % allLetters.length;
     setCurrentIndex(prev);
     markLetterLearned(allLetters[prev].letter);
-    speakLetter(allLetters[prev].letter);
+    speakLetterForWord(allLetters[prev].letter, allLetters[prev].word);
   };
 
   // ═══════════════════════════════════════════════
@@ -72,7 +92,7 @@ export default function BelajarPage() {
         {/* ── Main area ── */}
         <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-3 sm:px-6 gap-3 sm:gap-5 pb-4">
 
-          {/* Progress dots — horizontal on mobile, vertical on desktop */}
+          {/* Progress dots */}
           <div className="flex sm:flex-col items-center gap-1.5 flex-shrink-0">
             <span className="text-xs font-extrabold text-white bg-black/20 px-2 py-0.5 rounded-full">
               {currentIndex + 1}/{allLetters.length}
@@ -101,7 +121,7 @@ export default function BelajarPage() {
                 {selectedLetter.letter}
               </div>
               <button
-                onClick={() => speakLetter(selectedLetter.letter)}
+                onClick={() => speakLetterForWord(selectedLetter.letter, selectedLetter.word)}
                 className="w-11 h-11 bg-purple-600 hover:bg-purple-700 active:scale-95 rounded-full flex items-center justify-center text-white text-lg shadow-lg transition-all"
                 style={{ boxShadow: '0 4px 0 #5b21b6' }}
               >
@@ -116,7 +136,7 @@ export default function BelajarPage() {
                 🖼️
               </div>
               <button
-                onClick={() => speakWord(selectedLetter.word)}
+                onClick={() => { stopSpeech(); speakWord(selectedLetter.word); }}
                 className="font-extrabold text-red-500 text-lg sm:text-2xl hover:scale-105 active:scale-95 transition-all"
               >
                 <span className="text-red-600">{selectedLetter.letter}</span>
@@ -125,11 +145,10 @@ export default function BelajarPage() {
             </div>
           </div>
 
-          {/* Right: Owl + speech bubble — hidden on mobile */}
+          {/* Right: Owl — hidden on mobile */}
           <div className="hidden lg:flex flex-col items-start gap-0 flex-shrink-0">
             <div className="relative bg-white rounded-2xl border-2 border-purple-200 px-3 py-2 text-xs font-extrabold text-gray-700 shadow-md ml-2 mb-1">
               Ayo ulangi<br />bersama-sama!
-              <div className="absolute -left-2 top-4 w-0 h-0 border-t-4 border-b-4 border-r-8 border-t-transparent border-b-transparent border-r-white" />
             </div>
             <Image
               src="/assets/owl/owl_teach_reading.png"
@@ -164,50 +183,15 @@ export default function BelajarPage() {
   }
 
   // ═══════════════════════════════════════════════
-  // PANEL — Menu Pilih Belajar
+  // PANEL — Menu Belajar (2 pilihan)
   // ═══════════════════════════════════════════════
-  const menuItems = [
-    {
-      label: 'Belajar Huruf', desc: 'Kenali huruf a sampai z',
-      icon: '📖', color: 'from-pink-400 to-rose-500', border: 'border-pink-200',
-      action: () => openHuruf(0),
-    },
-    {
-      label: 'Belajar Menulis', desc: 'Latihan menulis huruf',
-      icon: '✏️', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200',
-      href: '/menulis',
-    },
-    {
-      label: 'Permainan Edukatif', desc: 'Main sambil belajar seru!',
-      icon: '🎮', color: 'from-green-400 to-emerald-500', border: 'border-green-200',
-      href: '/tebak',
-    },
-    {
-      label: 'Tebak Huruf', desc: 'Coba tebak huruf yang tepat',
-      icon: '🔍', color: 'from-sky-400 to-blue-500', border: 'border-sky-200',
-      href: '/tebak',
-    },
-    {
-      label: 'Tentang Hurpin', desc: 'Pelajari lebih lanjut',
-      icon: 'ℹ️', color: 'from-indigo-400 to-purple-500', border: 'border-indigo-200',
-      href: '/tentang',
-    },
-    {
-      label: 'Progress Belajar', desc: 'Lihat pencapaianmu!',
-      icon: '🏆', color: 'from-amber-400 to-red-400', border: 'border-amber-200',
-      href: '/vokal',
-    },
-  ];
-
   return (
-    <div
-      className="fixed inset-0 overflow-hidden flex flex-col select-none"
-      style={{ background: 'linear-gradient(160deg, #c4b5fd 0%, #a78bfa 40%, #8b5cf6 100%)' }}
-    >
-      {/* Decorative stars */}
-      <div className="absolute top-6 left-8 text-yellow-300 text-2xl pointer-events-none">★</div>
-      <div className="absolute top-10 right-16 text-green-400 text-xl pointer-events-none">★</div>
-      <div className="absolute bottom-20 right-6 text-yellow-200 text-lg pointer-events-none">★</div>
+    <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
+      <div className="absolute inset-0 z-0">
+        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
+          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
+        </video>
+      </div>
 
       {/* ── Header ── */}
       <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-2">
@@ -218,7 +202,7 @@ export default function BelajarPage() {
           🏠
         </Link>
         <div
-          className="font-extrabold text-gray-900 text-sm sm:text-base px-6 py-2 rounded-full shadow-lg"
+          className="font-extrabold text-gray-900 text-sm sm:text-lg px-6 py-2 rounded-full shadow-lg"
           style={{ background: 'linear-gradient(135deg,#fde68a,#fbbf24)', boxShadow: '0 4px 0 #d97706' }}
         >
           Yuk, pilih menu belajar!
@@ -227,50 +211,59 @@ export default function BelajarPage() {
       </div>
 
       {/* ── Main content ── */}
-      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-3 sm:px-6 gap-4 sm:gap-6 pb-4">
-        {/* Owl — hidden on mobile */}
-        <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
-          <div className="relative bg-white rounded-2xl border-2 border-purple-200 px-3 py-2 text-sm font-extrabold text-gray-700 shadow-md mr-1">
-            Pilih yang mana ya?
-            <div className="absolute -bottom-2 right-5 w-3 h-3 bg-white border-b-2 border-r-2 border-purple-200 rotate-45" />
+      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-8 gap-6 sm:gap-10 pb-6">
+        {/* Owl */}
+        <div className="hidden sm:flex flex-col items-center gap-2 flex-shrink-0">
+          <div className="bg-white rounded-2xl border-2 border-purple-200 px-4 py-2 text-sm font-extrabold text-gray-700 shadow-md">
+            Mau belajar apa?
           </div>
           <Image
             src="/assets/owl/owl_learning_teach.png"
             alt="owl"
-            width={130}
-            height={130}
-            className="object-contain"
+            width={200}
+            height={200}
+            className="object-contain drop-shadow-xl"
             loading="lazy"
           />
         </div>
 
-        {/* Menu grid — 2 cols on mobile, 3 cols on larger */}
-        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-[700px]">
-          {menuItems.map((item) => {
-            const card = (
-              <div
-                className={`group relative flex flex-col items-center justify-center gap-2 sm:gap-3 text-white font-extrabold p-4 sm:p-5 rounded-2xl transition-all hover:scale-105 active:scale-95 bg-gradient-to-br ${item.color} shadow-xl hover:shadow-2xl border-4 ${item.border} min-h-[130px] sm:min-h-[150px]`}
-              >
-                <div className="absolute inset-0 bg-white/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <span className="text-4xl sm:text-5xl relative z-10">{item.icon}</span>
-                <span className="text-xs sm:text-sm text-center leading-tight relative z-10 font-extrabold">{item.label}</span>
-                <span className="text-[10px] sm:text-xs text-center leading-tight relative z-10 opacity-80">{item.desc}</span>
-              </div>
-            );
+        {/* 2 Menu Cards */}
+        <div className="flex flex-col sm:flex-row gap-5 sm:gap-8">
+          {/* Belajar Huruf */}
+          <button
+            onClick={() => openHuruf(0)}
+            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px] sm:min-w-[240px]"
+            style={{ boxShadow: '0 8px 0 #be185d' }}
+          >
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center">
+              <Image
+                src="/assets/icon/reading_learn.png"
+                alt="Belajar Huruf"
+                width={80}
+                height={80}
+                className="object-contain w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] group-hover:scale-110 transition-transform"
+              />
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-lg sm:text-xl">Belajar Huruf</p>
+              <p className="text-xs sm:text-sm text-white/80 mt-1">Kenali huruf A sampai Z</p>
+            </div>
+          </button>
 
-            if ('action' in item && item.action) {
-              return (
-                <button key={item.label} onClick={item.action} className="text-left w-full">
-                  {card}
-                </button>
-              );
-            }
-            return (
-              <Link key={item.label} href={(item as { href: string }).href} className="block">
-                {card}
-              </Link>
-            );
-          })}
+          {/* Lengkapi Kata */}
+          <Link
+            href="/belajar/lengkapi"
+            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px] sm:min-w-[240px]"
+            style={{ boxShadow: '0 8px 0 #14532d' }}
+          >
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+              🧩
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-lg sm:text-xl">Lengkapi Kata</p>
+              <p className="text-xs sm:text-sm text-white/80 mt-1">Susun huruf jadi kata</p>
+            </div>
+          </Link>
         </div>
       </div>
     </div>
