@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
 import './globals.css';
+import MusicPlayer from '@/components/MusicPlayer';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="id">
       <body className={`${nunito.variable} font-nunito antialiased`}>
         {children}
+        <MusicPlayer />
       </body>
     </html>
   );

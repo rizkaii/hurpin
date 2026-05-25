@@ -227,12 +227,12 @@ export default function BelajarPage() {
           />
         </div>
 
-        {/* 2 Menu Cards */}
-        <div className="flex flex-col sm:flex-row gap-5 sm:gap-8">
+        {/* 3 Menu Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
           {/* Belajar Huruf */}
           <button
             onClick={() => openHuruf(0)}
-            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px] sm:min-w-[240px]"
+            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
             style={{ boxShadow: '0 8px 0 #be185d' }}
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center">
@@ -253,7 +253,7 @@ export default function BelajarPage() {
           {/* Lengkapi Kata */}
           <Link
             href="/belajar/lengkapi"
-            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px] sm:min-w-[240px]"
+            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
             style={{ boxShadow: '0 8px 0 #14532d' }}
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
@@ -262,6 +262,21 @@ export default function BelajarPage() {
             <div className="text-center">
               <p className="font-extrabold text-white text-lg sm:text-xl">Lengkapi Kata</p>
               <p className="text-xs sm:text-sm text-white/80 mt-1">Susun huruf jadi kata</p>
+            </div>
+          </Link>
+
+          {/* Tebak Huruf */}
+          <Link
+            href="/tebak"
+            className="group bg-gradient-to-br from-sky-400 to-blue-500 rounded-3xl shadow-2xl border-4 border-sky-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
+            style={{ boxShadow: '0 8px 0 #1e40af' }}
+          >
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+              🔤
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-lg sm:text-xl">Tebak Huruf</p>
+              <p className="text-xs sm:text-sm text-white/80 mt-1">Tebak huruf yang tepat</p>
             </div>
           </Link>
         </div>

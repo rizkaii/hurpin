@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Letter, QuizQuestion } from '@/lib/types';
@@ -10,34 +10,6 @@ import { speakWord, speakLetter } from '@/lib/sound';
 
 type GameView = 'menu' | 'tebak';
 
-// ── Game cards ──────────────────────────────────
-const gameCards = [
-  {
-    id: 'tebak', label: 'Tebak Huruf', desc: 'Pilih huruf yang tepat!',
-    icon: '🔤', color: 'from-pink-400 to-rose-500', border: 'border-pink-200',
-  },
-  {
-    id: 'pasang', label: 'Pasangkan Gambar', desc: 'Cocokkan gambar & huruf',
-    icon: '🧩', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200',
-  },
-  {
-    id: 'isi', label: 'Isi Huruf', desc: 'Lengkapi huruf yang hilang',
-    icon: '✍️', color: 'from-green-400 to-emerald-500', border: 'border-green-200',
-  },
-  {
-    id: 'urut', label: 'Urutkan Huruf', desc: 'Susun huruf sesuai urutan',
-    icon: '🔢', color: 'from-sky-400 to-blue-500', border: 'border-sky-200',
-  },
-  {
-    id: 'balon', label: 'Balon Huruf', desc: 'Pecahkan balon yang benar',
-    icon: '🎈', color: 'from-purple-400 to-indigo-500', border: 'border-purple-200',
-  },
-  {
-    id: 'memori', label: 'Memori Huruf', desc: 'Temukan pasangan huruf',
-    icon: '🧠', color: 'from-amber-400 to-red-400', border: 'border-amber-200',
-  },
-];
-
 const optionColors = [
   { circle: '#4ade80', shadow: '#16a34a', text: 'white' },
   { circle: '#60a5fa', shadow: '#2563eb', text: 'white' },
@@ -46,7 +18,7 @@ const optionColors = [
 ];
 
 export default function TebakPage() {
-  const [gameView, setGameView] = useState<GameView>('menu');
+  const [gameView, setGameView] = useState<GameView>('tebak');
   const [question, setQuestion] = useState<QuizQuestion | null>(null);
   const [selected, setSelected] = useState<Letter | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -61,6 +33,9 @@ export default function TebakPage() {
   };
 
   const startTebak = () => { newQuestion(); setGameView('tebak'); };
+
+  // Start game on mount
+  useEffect(() => { newQuestion(); }, []);
 
   const handleAnswer = (ans: Letter) => {
     if (showResult || !question) return;
@@ -91,12 +66,12 @@ export default function TebakPage() {
           className="relative z-10 flex items-center gap-2 px-4 py-3"
           style={{ background: 'linear-gradient(90deg,#0891b2,#06b6d4)', boxShadow: '0 4px 0 #0e7490' }}
         >
-          <button
-            onClick={() => setGameView('menu')}
+          <Link
+            href="/belajar"
             className="w-10 h-10 bg-white/25 hover:bg-white/40 active:scale-95 rounded-full flex items-center justify-center text-white font-extrabold shadow transition-all flex-shrink-0"
           >
             ←
-          </button>
+          </Link>
           <span className="flex-1 text-center text-white font-extrabold text-sm sm:text-lg">
             Ayo, pilih huruf yang sesuai!
           </span>
@@ -192,7 +167,7 @@ export default function TebakPage() {
   }
 
   // ═══════════════════════════════════════════════════════════════
-  // PANEL — Permainan menu (grid cards)
+  // PANEL — Permainan menu (sementara kosong / loading)
   // ═══════════════════════════════════════════════════════════════
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
@@ -202,55 +177,9 @@ export default function TebakPage() {
         </video>
       </div>
 
-      {/* ── Header banner ── */}
-      <div
-        className="relative z-10 flex items-center gap-3 px-4 py-3"
-        style={{ background: 'linear-gradient(90deg,#16a34a,#15803d)', boxShadow: '0 4px 0 #14532d' }}
-      >
-        <Link
-          href="/"
-          className="w-10 h-10 bg-white/25 hover:bg-white/40 active:scale-95 rounded-full flex items-center justify-center text-white font-extrabold shadow transition-all flex-shrink-0"
-        >
-          ←
-        </Link>
-        <span className="flex-1 text-center text-white font-extrabold text-base sm:text-xl">
-          🎮 Ayo main sambil belajar!
-        </span>
-        <div className="w-10 flex-shrink-0" />
-      </div>
-
-      {/* ── Main ── */}
-      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-8 gap-4 sm:gap-8 pb-4">
-        {/* Owl — hidden on mobile */}
-        <div className="hidden sm:flex flex-col items-center flex-shrink-0 gap-2">
-          <div className="bg-white rounded-2xl border-2 border-green-200 px-4 py-2 text-sm font-extrabold text-gray-700 shadow-md">
-            Mau main apa?
-          </div>
-          <Image
-            src="/assets/owl/owl_looking.png"
-            alt="owl"
-            width={160}
-            height={160}
-            className="object-contain drop-shadow-xl"
-            loading="lazy"
-          />
-        </div>
-
-        {/* Game grid — 2 cols on mobile, 3 cols on tablet/landscape */}
-        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 max-w-[700px]">
-          {gameCards.map((card) => (
-            <button
-              key={card.id}
-              onClick={card.id === 'tebak' ? startTebak : undefined}
-              className={`group relative flex flex-col items-center justify-center gap-2 sm:gap-3 text-white font-extrabold p-5 sm:p-6 rounded-2xl transition-all hover:scale-105 active:scale-95 bg-gradient-to-br ${card.color} shadow-xl hover:shadow-2xl border-4 ${card.border} min-h-[140px] sm:min-h-[170px]`}
-            >
-              <div className="absolute inset-0 bg-white/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              <span className="text-4xl sm:text-5xl relative z-10">{card.icon}</span>
-              <span className="text-sm sm:text-base text-center leading-tight relative z-10 font-extrabold">{card.label}</span>
-              <span className="text-[10px] sm:text-xs text-center leading-tight relative z-10 opacity-80">{card.desc}</span>
-            </button>
-          ))}
-        </div>
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 gap-4">
+        <div className="w-16 h-16 border-4 border-blue-300 border-t-blue-600 rounded-full animate-spin" />
+        <p className="font-extrabold text-gray-700">Memuat permainan...</p>
       </div>
     </div>
   );
