@@ -10,8 +10,11 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: 'Hurpin - Belajar Huruf Interaktif',
+  title: 'Hurpin - Huruf pintar',
   description: 'Platform edukasi membaca interaktif untuk anak usia 4-7 tahun',
+  icons: {
+    icon: '/assets/favicon.png',
+  },
 };
 
 export const viewport = {
