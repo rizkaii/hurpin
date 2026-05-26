@@ -25,7 +25,6 @@ export default function ParentPage() {
     }
 
     setProgress(getLocalProgress());
-    setLoggedIn(true);
 
     // Load cached user name from localStorage
     const cachedUser = getUser();
@@ -42,14 +41,12 @@ export default function ParentPage() {
           setUserName(data.name);
         })
         .catch((err: unknown) => {
-          // Detect 401 errors by checking for token-related error messages from backend
           const message = err instanceof Error ? err.message.toLowerCase() : '';
           const isAuthError = message.includes('token') || message.includes('unauthorized');
           if (isAuthError) {
             logout();
             router.push('/parent/login');
           }
-          // On other errors: retain existing local user data, continue displaying dashboard
         });
 
       // Bidirectional progress sync: fetch remote and merge with local
@@ -60,7 +57,6 @@ export default function ParentPage() {
           .then((remoteData) => {
             const localProgress = getLocalProgress();
             const merged = mergeProgress(localProgress, remoteData);
-            // Check if merged differs from local
             const isDifferent =
               merged.quizCorrect !== localProgress.quizCorrect ||
               merged.quizTotal !== localProgress.quizTotal ||
@@ -84,8 +80,6 @@ export default function ParentPage() {
       }
     }
   }, [router]);
-
-  if (!progress) return null;
 
   const handleSync = async () => {
     const token = getToken();
@@ -111,7 +105,7 @@ export default function ParentPage() {
     }
   };
 
-  const handleSync = async () => {
+  if (!progress) return null;
 
   if (loadingRemote) {
     return (

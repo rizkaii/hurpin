@@ -3,35 +3,19 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { getChildSession, clearChildSession, isChildLoggedIn, ChildSession } from '@/lib/auth';
+import { getChildSession, clearChildSession, ChildSession } from '@/lib/auth';
 
 export default function HomePage() {
-  const router = useRouter();
   const [childSession, setChildSessionState] = useState<ChildSession | null>(null);
-  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    const session = getChildSession();
-    setChildSessionState(session);
-    setChecked(true);
-
-    // Kalau anak belum login, redirect ke halaman masuk
-    if (!session) {
-      router.push('/anak/masuk');
-    }
-  }, [router]);
+    setChildSessionState(getChildSession());
+  }, []);
 
   const handleChildLogout = () => {
     clearChildSession();
     setChildSessionState(null);
-    router.push('/anak/masuk');
   };
-
-  // Jangan render apa-apa sampai cek selesai
-  if (!checked || !isChildLoggedIn()) {
-    return null;
-  }
 
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
@@ -62,17 +46,26 @@ export default function HomePage() {
 
       {/* ── Profile anak kanan atas ── */}
       <div className="absolute z-10 top-3 right-3 sm:top-4 sm:right-6">
-        <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200">
-          <span className="font-extrabold text-xs sm:text-sm text-purple-800">Halo, {childSession?.name}!</span>
-          <div className="w-7 h-7 rounded-full bg-purple-500 flex items-center justify-center text-sm">😊</div>
-          <button
-            onClick={handleChildLogout}
-            className="ml-1 text-xs text-gray-400 hover:text-red-500 font-bold"
-            title="Keluar"
+        {childSession ? (
+          <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200">
+            <span className="font-extrabold text-xs sm:text-sm text-purple-800">Halo, {childSession.name}!</span>
+            <div className="w-7 h-7 rounded-full bg-purple-500 flex items-center justify-center text-sm">😊</div>
+            <button
+              onClick={handleChildLogout}
+              className="ml-1 text-xs text-gray-400 hover:text-red-500 font-bold"
+              title="Putuskan hubungan"
+            >
+              ✕
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/anak/hubungkan"
+            className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200 hover:bg-purple-50 transition-all"
           >
-            ✕
-          </button>
-        </div>
+            <span className="font-extrabold text-xs sm:text-sm text-purple-700">🔗 Hubungkan</span>
+          </Link>
+        )}
       </div>
 
       {/* ── Tombol Orang Tua kiri atas ── */}
@@ -106,7 +99,7 @@ export default function HomePage() {
           {/* Menu cards grid 2x2 */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8">
             {[
-              { label: 'Belajar Membaca ', icon: '/assets/icon/reading_learn.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
+              { label: 'Belajar Membaca', icon: '/assets/icon/reading_learn.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
               { label: 'Belajar Menulis', icon: '/assets/icon/draw.png', href: '/menulis', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200' },
               { label: 'Permainan', icon: '/assets/icon/games.png', href: '/permainan', color: 'from-green-400 to-emerald-500', border: 'border-green-200' },
               { label: 'Tentang', icon: '/assets/icon/about.png', href: '/tentang', color: 'from-sky-400 to-blue-500', border: 'border-sky-200' },
