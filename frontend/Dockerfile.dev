@@ -21,4 +21,4 @@ RUN npm ci
 EXPOSE 3000
 
 # Run Next.js in development mode (no build step)
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]

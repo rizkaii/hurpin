@@ -2,8 +2,37 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { getChildSession, clearChildSession, isChildLoggedIn, ChildSession } from '@/lib/auth';
 
 export default function HomePage() {
+  const router = useRouter();
+  const [childSession, setChildSessionState] = useState<ChildSession | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    const session = getChildSession();
+    setChildSessionState(session);
+    setChecked(true);
+
+    // Kalau anak belum login, redirect ke halaman masuk
+    if (!session) {
+      router.push('/anak/masuk');
+    }
+  }, [router]);
+
+  const handleChildLogout = () => {
+    clearChildSession();
+    setChildSessionState(null);
+    router.push('/anak/masuk');
+  };
+
+  // Jangan render apa-apa sampai cek selesai
+  if (!checked || !isChildLoggedIn()) {
+    return null;
+  }
+
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
       {/* Full background video — looping */}
@@ -31,19 +60,37 @@ export default function HomePage() {
         />
       </div>
 
-      {/* ── Profile icon kanan atas ── */}
+      {/* ── Profile anak kanan atas ── */}
       <div className="absolute z-10 top-3 right-3 sm:top-4 sm:right-6">
-        <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200">
-          <span className="font-extrabold text-xs sm:text-sm text-gray-800 hidden sm:inline">Halo, Adik!</span>
+        <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200">
+          <span className="font-extrabold text-xs sm:text-sm text-purple-800">Halo, {childSession?.name}!</span>
           <div className="w-7 h-7 rounded-full bg-purple-500 flex items-center justify-center text-sm">😊</div>
+          <button
+            onClick={handleChildLogout}
+            className="ml-1 text-xs text-gray-400 hover:text-red-500 font-bold"
+            title="Keluar"
+          >
+            ✕
+          </button>
         </div>
+      </div>
+
+      {/* ── Tombol Orang Tua kiri atas ── */}
+      <div className="absolute z-10 top-3 left-3 sm:top-4 sm:left-6">
+        <Link
+          href="/parent/login"
+          className="flex items-center gap-2 bg-white/90 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200 hover:bg-purple-50 transition-all"
+        >
+          <span className="text-sm">👨‍👩‍👧</span>
+          <span className="font-extrabold text-xs sm:text-sm text-gray-700 hidden sm:inline">Orang Tua</span>
+        </Link>
       </div>
 
       {/* ── Hero section ── */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-10 w-full max-w-5xl">
 
-          {/* Owl — geser kiri, max height agar tidak kepotong */}
+          {/* Owl */}
           <div className="flex-shrink-0 pointer-events-none sm:-ml-8 lg:-ml-32">
             <Image
               src="/assets/owl/owl_draw_teach.png"
