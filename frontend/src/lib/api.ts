@@ -56,6 +56,17 @@ export function login(email: string, password: string) {
   });
 }
 
+export interface ChildLoginResponse {
+  child: Child;
+}
+
+export function childLogin(name: string, uniqueCode: string) {
+  return request<ChildLoginResponse>('/auth/child-login', {
+    method: 'POST',
+    body: { name, unique_code: uniqueCode },
+  });
+}
+
 export function getMe(token: string) {
   return request<{ id: string; email: string; name: string; children: Child[] }>('/me', { token });
 }
@@ -66,6 +77,7 @@ export interface Child {
   name: string;
   age: number;
   parent_id: string;
+  unique_code?: string;
   progress?: ProgressData;
 }
 

@@ -126,6 +126,7 @@ export default function ChildrenPage() {
                 <div className="flex-1">
                   <p className="font-extrabold text-purple-800">{child.name}</p>
                   <p className="text-sm text-gray-500">{child.age} tahun</p>
+                  <p className="text-xs text-gray-400 font-mono mt-0.5">Kode: <span className="font-bold text-purple-600">{child.unique_code || '—'}</span></p>
                 </div>
                 <div className="bg-yellow-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-full border-b-2 border-yellow-600">
                   ⭐ {child.progress?.stars || 0}

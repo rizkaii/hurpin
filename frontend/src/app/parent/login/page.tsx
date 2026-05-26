@@ -30,7 +30,7 @@ export default function LoginPage() {
 
       setToken(res.token);
       setUser(res.user);
-      router.push('/parent/children');
+      router.push('/parent');
     } catch (err: any) {
       setError(err.message || 'Terjadi kesalahan');
     } finally {

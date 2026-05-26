@@ -10,13 +10,18 @@ import TracingCanvas, { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { Letter } from '@/lib/types';
 
 type View = 'select' | 'draw' | 'complete';
-type LCase = 'lower' | 'upper';
+type LCase = 'lower' | 'upper' | 'number';
 type State = 'idle' | 'error' | 'success';
 
 const MENULIS_LOWER_KEY = 'hurpin_menulis_lower';
 const MENULIS_UPPER_KEY = 'hurpin_menulis_upper';
+const MENULIS_NUMBER_KEY = 'hurpin_menulis_number';
+
+// Data angka 0-9
+const numberList = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 function getStorageKey(lc: LCase): string {
+  if (lc === 'number') return MENULIS_NUMBER_KEY;
   return lc === 'lower' ? MENULIS_LOWER_KEY : MENULIS_UPPER_KEY;
 }
 
@@ -49,15 +54,33 @@ export default function MenulisPage() {
   const [drawState, setDrawState] = useState<State>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [showStar, setShowStar] = useState(false);
+  const [savedLower, setSavedLower] = useState(0);
+  const [savedUpper, setSavedUpper] = useState(0);
+  const [savedNumber, setSavedNumber] = useState(0);
 
   const canvasRef = useRef<TracingCanvasHandle>(null);
   const allLetters = getAllLetters();
-  const current = allLetters[currentIndex];
+
+  // Current glyph depends on mode
+  const isNumberMode = letterCase === 'number';
+  const totalItems = isNumberMode ? numberList.length : allLetters.length;
+  const currentGlyph = isNumberMode ? numberList[currentIndex] : (letterCase === 'upper' ? allLetters[currentIndex]?.letter.toUpperCase() : allLetters[currentIndex]?.letter);
+  const currentLetter = isNumberMode ? numberList[currentIndex] : allLetters[currentIndex]?.letter;
+
+  // Load saved indices on client only
+  useEffect(() => {
+    setSavedLower(loadIndex('lower'));
+    setSavedUpper(loadIndex('upper'));
+    setSavedNumber(loadIndex('number'));
+  }, []);
 
   // Persist current position whenever it changes
   useEffect(() => {
     if (view === 'draw') {
       saveIndex(letterCase, currentIndex);
+      if (letterCase === 'lower') setSavedLower(currentIndex);
+      else if (letterCase === 'upper') setSavedUpper(currentIndex);
+      else setSavedNumber(currentIndex);
     }
   }, [currentIndex, letterCase, view]);
 
@@ -71,8 +94,10 @@ export default function MenulisPage() {
   };
 
   const handleSuccess = () => {
-    markLetterTraced(current.letter as Letter);
-    speakLetter(current.letter as Letter);
+    if (!isNumberMode) {
+      markLetterTraced(currentLetter as Letter);
+    }
+    speakLetter(currentGlyph);
     setDrawState('success');
     setShowStar(true);
     setTimeout(() => setShowStar(false), 1800);
@@ -96,8 +121,8 @@ export default function MenulisPage() {
 
   const goNext = () => {
     const next = currentIndex + 1;
-    if (next >= allLetters.length) {
-      // All letters completed — show completion screen
+    if (next >= totalItems) {
+      // All items completed — show completion screen
       resetIndex(letterCase);
       setView('complete');
     } else {
@@ -122,9 +147,7 @@ export default function MenulisPage() {
       drawState === 'error' ? 'border-red-400 text-red-600' :
         'border-purple-200 text-gray-700';
 
-  const displayGlyph = letterCase === 'upper'
-    ? current.letter.toUpperCase()
-    : current.letter.toLowerCase();
+  const displayGlyph = currentGlyph;
 
   // ════════════════════════════════════════════════════════════════════════════
   // PANEL A — Case selection screen
@@ -191,7 +214,34 @@ export default function MenulisPage() {
               Pilih jenis huruf yang ingin dipelajari:
             </p>
 
-            <div className="flex gap-4 sm:gap-5 justify-center">
+            <div className="flex gap-4 sm:gap-5 justify-center flex-wrap">
+              {/* Angka */}
+              <button
+                onClick={() => startMode('number')}
+                className="group bg-white hover:bg-green-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-green-300 transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3"
+                style={{ boxShadow: '0 8px 0 #16a34a', minWidth: 140 }}
+              >
+                <span
+                  className="text-green-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
+                  style={{ fontFamily: '"Nunito", sans-serif' }}
+                >
+                  1
+                </span>
+                <span className="font-extrabold text-gray-700 text-sm sm:text-base">Angka</span>
+                <span className="text-xs text-gray-500 font-semibold">0 - 9</span>
+                {savedNumber > 0 && (
+                  <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                    Lanjut angka {numberList[savedNumber] ?? '0'} ({savedNumber + 1}/{numberList.length})
+                  </span>
+                )}
+                <div
+                  className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
+                  style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', boxShadow: '0 3px 0 #14532d' }}
+                >
+                  {savedNumber > 0 ? 'Lanjut!' : 'Pilih!'}
+                </div>
+              </button>
+
               {/* Lowercase */}
               <button
                 onClick={() => startMode('lower')}
@@ -206,16 +256,16 @@ export default function MenulisPage() {
                 </span>
                 <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kecil</span>
                 <span className="text-xs text-gray-500 font-semibold">a - z</span>
-                {loadIndex('lower') > 0 && (
+                {savedLower > 0 && (
                   <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
-                    Lanjut huruf {allLetters[loadIndex('lower')]?.letter ?? 'a'} ({loadIndex('lower') + 1}/{allLetters.length})
+                    Lanjut huruf {allLetters[savedLower]?.letter ?? 'a'} ({savedLower + 1}/{allLetters.length})
                   </span>
                 )}
                 <div
                   className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 3px 0 #4c1d95' }}
                 >
-                  {loadIndex('lower') > 0 ? 'Lanjut!' : 'Pilih!'}
+                  {savedLower > 0 ? 'Lanjut!' : 'Pilih!'}
                 </div>
               </button>
 
@@ -233,16 +283,16 @@ export default function MenulisPage() {
                 </span>
                 <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kapital</span>
                 <span className="text-xs text-gray-500 font-semibold">A - Z</span>
-                {loadIndex('upper') > 0 && (
+                {savedUpper > 0 && (
                   <span className="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">
-                    Lanjut huruf {allLetters[loadIndex('upper')]?.letter.toUpperCase() ?? 'A'} ({loadIndex('upper') + 1}/{allLetters.length})
+                    Lanjut huruf {allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} ({savedUpper + 1}/{allLetters.length})
                   </span>
                 )}
                 <div
                   className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
                   style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', boxShadow: '0 3px 0 #1e3a8a' }}
                 >
-                  {loadIndex('upper') > 0 ? 'Lanjut!' : 'Pilih!'}
+                  {savedUpper > 0 ? 'Lanjut!' : 'Pilih!'}
                 </div>
               </button>
             </div>
@@ -355,7 +405,7 @@ export default function MenulisPage() {
 
         <div className="flex flex-col items-end gap-1">
           <span className="text-xs font-extrabold text-white bg-purple-600/70 px-2.5 py-0.5 rounded-full">
-            {currentIndex + 1} / {allLetters.length}
+            {currentIndex + 1} / {totalItems}
           </span>
         </div>
       </div>
@@ -407,8 +457,8 @@ export default function MenulisPage() {
           >
             <TracingCanvas
               ref={canvasRef}
-              letter={current.letter as Letter}
-              letterCase={letterCase}
+              letter={currentGlyph}
+              letterCase={isNumberMode ? 'upper' : letterCase}
               onComplete={handleSuccess}
               onError={handleError}
             />

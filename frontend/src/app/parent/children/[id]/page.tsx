@@ -99,11 +99,18 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
           <div className="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center text-3xl border-2 border-purple-300">
             👶
           </div>
-          <div>
+          <div className="flex-1">
             <h2 className="font-extrabold text-purple-800 text-xl">{child.name}</h2>
             <p className="text-sm text-gray-500 font-bold">{child.age} tahun</p>
           </div>
         </div>
+        {child.unique_code && (
+          <div className="mt-3 bg-purple-50 rounded-xl px-4 py-2 border border-purple-200">
+            <p className="text-xs text-purple-600 font-bold">Kode Unik Anak</p>
+            <p className="text-2xl font-extrabold text-purple-800 tracking-widest font-mono">{child.unique_code}</p>
+            <p className="text-xs text-gray-400 mt-0.5">Gunakan kode ini + nama anak untuk masuk di halaman anak</p>
+          </div>
+        )}
       </div>
 
       {/* Progress Stats Grid */}

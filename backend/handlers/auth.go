@@ -148,3 +148,34 @@ func (h *AuthHandler) Me(c *fiber.Ctx) error {
 
 	return c.JSON(user)
 }
+
+type ChildLoginRequest struct {
+	Name       string `json:"name"`
+	UniqueCode string `json:"unique_code"`
+}
+
+func (h *AuthHandler) ChildLogin(c *fiber.Ctx) error {
+	var req ChildLoginRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Request tidak valid",
+		})
+	}
+
+	if req.Name == "" || req.UniqueCode == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Nama dan kode unik harus diisi",
+		})
+	}
+
+	var child models.Child
+	if result := database.DB.Where("name = ? AND unique_code = ?", req.Name, req.UniqueCode).Preload("Progress").First(&child); result.Error != nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"error": "Nama atau kode unik salah",
+		})
+	}
+
+	return c.JSON(fiber.Map{
+		"child": child,
+	})
+}

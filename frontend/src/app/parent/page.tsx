@@ -12,15 +12,19 @@ import { getProgress as getRemoteProgress, syncProgress, getMe, ProgressData } f
 export default function ParentPage() {
   const router = useRouter();
   const [progress, setProgress] = useState<GameProgress | null>(null);
-  const [loggedIn, setLoggedIn] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [userName, setUserName] = useState<string | null>(null);
   const [loadingRemote, setLoadingRemote] = useState(false);
 
   useEffect(() => {
+    // Redirect ke login kalau belum login
+    if (!isLoggedIn()) {
+      router.push('/parent/login');
+      return;
+    }
+
     setProgress(getLocalProgress());
-    setLoggedIn(isLoggedIn());
 
     // Load cached user name from localStorage
     const cachedUser = getUser();
@@ -29,55 +33,50 @@ export default function ParentPage() {
     }
 
     // Refresh user profile from backend
-    if (isLoggedIn()) {
-      const token = getToken();
-      if (token) {
-        getMe(token)
-          .then((data) => {
-            setUser({ id: data.id, email: data.email, name: data.name });
-            setUserName(data.name);
-          })
-          .catch((err: unknown) => {
-            // Detect 401 errors by checking for token-related error messages from backend
-            const message = err instanceof Error ? err.message.toLowerCase() : '';
-            const isAuthError = message.includes('token') || message.includes('unauthorized');
-            if (isAuthError) {
-              logout();
-              router.push('/parent/login');
+    const token = getToken();
+    if (token) {
+      getMe(token)
+        .then((data) => {
+          setUser({ id: data.id, email: data.email, name: data.name });
+          setUserName(data.name);
+        })
+        .catch((err: unknown) => {
+          const message = err instanceof Error ? err.message.toLowerCase() : '';
+          const isAuthError = message.includes('token') || message.includes('unauthorized');
+          if (isAuthError) {
+            logout();
+            router.push('/parent/login');
+          }
+        });
+
+      // Bidirectional progress sync: fetch remote and merge with local
+      const childId = getActiveChildId();
+      if (childId) {
+        setLoadingRemote(true);
+        getRemoteProgress(token, childId)
+          .then((remoteData) => {
+            const localProgress = getLocalProgress();
+            const merged = mergeProgress(localProgress, remoteData);
+            const isDifferent =
+              merged.quizCorrect !== localProgress.quizCorrect ||
+              merged.quizTotal !== localProgress.quizTotal ||
+              merged.stars !== localProgress.stars ||
+              merged.lettersLearned.length !== localProgress.lettersLearned.length ||
+              merged.lettersTraced.length !== localProgress.lettersTraced.length ||
+              !merged.lettersLearned.every((l) => localProgress.lettersLearned.includes(l)) ||
+              !merged.lettersTraced.every((l) => localProgress.lettersTraced.includes(l));
+
+            if (isDifferent) {
+              saveProgress(merged);
             }
-            // On other errors: retain existing local user data, continue displaying dashboard
+            setProgress(merged);
+          })
+          .catch(() => {
+            setSyncMessage('❌ Gagal mengambil progress dari server');
+          })
+          .finally(() => {
+            setLoadingRemote(false);
           });
-
-        // Bidirectional progress sync: fetch remote and merge with local
-        const childId = getActiveChildId();
-        if (childId) {
-          setLoadingRemote(true);
-          getRemoteProgress(token, childId)
-            .then((remoteData) => {
-              const localProgress = getLocalProgress();
-              const merged = mergeProgress(localProgress, remoteData);
-              // Check if merged differs from local
-              const isDifferent =
-                merged.quizCorrect !== localProgress.quizCorrect ||
-                merged.quizTotal !== localProgress.quizTotal ||
-                merged.stars !== localProgress.stars ||
-                merged.lettersLearned.length !== localProgress.lettersLearned.length ||
-                merged.lettersTraced.length !== localProgress.lettersTraced.length ||
-                !merged.lettersLearned.every((l) => localProgress.lettersLearned.includes(l)) ||
-                !merged.lettersTraced.every((l) => localProgress.lettersTraced.includes(l));
-
-              if (isDifferent) {
-                saveProgress(merged);
-              }
-              setProgress(merged);
-            })
-            .catch(() => {
-              setSyncMessage('❌ Gagal mengambil progress dari server');
-            })
-            .finally(() => {
-              setLoadingRemote(false);
-            });
-        }
       }
     }
   }, [router]);
@@ -104,11 +103,6 @@ export default function ParentPage() {
     } finally {
       setSyncing(false);
     }
-  };
-
-  const handleLogout = () => {
-    logout();
-    setLoggedIn(false);
   };
 
   if (!progress) return null;
@@ -161,41 +155,29 @@ export default function ParentPage() {
       <div className="px-3 sm:px-4 space-y-4">
         {/* Auth Section */}
         <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md">
-          {loggedIn ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                <span className="text-sm font-bold text-gray-700">
-                  {userName ? `Halo, ${userName}` : 'Terhubung ke server'}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleSync}
-                  disabled={syncing}
-                  className="px-3 py-1.5 bg-purple-600 text-white rounded-full text-xs font-bold hover:bg-purple-700 disabled:bg-gray-300 transition-all border-b-2 border-purple-800"
-                >
-                  {syncing ? '⏳ Syncing...' : '🔄 Sync'}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-xs font-bold hover:bg-gray-200 transition-all"
-                >
-                  Logout
-                </button>
-              </div>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+              <span className="text-sm font-bold text-gray-700">
+                {userName ? `Halo, ${userName}` : 'Terhubung ke server'}
+              </span>
             </div>
-          ) : (
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500">Login untuk sync progress ke cloud</span>
-              <Link
-                href="/parent/login"
-                className="px-3 py-1.5 bg-purple-600 text-white rounded-full text-xs font-bold hover:bg-purple-700 transition-all border-b-2 border-purple-800"
+            <div className="flex gap-2">
+              <button
+                onClick={handleSync}
+                disabled={syncing}
+                className="px-3 py-1.5 bg-purple-600 text-white rounded-full text-xs font-bold hover:bg-purple-700 disabled:bg-gray-300 transition-all border-b-2 border-purple-800"
               >
-                Login
-              </Link>
+                {syncing ? '⏳ Syncing...' : '🔄 Sync'}
+              </button>
+              <button
+                onClick={() => { logout(); router.push('/parent/login'); }}
+                className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-xs font-bold hover:bg-gray-200 transition-all"
+              >
+                Logout
+              </button>
             </div>
-          )}
+          </div>
           {syncMessage && (
             <p className="text-sm mt-2 font-bold text-center">{syncMessage}</p>
           )}

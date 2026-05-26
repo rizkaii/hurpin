@@ -24,6 +24,7 @@ func Setup(app *fiber.App, cfg *config.Config) {
 	auth := api.Group("/auth")
 	auth.Post("/register", authHandler.Register)
 	auth.Post("/login", authHandler.Login)
+	auth.Post("/child-login", authHandler.ChildLogin)
 
 	// Protected routes
 	protected := api.Group("", middleware.AuthRequired(cfg))
