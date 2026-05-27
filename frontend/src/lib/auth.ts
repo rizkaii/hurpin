@@ -4,11 +4,18 @@
 const TOKEN_KEY = 'hurpin_token';
 const USER_KEY = 'hurpin_user';
 const CHILD_KEY = 'hurpin_active_child';
+const CHILD_SESSION_KEY = 'hurpin_child_session';
 
 export interface UserData {
   id: string;
   email: string;
   name: string;
+}
+
+export interface ChildSession {
+  id: string;
+  name: string;
+  age: number;
 }
 
 export function getToken(): string | null {
@@ -56,4 +63,32 @@ export function logout(): void {
 
 export function isLoggedIn(): boolean {
   return !!getToken();
+}
+
+// Child session management (code-based login for children)
+export function getChildSession(): ChildSession | null {
+  if (typeof window === 'undefined') return null;
+  const stored = localStorage.getItem(CHILD_SESSION_KEY);
+  if (!stored) return null;
+  try {
+    return JSON.parse(stored);
+  } catch {
+    return null;
+  }
+}
+
+export function setChildSession(child: ChildSession): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(CHILD_SESSION_KEY, JSON.stringify(child));
+  localStorage.setItem(CHILD_KEY, child.id);
+}
+
+export function clearChildSession(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(CHILD_SESSION_KEY);
+  localStorage.removeItem(CHILD_KEY);
+}
+
+export function isChildLoggedIn(): boolean {
+  return !!getChildSession();
 }

@@ -2,8 +2,21 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { getChildSession, clearChildSession, ChildSession } from '@/lib/auth';
 
 export default function HomePage() {
+  const [childSession, setChildSessionState] = useState<ChildSession | null>(null);
+
+  useEffect(() => {
+    setChildSessionState(getChildSession());
+  }, []);
+
+  const handleChildLogout = () => {
+    clearChildSession();
+    setChildSessionState(null);
+  };
+
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
       {/* Full background video — looping */}
@@ -31,19 +44,46 @@ export default function HomePage() {
         />
       </div>
 
-      {/* ── Profile icon kanan atas ── */}
+      {/* ── Profile anak kanan atas ── */}
       <div className="absolute z-10 top-3 right-3 sm:top-4 sm:right-6">
-        <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200">
-          <span className="font-extrabold text-xs sm:text-sm text-gray-800 hidden sm:inline">Halo, Adik!</span>
-          <div className="w-7 h-7 rounded-full bg-purple-500 flex items-center justify-center text-sm">😊</div>
-        </div>
+        {childSession ? (
+          <div className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200">
+            <span className="font-extrabold text-xs sm:text-sm text-purple-800">Halo, {childSession.name}!</span>
+            <div className="w-7 h-7 rounded-full bg-purple-500 flex items-center justify-center text-sm">😊</div>
+            <button
+              onClick={handleChildLogout}
+              className="ml-1 text-xs text-gray-400 hover:text-red-500 font-bold"
+              title="Putuskan hubungan"
+            >
+              ✕
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/anak/hubungkan"
+            className="flex items-center gap-2 bg-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-purple-200 hover:bg-purple-50 transition-all"
+          >
+            <span className="font-extrabold text-xs sm:text-sm text-purple-700">🔗 Hubungkan</span>
+          </Link>
+        )}
+      </div>
+
+      {/* ── Tombol Orang Tua kiri atas ── */}
+      <div className="absolute z-10 top-3 left-3 sm:top-4 sm:left-6">
+        <Link
+          href="/parent/login"
+          className="flex items-center gap-2 bg-white/90 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200 hover:bg-purple-50 transition-all"
+        >
+          <span className="text-sm">👨‍👩‍👧</span>
+          <span className="font-extrabold text-xs sm:text-sm text-gray-700 hidden sm:inline">Orang Tua</span>
+        </Link>
       </div>
 
       {/* ── Hero section ── */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-10 w-full max-w-5xl">
 
-          {/* Owl — geser kiri, max height agar tidak kepotong */}
+          {/* Owl */}
           <div className="flex-shrink-0 pointer-events-none sm:-ml-8 lg:-ml-32">
             <Image
               src="/assets/owl/owl_draw_teach.png"
@@ -59,7 +99,7 @@ export default function HomePage() {
           {/* Menu cards grid 2x2 */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8">
             {[
-              { label: 'Belajar Membaca ', icon: '/assets/icon/reading_learn.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
+              { label: 'Belajar Membaca', icon: '/assets/icon/reading_learn.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
               { label: 'Belajar Menulis', icon: '/assets/icon/draw.png', href: '/menulis', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200' },
               { label: 'Permainan', icon: '/assets/icon/games.png', href: '/permainan', color: 'from-green-400 to-emerald-500', border: 'border-green-200' },
               { label: 'Tentang', icon: '/assets/icon/about.png', href: '/tentang', color: 'from-sky-400 to-blue-500', border: 'border-sky-200' },
