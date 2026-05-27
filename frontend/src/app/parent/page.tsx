@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getProgress as getLocalProgress, resetProgress, mergeProgress, saveProgress } from '@/lib/progress';
+import { getProgress as getLocalProgress, resetLocalProgress, mergeProgress, saveProgress, toSyncPayload, getSessionDuration, markSynced } from '@/lib/progress';
 import { GameProgress, Letter } from '@/lib/types';
 import { isLoggedIn, getToken, getActiveChildId, logout, getUser, setUser } from '@/lib/auth';
-import { getProgress as getRemoteProgress, syncProgress, getMe, ProgressData } from '@/lib/api';
+import { getProgress as getRemoteProgress, syncProgress, getMe, ProgressData, resetProgress as resetRemoteProgress } from '@/lib/api';
 
 export default function ParentPage() {
   const router = useRouter();
@@ -16,6 +16,8 @@ export default function ParentPage() {
   const [syncMessage, setSyncMessage] = useState('');
   const [userName, setUserName] = useState<string | null>(null);
   const [loadingRemote, setLoadingRemote] = useState(false);
+  const [lastActiveAt, setLastActiveAt] = useState<string | null>(null);
+  const [totalDuration, setTotalDuration] = useState<number>(0);
 
   useEffect(() => {
     // Redirect ke login kalau belum login
@@ -70,6 +72,14 @@ export default function ParentPage() {
               saveProgress(merged);
             }
             setProgress(merged);
+
+            // Capture activity tracking data
+            if (remoteData.last_active_at) {
+              setLastActiveAt(remoteData.last_active_at);
+            }
+            if (remoteData.total_duration) {
+              setTotalDuration(remoteData.total_duration);
+            }
           })
           .catch(() => {
             setSyncMessage('❌ Gagal mengambil progress dari server');
@@ -89,14 +99,10 @@ export default function ParentPage() {
     setSyncing(true);
     setSyncMessage('');
     try {
-      const data: ProgressData = {
-        letters_learned: progress.lettersLearned,
-        letters_traced: progress.lettersTraced,
-        quiz_correct: progress.quizCorrect,
-        quiz_total: progress.quizTotal,
-        stars: progress.stars,
-      };
-      await syncProgress(token, childId, data);
+      const duration = getSessionDuration();
+      const payload = toSyncPayload(progress, duration);
+      await syncProgress(token, childId, payload);
+      markSynced();
       setSyncMessage('✅ Progress berhasil disinkronkan!');
     } catch (err: unknown) {
       setSyncMessage(`❌ Gagal sync: ${err instanceof Error ? err.message : 'Unknown error'}`);
@@ -248,6 +254,39 @@ export default function ParentPage() {
           </div>
         </div>
 
+        {/* Activity Tracking */}
+        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md space-y-3">
+          <h3 className="font-extrabold text-purple-800 text-sm">Aktivitas Belajar</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-purple-50 rounded-xl p-3 border border-purple-200">
+              <p className="text-xs text-gray-500 font-bold">Terakhir Aktif</p>
+              <p className="text-sm font-extrabold text-purple-700 mt-1">
+                {lastActiveAt
+                  ? new Date(lastActiveAt).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Belum ada data'}
+              </p>
+            </div>
+            <div className="bg-blue-50 rounded-xl p-3 border border-blue-200">
+              <p className="text-xs text-gray-500 font-bold">Total Waktu Belajar</p>
+              <p className="text-sm font-extrabold text-blue-700 mt-1">
+                {totalDuration > 0
+                  ? totalDuration >= 3600
+                    ? `${Math.floor(totalDuration / 3600)} jam ${Math.floor((totalDuration % 3600) / 60)} menit`
+                    : totalDuration >= 60
+                      ? `${Math.floor(totalDuration / 60)} menit`
+                      : `${totalDuration} detik`
+                  : 'Belum ada data'}
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Progress Bars */}
         <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md space-y-4">
           <h3 className="font-extrabold text-purple-800 text-sm">Detail Progress</h3>
@@ -325,10 +364,23 @@ export default function ParentPage() {
 
         {/* Reset button */}
         <button
-          onClick={() => {
-            if (confirm('Yakin ingin reset semua progress?')) {
-              resetProgress();
+          onClick={async () => {
+            if (confirm('Yakin ingin reset semua progress? Data di server juga akan dihapus.')) {
+              resetLocalProgress();
               setProgress(getLocalProgress());
+              // Also reset on server
+              const token = getToken();
+              const childId = getActiveChildId();
+              if (token && childId) {
+                try {
+                  await resetRemoteProgress(token, childId);
+                  setSyncMessage('✅ Progress berhasil direset (lokal & server)');
+                  setLastActiveAt(null);
+                  setTotalDuration(0);
+                } catch {
+                  setSyncMessage('⚠️ Progress lokal direset, tapi gagal reset di server');
+                }
+              }
             }
           }}
           className="w-full py-3 bg-red-50 text-red-500 rounded-2xl font-bold hover:bg-red-100 transition-all border-2 border-red-200"

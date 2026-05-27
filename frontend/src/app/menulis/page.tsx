@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
 import { markLetterTraced } from '@/lib/progress';
 import { speakLetter } from '@/lib/sound';
+import { triggerSync } from '@/lib/sync';
 import TracingCanvas, { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { Letter } from '@/lib/types';
 
@@ -101,6 +102,7 @@ export default function MenulisPage() {
     setDrawState('success');
     setShowStar(true);
     setTimeout(() => setShowStar(false), 1800);
+    triggerSync();
   };
 
   const handleError = (msg: string) => {

@@ -15,6 +15,8 @@ type Progress struct {
 	QuizCorrect    int            `json:"quiz_correct" gorm:"default:0"`
 	QuizTotal      int            `json:"quiz_total" gorm:"default:0"`
 	Stars          int            `json:"stars" gorm:"default:0"`
+	LastActiveAt   *time.Time     `json:"last_active_at" gorm:"index"`
+	TotalDuration  int            `json:"total_duration" gorm:"default:0"` // total seconds spent learning
 	CreatedAt      time.Time      `json:"created_at"`
 	UpdatedAt      time.Time      `json:"updated_at"`
 	DeletedAt      gorm.DeletedAt `json:"-" gorm:"index"`

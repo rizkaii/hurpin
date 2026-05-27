@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getToken, isLoggedIn } from '@/lib/auth';
-import { getChild, getQuizHistory, Child } from '@/lib/api';
+import { getChild, getQuizHistory, Child, QuizHistoryEntry } from '@/lib/api';
 
 export default function ChildDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -12,8 +12,12 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   const [child, setChild] = useState<Child | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [quizHistory, setQuizHistory] = useState<{ id: string; letter: string; is_correct: boolean; created_at: string }[]>([]);
+  const [quizHistory, setQuizHistory] = useState<QuizHistoryEntry[]>([]);
   const [quizHistoryError, setQuizHistoryError] = useState('');
+  const [quizPage, setQuizPage] = useState(1);
+  const [quizHistoryTotal, setQuizHistoryTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const QUIZ_LIMIT = 50;
 
   useEffect(() => {
     if (!isLoggedIn()) {
@@ -34,9 +38,10 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
         setLoading(false);
       });
 
-    getQuizHistory(token, id)
-      .then((data) => {
-        setQuizHistory(data);
+    getQuizHistory(token, id, 1, QUIZ_LIMIT)
+      .then((response) => {
+        setQuizHistory(response.data);
+        setQuizHistoryTotal(response.total);
       })
       .catch((err: unknown) => {
         setQuizHistoryError(err instanceof Error ? err.message : 'Gagal memuat riwayat kuis');
@@ -78,6 +83,36 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   const quizCorrect = progress?.quiz_correct ?? 0;
   const quizTotal = progress?.quiz_total ?? 0;
   const totalStars = progress?.stars ?? 0;
+  const lastActiveAt = progress?.last_active_at;
+  const totalDurationSec = progress?.total_duration ?? 0;
+
+  const loadMoreQuiz = async () => {
+    const token = getToken();
+    if (!token) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = quizPage + 1;
+      const response = await getQuizHistory(token, id, nextPage, QUIZ_LIMIT);
+      setQuizHistory((prev) => [...prev, ...response.data]);
+      setQuizPage(nextPage);
+    } catch (err: unknown) {
+      setQuizHistoryError(err instanceof Error ? err.message : 'Gagal memuat lebih banyak');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const formatDuration = (seconds: number): string => {
+    if (seconds >= 3600) {
+      const hours = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      return `${hours} jam ${mins} menit`;
+    }
+    if (seconds >= 60) {
+      return `${Math.floor(seconds / 60)} menit`;
+    }
+    return `${seconds} detik`;
+  };
 
   return (
     <div className="min-h-screen px-4 pt-6 pb-8">
@@ -133,17 +168,49 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
+      {/* Activity Tracking */}
+      <div className="bg-white rounded-2xl p-5 border-2 border-purple-100 shadow-md mb-4">
+        <h3 className="font-extrabold text-purple-800 text-lg mb-3">Aktivitas Belajar</h3>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-purple-50 rounded-xl p-3 border border-purple-200">
+            <p className="text-xs text-gray-500 font-bold">Terakhir Aktif</p>
+            <p className="text-sm font-extrabold text-purple-700 mt-1">
+              {lastActiveAt
+                ? new Date(lastActiveAt).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : 'Belum ada data'}
+            </p>
+          </div>
+          <div className="bg-blue-50 rounded-xl p-3 border border-blue-200">
+            <p className="text-xs text-gray-500 font-bold">Total Waktu Belajar</p>
+            <p className="text-sm font-extrabold text-blue-700 mt-1">
+              {totalDurationSec > 0 ? formatDuration(totalDurationSec) : 'Belum ada data'}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Quiz History Section */}
       {getToken() && (
         <div className="bg-white rounded-2xl p-5 border-2 border-purple-100 shadow-md">
-          <h3 className="font-extrabold text-purple-800 text-lg mb-3">Riwayat Kuis</h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-extrabold text-purple-800 text-lg">Riwayat Kuis</h3>
+            {quizHistoryTotal > 0 && (
+              <span className="text-xs font-bold text-gray-400">{quizHistoryTotal} total</span>
+            )}
+          </div>
           {quizHistoryError ? (
             <p className="text-red-600 font-bold text-sm">{quizHistoryError}</p>
           ) : quizHistory.length === 0 ? (
             <p className="text-gray-500 font-bold text-sm">Belum ada riwayat kuis</p>
           ) : (
             <div className="space-y-2">
-              {quizHistory.slice(0, 50).map((entry) => (
+              {quizHistory.map((entry) => (
                 <div key={entry.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-lg font-extrabold text-purple-700">
@@ -156,6 +223,16 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
                   </span>
                 </div>
               ))}
+              {/* Load more button */}
+              {quizHistory.length < quizHistoryTotal && (
+                <button
+                  onClick={loadMoreQuiz}
+                  disabled={loadingMore}
+                  className="w-full py-2 mt-2 bg-purple-50 text-purple-600 rounded-xl font-bold text-sm hover:bg-purple-100 transition-all disabled:opacity-50"
+                >
+                  {loadingMore ? '⏳ Memuat...' : `Muat lebih banyak (${quizHistory.length}/${quizHistoryTotal})`}
+                </button>
+              )}
             </div>
           )}
         </div>
