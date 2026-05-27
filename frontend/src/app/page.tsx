@@ -35,7 +35,7 @@ export default function HomePage() {
       {/* ── Logo tengah atas ── */}
       <div className="relative z-10 flex justify-center pt-3 sm:pt-0">
         <Image
-          src="/assets/logo.png"
+          src="/assets/logo_fix.png"
           alt="Hurpin"
           width={540}
           height={206}
