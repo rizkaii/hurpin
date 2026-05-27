@@ -45,6 +45,8 @@ func Setup(app *fiber.App, cfg *config.Config) {
 	progress := protected.Group("/children/:childId/progress")
 	progress.Get("/", progressHandler.Get)
 	progress.Put("/", progressHandler.Update)
+	progress.Delete("/", progressHandler.Reset)
 	progress.Post("/quiz", progressHandler.RecordQuiz)
 	progress.Get("/quiz-history", progressHandler.GetQuizHistory)
+	progress.Post("/heartbeat", progressHandler.Heartbeat)
 }

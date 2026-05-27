@@ -111,31 +111,70 @@ export interface ProgressData {
   quiz_correct: number;
   quiz_total: number;
   stars: number;
+  last_active_at?: string | null;
+  total_duration?: number;
 }
 
 export function getProgress(token: string, childId: string) {
   return request<ProgressData>(`/children/${childId}/progress/`, { token });
 }
 
-export function syncProgress(token: string, childId: string, progress: ProgressData) {
-  return request<{ message: string }>(`/children/${childId}/progress/`, {
+export interface SyncProgressPayload {
+  letters_learned: string[];
+  letters_traced: string[];
+  quiz_correct: number;
+  quiz_total: number;
+  stars: number;
+  duration?: number; // session duration in seconds to add
+}
+
+export function syncProgress(token: string, childId: string, progress: SyncProgressPayload) {
+  return request<{ message: string; last_active_at?: string; total_duration?: number }>(`/children/${childId}/progress/`, {
     method: 'PUT',
     body: progress,
     token,
   });
 }
 
+export function resetProgress(token: string, childId: string) {
+  return request<{ message: string }>(`/children/${childId}/progress/`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 export function recordQuiz(token: string, childId: string, letter: string, isCorrect: boolean) {
-  return request<{ message: string; total_stars: number }>(`/children/${childId}/progress/quiz`, {
+  return request<{ message: string; total_stars: number; quiz_correct: number; quiz_total: number }>(`/children/${childId}/progress/quiz`, {
     method: 'POST',
     body: { letter, is_correct: isCorrect },
     token,
   });
 }
 
-export function getQuizHistory(token: string, childId: string) {
-  return request<{ id: string; letter: string; is_correct: boolean; created_at: string }[]>(
-    `/children/${childId}/progress/quiz-history`,
+export interface QuizHistoryEntry {
+  id: string;
+  letter: string;
+  is_correct: boolean;
+  created_at: string;
+}
+
+export interface QuizHistoryResponse {
+  data: QuizHistoryEntry[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export function getQuizHistory(token: string, childId: string, page = 1, limit = 50) {
+  return request<QuizHistoryResponse>(
+    `/children/${childId}/progress/quiz-history?page=${page}&limit=${limit}`,
     { token }
   );
+}
+
+export function sendHeartbeat(token: string, childId: string) {
+  return request<{ message: string; last_active_at: string; total_duration: number }>(`/children/${childId}/progress/heartbeat`, {
+    method: 'POST',
+    token,
+  });
 }

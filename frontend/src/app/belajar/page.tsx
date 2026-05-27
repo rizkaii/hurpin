@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
 import { markLetterLearned } from '@/lib/progress';
 import { speakWord } from '@/lib/sound';
+import { triggerSync } from '@/lib/sync';
 
 // Speak "{huruf} untuk {kata}" — cancel previous speech first
 function speakLetterForWord(letter: string, word: string) {
@@ -38,6 +39,7 @@ export default function BelajarPage() {
     markLetterLearned(allLetters[idx].letter);
     speakLetterForWord(allLetters[idx].letter, allLetters[idx].word);
     setView('huruf');
+    triggerSync();
   };
 
   const goNext = () => {
@@ -46,6 +48,7 @@ export default function BelajarPage() {
     setCurrentIndex(next);
     markLetterLearned(allLetters[next].letter);
     speakLetterForWord(allLetters[next].letter, allLetters[next].word);
+    triggerSync();
   };
 
   const goPrev = () => {
@@ -54,6 +57,7 @@ export default function BelajarPage() {
     setCurrentIndex(prev);
     markLetterLearned(allLetters[prev].letter);
     speakLetterForWord(allLetters[prev].letter, allLetters[prev].word);
+    triggerSync();
   };
 
   // ═══════════════════════════════════════════════

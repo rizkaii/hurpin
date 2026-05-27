@@ -6,6 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { childLogin } from '@/lib/api';
 import { setChildSession } from '@/lib/auth';
+import { initChildAutoSync } from '@/lib/sync';
+import { startSession } from '@/lib/progress';
 
 export default function LinkChildPage() {
   const router = useRouter();
@@ -27,6 +29,9 @@ export default function LinkChildPage() {
         name: res.child.name,
         age: res.child.age,
       });
+      // Start session tracking and auto-sync
+      startSession();
+      initChildAutoSync();
       setSuccess(true);
       setTimeout(() => router.push('/'), 1500);
     } catch (err: unknown) {

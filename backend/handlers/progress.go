@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"strconv"
 	"strings"
+	"time"
 
 	"hurpin-backend/database"
 	"hurpin-backend/models"
@@ -22,6 +24,7 @@ type UpdateProgressRequest struct {
 	QuizCorrect    int      `json:"quiz_correct"`
 	QuizTotal      int      `json:"quiz_total"`
 	Stars          int      `json:"stars"`
+	Duration       int      `json:"duration"` // session duration in seconds to add
 }
 
 type RecordQuizRequest struct {
@@ -56,6 +59,8 @@ func (h *ProgressHandler) Get(c *fiber.Ctx) error {
 		"quiz_correct":    progress.QuizCorrect,
 		"quiz_total":      progress.QuizTotal,
 		"stars":           progress.Stars,
+		"last_active_at":  progress.LastActiveAt,
+		"total_duration":  progress.TotalDuration,
 		"updated_at":      progress.UpdatedAt,
 	})
 }
@@ -88,6 +93,13 @@ func (h *ProgressHandler) Update(c *fiber.Ctx) error {
 	progress.QuizTotal = req.QuizTotal
 	progress.Stars = req.Stars
 
+	now := time.Now()
+	progress.LastActiveAt = &now
+
+	if req.Duration > 0 {
+		progress.TotalDuration += req.Duration
+	}
+
 	database.DB.Save(&progress)
 
 	return c.JSON(fiber.Map{
@@ -97,6 +109,46 @@ func (h *ProgressHandler) Update(c *fiber.Ctx) error {
 		"quiz_correct":    progress.QuizCorrect,
 		"quiz_total":      progress.QuizTotal,
 		"stars":           progress.Stars,
+		"last_active_at":  progress.LastActiveAt,
+		"total_duration":  progress.TotalDuration,
+	})
+}
+
+func (h *ProgressHandler) Reset(c *fiber.Ctx) error {
+	parentID := c.Locals("userID").(uuid.UUID)
+	childID := c.Params("childId")
+
+	// Verify child belongs to parent
+	var child models.Child
+	if result := database.DB.Where("id = ? AND parent_id = ?", childID, parentID).First(&child); result.Error != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "Anak tidak ditemukan",
+		})
+	}
+
+	var progress models.Progress
+	if result := database.DB.Where("child_id = ?", childID).First(&progress); result.Error != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "Progress tidak ditemukan",
+		})
+	}
+
+	// Reset all progress fields
+	progress.LettersLearned = ""
+	progress.LettersTraced = ""
+	progress.QuizCorrect = 0
+	progress.QuizTotal = 0
+	progress.Stars = 0
+	progress.TotalDuration = 0
+	progress.LastActiveAt = nil
+
+	database.DB.Save(&progress)
+
+	// Also delete quiz history for this child
+	database.DB.Where("child_id = ?", childID).Delete(&models.QuizResult{})
+
+	return c.JSON(fiber.Map{
+		"message": "Progress berhasil direset",
 	})
 }
 
@@ -137,6 +189,10 @@ func (h *ProgressHandler) RecordQuiz(c *fiber.Ctx) error {
 		progress.QuizCorrect++
 		progress.Stars += 2
 	}
+
+	now := time.Now()
+	progress.LastActiveAt = &now
+
 	database.DB.Save(&progress)
 
 	return c.JSON(fiber.Map{
@@ -160,10 +216,71 @@ func (h *ProgressHandler) GetQuizHistory(c *fiber.Ctx) error {
 		})
 	}
 
-	var results []models.QuizResult
-	database.DB.Where("child_id = ?", childID).Order("created_at desc").Limit(50).Find(&results)
+	// Pagination params
+	page, _ := strconv.Atoi(c.Query("page", "1"))
+	limit, _ := strconv.Atoi(c.Query("limit", "50"))
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 || limit > 100 {
+		limit = 50
+	}
+	offset := (page - 1) * limit
 
-	return c.JSON(results)
+	// Get total count
+	var total int64
+	database.DB.Model(&models.QuizResult{}).Where("child_id = ?", childID).Count(&total)
+
+	// Get paginated results
+	var results []models.QuizResult
+	database.DB.Where("child_id = ?", childID).Order("created_at desc").Offset(offset).Limit(limit).Find(&results)
+
+	return c.JSON(fiber.Map{
+		"data":  results,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
+}
+
+// Heartbeat endpoint for child device to report activity without full sync
+func (h *ProgressHandler) Heartbeat(c *fiber.Ctx) error {
+	parentID := c.Locals("userID").(uuid.UUID)
+	childID := c.Params("childId")
+
+	// Verify child belongs to parent
+	var child models.Child
+	if result := database.DB.Where("id = ? AND parent_id = ?", childID, parentID).First(&child); result.Error != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "Anak tidak ditemukan",
+		})
+	}
+
+	var progress models.Progress
+	if result := database.DB.Where("child_id = ?", childID).First(&progress); result.Error != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "Progress tidak ditemukan",
+		})
+	}
+
+	now := time.Now()
+
+	// Add duration if last_active_at was recent (within 5 minutes)
+	if progress.LastActiveAt != nil {
+		elapsed := now.Sub(*progress.LastActiveAt)
+		if elapsed.Seconds() > 0 && elapsed.Minutes() <= 5 {
+			progress.TotalDuration += int(elapsed.Seconds())
+		}
+	}
+
+	progress.LastActiveAt = &now
+	database.DB.Save(&progress)
+
+	return c.JSON(fiber.Map{
+		"message":        "Heartbeat recorded",
+		"last_active_at": progress.LastActiveAt,
+		"total_duration": progress.TotalDuration,
+	})
 }
 
 func splitNonEmpty(s string) []string {
