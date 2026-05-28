@@ -232,55 +232,55 @@ export default function BelajarPage() {
         </div>
 
         {/* 3 Menu Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {/* Belajar Huruf */}
           <button
             onClick={() => openHuruf(0)}
-            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
+            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3 min-w-[140px]"
             style={{ boxShadow: '0 8px 0 #be185d' }}
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center">
               <Image
                 src="/assets/icon/reading_learn.png"
                 alt="Belajar Huruf"
-                width={80}
-                height={80}
-                className="object-contain w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] group-hover:scale-110 transition-transform"
+                width={70}
+                height={70}
+                className="object-contain w-[50px] h-[50px] sm:w-[70px] sm:h-[70px] group-hover:scale-110 transition-transform"
               />
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Belajar Huruf</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Kenali huruf A sampai Z</p>
+              <p className="font-extrabold text-white text-sm sm:text-base">Belajar Huruf</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Kenali huruf A-Z</p>
             </div>
           </button>
 
           {/* Lengkapi Kata */}
           <Link
             href="/belajar/lengkapi"
-            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
+            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3 min-w-[140px]"
             style={{ boxShadow: '0 8px 0 #14532d' }}
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
               🧩
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Lengkapi Kata</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Susun huruf jadi kata</p>
+              <p className="font-extrabold text-white text-sm sm:text-base">Lengkapi Kata</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Susun huruf jadi kata</p>
             </div>
           </Link>
 
           {/* Tebak Huruf */}
           <Link
             href="/tebak"
-            className="group bg-gradient-to-br from-sky-400 to-blue-500 rounded-3xl shadow-2xl border-4 border-sky-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[180px]"
+            className="group bg-gradient-to-br from-sky-400 to-blue-500 rounded-3xl shadow-2xl border-4 border-sky-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3 min-w-[140px]"
             style={{ boxShadow: '0 8px 0 #1e40af' }}
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
               🔤
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Tebak Huruf</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Tebak huruf yang tepat</p>
+              <p className="font-extrabold text-white text-sm sm:text-base">Tebak Huruf</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Tebak huruf yang tepat</p>
             </div>
           </Link>
         </div>
