@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { childLogin } from '@/lib/api';
-import { setChildSession } from '@/lib/auth';
+import { setChildSession, setToken } from '@/lib/auth';
 import { initChildAutoSync } from '@/lib/sync';
 import { startSession } from '@/lib/progress';
 
@@ -24,6 +24,8 @@ export default function LinkChildPage() {
 
     try {
       const res = await childLogin(name, code);
+      // Save token for auto-sync to work
+      setToken(res.token);
       setChildSession({
         id: res.child.id,
         name: res.child.name,

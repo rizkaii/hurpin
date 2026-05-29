@@ -58,6 +58,7 @@ export function login(email: string, password: string) {
 
 export interface ChildLoginResponse {
   child: Child;
+  token: string;
   parent_code: string;
 }
 

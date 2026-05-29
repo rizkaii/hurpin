@@ -207,8 +207,17 @@ func (h *AuthHandler) ChildLogin(c *fiber.Ctx) error {
 		database.DB.Where("id = ?", child.ID).Preload("Progress").First(&child)
 	}
 
+	// Generate token (using parent ID so child can sync progress)
+	token, err := middleware.GenerateToken(h.cfg, parent.ID, parent.Email)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Gagal membuat token",
+		})
+	}
+
 	return c.JSON(fiber.Map{
 		"child":       child,
+		"token":       token,
 		"parent_code": parent.ParentCode,
 	})
 }

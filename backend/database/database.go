@@ -45,8 +45,10 @@ func Migrate() {
 	// Now enforce NOT NULL on parent_code
 	DB.Exec("ALTER TABLE users ALTER COLUMN parent_code SET NOT NULL")
 
-	// Remove NOT NULL constraint from children.unique_code (now deprecated, parent_code is used instead)
+	// Remove NOT NULL constraint and unique index from children.unique_code (deprecated)
 	DB.Exec("ALTER TABLE children ALTER COLUMN unique_code DROP NOT NULL")
+	DB.Exec("DROP INDEX IF EXISTS idx_children_unique_code")
+	DB.Exec("DROP INDEX IF EXISTS uni_children_unique_code")
 
 	log.Println("Database migrated successfully")
 }
