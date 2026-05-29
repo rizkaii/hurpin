@@ -151,6 +151,8 @@ func (h *AuthHandler) Me(c *fiber.Ctx) error {
 
 type ChildLoginRequest struct {
 	Name       string `json:"name"`
+	ParentCode string `json:"parent_code"`
+	// Legacy field support
 	UniqueCode string `json:"unique_code"`
 }
 
@@ -162,20 +164,51 @@ func (h *AuthHandler) ChildLogin(c *fiber.Ctx) error {
 		})
 	}
 
-	if req.Name == "" || req.UniqueCode == "" {
+	// Support both parent_code (new) and unique_code (legacy)
+	code := req.ParentCode
+	if code == "" {
+		code = req.UniqueCode
+	}
+
+	if req.Name == "" || code == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Nama dan kode unik harus diisi",
+			"error": "Nama dan kode harus diisi",
 		})
 	}
 
-	var child models.Child
-	if result := database.DB.Where("name = ? AND unique_code = ?", req.Name, req.UniqueCode).Preload("Progress").First(&child); result.Error != nil {
+	// Find parent by parent_code
+	var parent models.User
+	if result := database.DB.Where("parent_code = ?", code).First(&parent); result.Error != nil {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-			"error": "Nama atau kode unik salah",
+			"error": "Kode tidak ditemukan",
 		})
+	}
+
+	// Find or create child by name under that parent
+	var child models.Child
+	result := database.DB.Where("name = ? AND parent_id = ?", req.Name, parent.ID).Preload("Progress").First(&child)
+	if result.Error != nil {
+		// Child doesn't exist yet — auto-register under this parent
+		child = models.Child{
+			ParentID: parent.ID,
+			Name:     req.Name,
+		}
+		if err := database.DB.Create(&child).Error; err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"error": "Gagal mendaftarkan anak",
+			})
+		}
+		// Create initial progress record
+		progress := models.Progress{
+			ChildID: child.ID,
+		}
+		database.DB.Create(&progress)
+		// Reload with progress
+		database.DB.Where("id = ?", child.ID).Preload("Progress").First(&child)
 	}
 
 	return c.JSON(fiber.Map{
-		"child": child,
+		"child":       child,
+		"parent_code": parent.ParentCode,
 	})
 }

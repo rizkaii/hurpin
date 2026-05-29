@@ -38,5 +38,15 @@ func Migrate() {
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
+
+	// Generate parent_code for existing users that don't have one
+	DB.Exec("UPDATE users SET parent_code = LPAD(FLOOR(RANDOM() * 1000000)::TEXT, 6, '0') WHERE parent_code = '' OR parent_code IS NULL")
+
+	// Now enforce NOT NULL on parent_code
+	DB.Exec("ALTER TABLE users ALTER COLUMN parent_code SET NOT NULL")
+
+	// Remove NOT NULL constraint from children.unique_code (now deprecated, parent_code is used instead)
+	DB.Exec("ALTER TABLE children ALTER COLUMN unique_code DROP NOT NULL")
+
 	log.Println("Database migrated successfully")
 }

@@ -4,131 +4,99 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getProgress as getLocalProgress, resetLocalProgress, mergeProgress, saveProgress, toSyncPayload, getSessionDuration, markSynced } from '@/lib/progress';
-import { GameProgress, Letter } from '@/lib/types';
-import { isLoggedIn, getToken, getActiveChildId, logout, getUser, setUser } from '@/lib/auth';
-import { getProgress as getRemoteProgress, syncProgress, getMe, ProgressData, resetProgress as resetRemoteProgress } from '@/lib/api';
+import { isLoggedIn, getToken, logout, getUser, setUser } from '@/lib/auth';
+import { getMe, getChildren, deleteChild, Child } from '@/lib/api';
 
 export default function ParentPage() {
   const router = useRouter();
-  const [progress, setProgress] = useState<GameProgress | null>(null);
-  const [syncing, setSyncing] = useState(false);
-  const [syncMessage, setSyncMessage] = useState('');
+  const [children, setChildren] = useState<Child[]>([]);
+  const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState<string | null>(null);
-  const [loadingRemote, setLoadingRemote] = useState(false);
-  const [lastActiveAt, setLastActiveAt] = useState<string | null>(null);
-  const [totalDuration, setTotalDuration] = useState<number>(0);
+  const [parentCode, setParentCode] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Child | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
 
   useEffect(() => {
-    // Redirect ke login kalau belum login
     if (!isLoggedIn()) {
       router.push('/parent/login');
       return;
     }
 
-    setProgress(getLocalProgress());
-
-    // Load cached user name from localStorage
     const cachedUser = getUser();
     if (cachedUser) {
       setUserName(cachedUser.name);
     }
 
-    // Refresh user profile from backend
-    const token = getToken();
-    if (token) {
-      getMe(token)
-        .then((data) => {
-          setUser({ id: data.id, email: data.email, name: data.name });
-          setUserName(data.name);
-        })
-        .catch((err: unknown) => {
-          const message = err instanceof Error ? err.message.toLowerCase() : '';
-          const isAuthError = message.includes('token') || message.includes('unauthorized');
-          if (isAuthError) {
-            logout();
-            router.push('/parent/login');
-          }
-        });
+    const token = getToken()!;
 
-      // Bidirectional progress sync: fetch remote and merge with local
-      const childId = getActiveChildId();
-      if (childId) {
-        setLoadingRemote(true);
-        getRemoteProgress(token, childId)
-          .then((remoteData) => {
-            const localProgress = getLocalProgress();
-            const merged = mergeProgress(localProgress, remoteData);
-            const isDifferent =
-              merged.quizCorrect !== localProgress.quizCorrect ||
-              merged.quizTotal !== localProgress.quizTotal ||
-              merged.stars !== localProgress.stars ||
-              merged.lettersLearned.length !== localProgress.lettersLearned.length ||
-              merged.lettersTraced.length !== localProgress.lettersTraced.length ||
-              !merged.lettersLearned.every((l) => localProgress.lettersLearned.includes(l)) ||
-              !merged.lettersTraced.every((l) => localProgress.lettersTraced.includes(l));
+    // Fetch user profile (includes parent_code)
+    getMe(token)
+      .then((data) => {
+        setUser({ id: data.id, email: data.email, name: data.name });
+        setUserName(data.name);
+        setParentCode(data.parent_code);
+      })
+      .catch((err: unknown) => {
+        const message = err instanceof Error ? err.message.toLowerCase() : '';
+        const isAuthError = message.includes('token') || message.includes('unauthorized');
+        if (isAuthError) {
+          logout();
+          router.push('/parent/login');
+        }
+      });
 
-            if (isDifferent) {
-              saveProgress(merged);
-            }
-            setProgress(merged);
-
-            // Capture activity tracking data
-            if (remoteData.last_active_at) {
-              setLastActiveAt(remoteData.last_active_at);
-            }
-            if (remoteData.total_duration) {
-              setTotalDuration(remoteData.total_duration);
-            }
-          })
-          .catch(() => {
-            setSyncMessage('❌ Gagal mengambil progress dari server');
-          })
-          .finally(() => {
-            setLoadingRemote(false);
-          });
-      }
-    }
+    // Fetch children
+    loadChildren(token);
   }, [router]);
 
-  const handleSync = async () => {
-    const token = getToken();
-    const childId = getActiveChildId();
-    if (!token || !childId || !progress) return;
-
-    setSyncing(true);
-    setSyncMessage('');
+  const loadChildren = async (token?: string) => {
+    const t = token || getToken()!;
     try {
-      const duration = getSessionDuration();
-      const payload = toSyncPayload(progress, duration);
-      await syncProgress(token, childId, payload);
-      markSynced();
-      setSyncMessage('✅ Progress berhasil disinkronkan!');
+      const data = await getChildren(t);
+      setChildren(data);
     } catch (err: unknown) {
-      setSyncMessage(`❌ Gagal sync: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      setError(err instanceof Error ? err.message : 'Gagal memuat data');
     } finally {
-      setSyncing(false);
+      setLoading(false);
     }
   };
 
-  if (!progress) return null;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const token = getToken()!;
+      await deleteChild(token, deleteTarget.id);
+      setChildren((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (err: unknown) {
+      setDeleteTarget(null);
+      setError(err instanceof Error ? err.message : 'Gagal menghapus');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-  if (loadingRemote) {
+  const copyCode = () => {
+    if (parentCode) {
+      navigator.clipboard.writeText(parentCode);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    }
+  };
+
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-10 h-10 border-4 border-purple-300 border-t-purple-600 rounded-full mx-auto mb-3"></div>
-          <p className="text-sm font-bold text-purple-600">Mengambil progress dari server...</p>
+          <p className="text-sm font-bold text-purple-600">Memuat...</p>
         </div>
       </div>
     );
   }
-
-  const learnedPercent = Math.round((progress.lettersLearned.length / 26) * 100);
-  const tracedPercent = Math.round((progress.lettersTraced.length / 26) * 100);
-  const quizAccuracy = progress.quizTotal > 0
-    ? Math.round((progress.quizCorrect / progress.quizTotal) * 100)
-    : 0;
 
   return (
     <div className="min-h-screen">
@@ -146,250 +114,135 @@ export default function ParentPage() {
         >
           Portal Orang Tua
         </div>
-        <div className="w-9 flex-shrink-0" />
+        <button
+          onClick={() => { logout(); router.push('/parent/login'); }}
+          className="w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-gray-200 text-gray-500 font-bold hover:bg-red-50 hover:border-red-200 hover:text-red-500 transition-all flex-shrink-0"
+          title="Logout"
+        >
+          ⏻
+        </button>
       </div>
 
-      {/* Hero banner */}
+      {/* Welcome banner */}
       <div className="mx-3 sm:mx-4 bg-gradient-to-r from-purple-600 to-purple-500 rounded-3xl px-5 py-4 mb-4 shadow-xl flex items-center justify-between">
         <div>
-          <p className="text-white/80 text-xs font-bold">Dashboard</p>
-          <h2 className="text-white font-extrabold text-xl">Hebat! Kamu semakin pintar!</h2>
+          <p className="text-white/80 text-xs font-bold">Selamat datang,</p>
+          <h2 className="text-white font-extrabold text-xl">{userName || 'Orang Tua'}</h2>
         </div>
         <Image src="/assets/owl/owl_amazed.png" alt="owl" width={70} height={70} className="object-contain" />
       </div>
 
       <div className="px-3 sm:px-4 space-y-4">
-        {/* Auth Section */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              <span className="text-sm font-bold text-gray-700">
-                {userName ? `Halo, ${userName}` : 'Terhubung ke server'}
-              </span>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={handleSync}
-                disabled={syncing}
-                className="px-3 py-1.5 bg-purple-600 text-white rounded-full text-xs font-bold hover:bg-purple-700 disabled:bg-gray-300 transition-all border-b-2 border-purple-800"
-              >
-                {syncing ? '⏳ Syncing...' : '🔄 Sync'}
-              </button>
-              <button
-                onClick={() => { logout(); router.push('/parent/login'); }}
-                className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-xs font-bold hover:bg-gray-200 transition-all"
-              >
-                Logout
-              </button>
-            </div>
+        {/* Parent Code Card */}
+        <div className="bg-white rounded-2xl p-5 border-2 border-purple-100 shadow-md">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-extrabold text-purple-800 text-sm">Kode Orang Tua</h3>
+            <button
+              onClick={copyCode}
+              className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold hover:bg-purple-200 transition-all"
+            >
+              {codeCopied ? '✅ Tersalin!' : '📋 Salin'}
+            </button>
           </div>
-          {syncMessage && (
-            <p className="text-sm mt-2 font-bold text-center">{syncMessage}</p>
+          <div className="bg-purple-50 rounded-xl px-4 py-3 border border-purple-200 text-center">
+            <p className="text-3xl font-extrabold text-purple-800 tracking-[0.3em] font-mono">
+              {parentCode || '------'}
+            </p>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">
+            Berikan kode ini ke anak. Anak cukup masukkan nama + kode ini untuk mulai belajar.
+          </p>
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-600 bg-red-50 px-4 py-3 rounded-2xl border-2 border-red-200 font-bold">{error}</p>
+        )}
+
+        {/* Children List */}
+        <div>
+          <h3 className="font-extrabold text-purple-800 text-sm mb-3 px-1">
+            Daftar Anak ({children.length})
+          </h3>
+
+          {children.length === 0 ? (
+            <div className="bg-white/70 rounded-2xl p-6 text-center border-2 border-purple-100 shadow-md">
+              <p className="text-3xl mb-2">👶</p>
+              <p className="text-gray-500 font-bold">Belum ada anak terdaftar.</p>
+              <p className="text-sm text-gray-400 mt-1">Anak akan otomatis muncul di sini setelah mereka memasukkan nama + kode orang tua di halaman &quot;Hubungkan&quot;.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {children.map((child) => (
+                <div
+                  key={child.id}
+                  className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md flex items-center gap-4 transition-all"
+                >
+                  <Link
+                    href={`/parent/children/${child.id}`}
+                    className="flex-1 flex items-center gap-4 hover:scale-[1.01] transition-all"
+                  >
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-2xl border-2 border-purple-300">
+                      👶
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-extrabold text-purple-800">{child.name}</p>
+                      <p className="text-sm text-gray-500">{child.age ? `${child.age} tahun` : 'Usia belum diisi'}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="bg-yellow-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-full border-b-2 border-yellow-600">
+                        ⭐ {child.progress?.stars || 0}
+                      </div>
+                    </div>
+                  </Link>
+                  <button
+                    onClick={() => setDeleteTarget(child)}
+                    className="w-10 h-10 flex items-center justify-center rounded-full text-red-400 hover:bg-red-50 hover:text-red-600 transition-all"
+                    aria-label={`Hapus ${child.name}`}
+                  >
+                    🗑️
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Progress Belajar + Pencapaian */}
-        <div className="grid grid-cols-2 gap-3">
-          {/* Progress circle */}
-          <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md flex flex-col items-center gap-2">
-            <p className="text-xs font-bold text-gray-500">Progress Belajar</p>
-            <div className="relative w-20 h-20">
-              <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="32" fill="none" stroke="#EDE9FE" strokeWidth="8" />
-                <circle
-                  cx="40" cy="40" r="32" fill="none"
-                  stroke="#7C3AED" strokeWidth="8"
-                  strokeDasharray={`${2 * Math.PI * 32}`}
-                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - learnedPercent / 100)}`}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-lg font-extrabold text-purple-700">{learnedPercent}%</span>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 text-center">
-              Kamu sudah belajar {progress.lettersLearned.length} dari 26 materi
-            </p>
-          </div>
-
-          {/* Pencapaian */}
-          <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md">
-            <p className="text-xs font-bold text-gray-500 mb-3">Pencapaian</p>
-            <div className="flex justify-around">
-              <div className="flex flex-col items-center gap-1">
-                <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center text-xl border-2 border-yellow-300">⭐</div>
-                <span className="text-xs text-gray-500 text-center leading-tight">Rajin<br/>Belajar</span>
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-xl border-2 border-blue-300">📖</div>
-                <span className="text-xs text-gray-500 text-center leading-tight">Pintar<br/>Huruf</span>
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl border-2 border-orange-300">🏆</div>
-                <span className="text-xs text-gray-500 text-center leading-tight">Hebat</span>
-              </div>
-            </div>
-          </div>
+        {/* Info box */}
+        <div className="bg-yellow-50 rounded-2xl px-4 py-3 border-2 border-yellow-200">
+          <p className="text-xs text-yellow-700 font-bold text-center">
+            💡 Anak otomatis terdaftar saat pertama kali memasukkan nama + kode orang tua di halaman &quot;Hubungkan&quot;. Tidak perlu menambahkan manual.
+          </p>
         </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-white rounded-2xl p-4 border-2 border-yellow-200 shadow-md">
-            <p className="text-3xl font-extrabold text-yellow-500">⭐ {progress.stars}</p>
-            <p className="text-xs text-gray-500 mt-1 font-bold">Total Bintang</p>
-          </div>
-          <div className="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-md">
-            <p className="text-3xl font-extrabold text-blue-500">{progress.lettersLearned.length}</p>
-            <p className="text-xs text-gray-500 mt-1 font-bold">Huruf Dipelajari</p>
-          </div>
-          <div className="bg-white rounded-2xl p-4 border-2 border-green-200 shadow-md">
-            <p className="text-3xl font-extrabold text-green-500">{progress.lettersTraced.length}</p>
-            <p className="text-xs text-gray-500 mt-1 font-bold">Huruf Ditulis</p>
-          </div>
-          <div className="bg-white rounded-2xl p-4 border-2 border-purple-200 shadow-md">
-            <p className="text-3xl font-extrabold text-purple-500">{quizAccuracy}%</p>
-            <p className="text-xs text-gray-500 mt-1 font-bold">Akurasi Kuis</p>
-          </div>
-        </div>
-
-        {/* Activity Tracking */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md space-y-3">
-          <h3 className="font-extrabold text-purple-800 text-sm">Aktivitas Belajar</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-purple-50 rounded-xl p-3 border border-purple-200">
-              <p className="text-xs text-gray-500 font-bold">Terakhir Aktif</p>
-              <p className="text-sm font-extrabold text-purple-700 mt-1">
-                {lastActiveAt
-                  ? new Date(lastActiveAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })
-                  : 'Belum ada data'}
-              </p>
-            </div>
-            <div className="bg-blue-50 rounded-xl p-3 border border-blue-200">
-              <p className="text-xs text-gray-500 font-bold">Total Waktu Belajar</p>
-              <p className="text-sm font-extrabold text-blue-700 mt-1">
-                {totalDuration > 0
-                  ? totalDuration >= 3600
-                    ? `${Math.floor(totalDuration / 3600)} jam ${Math.floor((totalDuration % 3600) / 60)} menit`
-                    : totalDuration >= 60
-                      ? `${Math.floor(totalDuration / 60)} menit`
-                      : `${totalDuration} detik`
-                  : 'Belum ada data'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Progress Bars */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md space-y-4">
-          <h3 className="font-extrabold text-purple-800 text-sm">Detail Progress</h3>
-
-          {[
-            { label: 'Belajar Huruf', percent: learnedPercent, color: 'from-blue-400 to-blue-600' },
-            { label: 'Menulis Huruf', percent: tracedPercent, color: 'from-green-400 to-green-600' },
-            { label: 'Kuis Tebak Huruf', percent: quizAccuracy, color: 'from-purple-400 to-purple-600' },
-          ].map((item) => (
-            <div key={item.label}>
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="text-xs font-bold text-gray-700">{item.label}</span>
-                <span className="text-xs font-bold text-gray-500">{item.percent}%</span>
-              </div>
-              <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
-                <div
-                  className={`h-full bg-gradient-to-r ${item.color} rounded-full transition-all duration-700`}
-                  style={{ width: `${item.percent}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Koleksi Stiker */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md">
-          <h3 className="font-extrabold text-purple-800 text-sm mb-3">Koleksi Stiker</h3>
-          <div className="flex gap-3 flex-wrap">
-            {['🦉', '⭐', '✏️', '🎓', '❓'].map((sticker, i) => (
-              <div
-                key={i}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border-2 ${
-                  i < 3
-                    ? 'bg-yellow-50 border-yellow-300 shadow-sm'
-                    : 'bg-gray-100 border-gray-200 opacity-40'
-                }`}
-              >
-                {sticker}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Letters learned */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-md">
-          <h3 className="font-extrabold text-purple-800 text-sm mb-3">Huruf yang sudah dipelajari</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {'abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => (
-              <span
-                key={letter}
-                className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold uppercase
-                  ${progress.lettersLearned.includes(letter as Letter)
-                    ? 'bg-purple-100 text-purple-700 border-2 border-purple-300'
-                    : 'bg-gray-100 text-gray-400 border-2 border-gray-200'
-                  }
-                `}
-              >
-                {letter}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Children management */}
-        <Link
-          href="/parent/children"
-          className="flex items-center justify-between bg-white rounded-2xl px-4 py-3 border-2 border-purple-100 shadow-md hover:bg-purple-50 transition-all"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-xl">👶</span>
-            <span className="text-sm font-bold text-purple-700">Kelola Profil Anak</span>
-          </div>
-          <span className="text-purple-400 font-bold">→</span>
-        </Link>
-
-        {/* Reset button */}
-        <button
-          onClick={async () => {
-            if (confirm('Yakin ingin reset semua progress? Data di server juga akan dihapus.')) {
-              resetLocalProgress();
-              setProgress(getLocalProgress());
-              // Also reset on server
-              const token = getToken();
-              const childId = getActiveChildId();
-              if (token && childId) {
-                try {
-                  await resetRemoteProgress(token, childId);
-                  setSyncMessage('✅ Progress berhasil direset (lokal & server)');
-                  setLastActiveAt(null);
-                  setTotalDuration(0);
-                } catch {
-                  setSyncMessage('⚠️ Progress lokal direset, tapi gagal reset di server');
-                }
-              }
-            }
-          }}
-          className="w-full py-3 bg-red-50 text-red-500 rounded-2xl font-bold hover:bg-red-100 transition-all border-2 border-red-200"
-        >
-          🗑️ Reset Progress
-        </button>
 
         <div className="h-4" />
       </div>
+
+      {/* Delete confirmation dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl border-2 border-red-100">
+            <p className="text-center font-bold text-gray-800 mb-4">
+              Yakin ingin menghapus profil {deleteTarget.name}?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                disabled={deleting}
+                className="flex-1 py-3 bg-red-500 text-white rounded-2xl font-extrabold hover:bg-red-600 transition-all border-b-4 border-red-700 disabled:opacity-50"
+              >
+                {deleting ? 'Menghapus...' : 'Hapus'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
