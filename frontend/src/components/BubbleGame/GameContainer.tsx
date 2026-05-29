@@ -216,7 +216,7 @@ export default function BubbleGameContainer() {
         <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0 px-4 z-20 relative">
           <div
             className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-            style={{ maxWidth: 200, fontFamily: '"Nunito", sans-serif' }}
+            style={{ maxWidth: 200, fontFamily: '"Fredoka", sans-serif' }}
           >
             {owlMessage ?? (
               <div className="flex flex-col items-center gap-1">
@@ -276,7 +276,7 @@ export default function BubbleGameContainer() {
         />
         <div
           className={`bg-white rounded-2xl border-2 px-3 py-2 shadow-xl font-extrabold text-center transition-all ${bubbleColor}`}
-          style={{ fontFamily: '"Nunito", sans-serif' }}
+          style={{ fontFamily: '"Fredoka", sans-serif' }}
         >
           {owlMessage ?? (
             <div className="flex items-center gap-1.5">

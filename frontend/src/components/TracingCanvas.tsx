@@ -60,7 +60,7 @@ function drawBubble(
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fillStyle = color; ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = `bold ${Math.round(r * 1.1)}px "Nunito",sans-serif`;
+  ctx.font = `bold ${Math.round(r * 1.1)}px "Fredoka",sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(num), cx, cy + 1);
   ctx.restore();
@@ -86,7 +86,7 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
       oc.width = W; oc.height = H;
       const cx = oc.getContext('2d')!;
       const fontSize = letterCase === 'upper' ? Math.round(H * 0.68) : Math.round(H * 0.60);
-      cx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+      cx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
       cx.textAlign = 'center'; cx.textBaseline = 'middle';
       cx.fillStyle = '#000000';
       cx.fillText(glyph, W / 2, H * 0.50);
@@ -115,7 +115,7 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
 
       // ── Guide letter — visible but still soft ────────────────────────────
       const fontSize = letterCase === 'upper' ? Math.round(H * 0.68) : Math.round(H * 0.60);
-      ctx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+      ctx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
       // Soft fill (kids can see where to write)

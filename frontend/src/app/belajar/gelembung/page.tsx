@@ -22,7 +22,7 @@ export default function GelembungPage() {
           <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
             className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#06b6d4,#0891b2)', boxShadow: '0 6px 0 #155e75', fontFamily: '"Nunito", sans-serif' }}
+            style={{ background: 'linear-gradient(135deg,#06b6d4,#0891b2)', boxShadow: '0 6px 0 #155e75', fontFamily: '"Fredoka", sans-serif' }}
           >
             🫧 Hitung Gelembung
           </div>

@@ -155,7 +155,7 @@ export default function GameContainer() {
       <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
         <div
           className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-          style={{ maxWidth: 180, fontFamily: '"Nunito", sans-serif' }}
+          style={{ maxWidth: 180, fontFamily: '"Fredoka", sans-serif' }}
         >
           {owlMessage}
         </div>

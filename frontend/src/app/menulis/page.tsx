@@ -173,7 +173,7 @@ export default function MenulisPage() {
             <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
             <div
               className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
-              style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
+              style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Fredoka", sans-serif' }}
             >
               Belajar Menulis
             </div>
@@ -189,7 +189,7 @@ export default function MenulisPage() {
           <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
             <div
               className="bg-white/90 rounded-3xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-3 shadow-2xl font-extrabold text-gray-700 text-center text-sm sm:text-base"
-              style={{ fontFamily: '"Nunito", sans-serif' }}
+              style={{ fontFamily: '"Fredoka", sans-serif' }}
             >
               Mau latihan<br />huruf apa?
             </div>
@@ -207,7 +207,7 @@ export default function MenulisPage() {
           {/* Two choice cards */}
           <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0">
             <p className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-lg"
-              style={{ fontFamily: '"Nunito", sans-serif' }}>
+              style={{ fontFamily: '"Fredoka", sans-serif' }}>
               Pilih jenis huruf yang ingin dipelajari:
             </p>
 
@@ -220,7 +220,7 @@ export default function MenulisPage() {
               >
                 <span
                   className="text-green-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
-                  style={{ fontFamily: '"Nunito", sans-serif' }}
+                  style={{ fontFamily: '"Fredoka", sans-serif' }}
                 >
                   1
                 </span>
@@ -247,7 +247,7 @@ export default function MenulisPage() {
               >
                 <span
                   className="text-purple-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
-                  style={{ fontFamily: '"Nunito", sans-serif' }}
+                  style={{ fontFamily: '"Fredoka", sans-serif' }}
                 >
                   a
                 </span>
@@ -274,7 +274,7 @@ export default function MenulisPage() {
               >
                 <span
                   className="text-blue-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
-                  style={{ fontFamily: '"Nunito", sans-serif' }}
+                  style={{ fontFamily: '"Fredoka", sans-serif' }}
                 >
                   A
                 </span>
@@ -325,7 +325,7 @@ export default function MenulisPage() {
 
           <div
             className="bg-white/95 rounded-3xl border-4 border-yellow-300 px-8 py-6 shadow-2xl text-center"
-            style={{ maxWidth: 420, fontFamily: '"Nunito", sans-serif' }}
+            style={{ maxWidth: 420, fontFamily: '"Fredoka", sans-serif' }}
           >
             <h2 className="text-2xl font-extrabold text-purple-700 mb-2">Hebat Sekali! 🌟</h2>
             <p className="text-gray-700 font-bold text-base">
@@ -346,7 +346,7 @@ export default function MenulisPage() {
               style={{
                 background: 'linear-gradient(135deg,#f59e0b,#d97706)',
                 boxShadow: '0 5px 0 #92400e',
-                fontFamily: '"Nunito", sans-serif',
+                fontFamily: '"Fredoka", sans-serif',
               }}
             >
               🔄 Ulangi dari Awal
@@ -359,7 +359,7 @@ export default function MenulisPage() {
               style={{
                 background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
                 boxShadow: '0 5px 0 #4c1d95',
-                fontFamily: '"Nunito", sans-serif',
+                fontFamily: '"Fredoka", sans-serif',
               }}
             >
               ← Kembali
@@ -389,7 +389,7 @@ export default function MenulisPage() {
         <div className="relative flex items-center justify-center">
           <div
             className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
+            style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Fredoka", sans-serif' }}
           >
             Menulis: <span className="text-2xl sm:text-3xl">{displayGlyph}</span>
           </div>
@@ -409,7 +409,7 @@ export default function MenulisPage() {
         <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
           <div
             className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-            style={{ maxWidth: 180, fontFamily: '"Nunito", sans-serif' }}
+            style={{ maxWidth: 180, fontFamily: '"Fredoka", sans-serif' }}
           >
             {speechMsg}
           </div>
@@ -429,7 +429,7 @@ export default function MenulisPage() {
           {/* Hint text */}
           <p
             className="text-gray-600 font-bold text-sm sm:text-base tracking-wide"
-            style={{ fontFamily: '"Nunito", sans-serif' }}
+            style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
             Tulis huruf{' '}
             <span className="font-extrabold text-purple-700 text-lg sm:text-xl">
@@ -465,7 +465,7 @@ export default function MenulisPage() {
                 background: 'linear-gradient(135deg,#92400e,#78350f)',
                 boxShadow: '0 5px 0 #451a03',
                 fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
+                fontFamily: '"Fredoka", sans-serif',
               }}
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
@@ -482,7 +482,7 @@ export default function MenulisPage() {
                 background: 'linear-gradient(135deg,#166534,#15803d)',
                 boxShadow: '0 5px 0 #14532d',
                 fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
+                fontFamily: '"Fredoka", sans-serif',
               }}
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
@@ -499,7 +499,7 @@ export default function MenulisPage() {
                   background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
                   boxShadow: '0 5px 0 #4c1d95',
                   fontSize: 14,
-                  fontFamily: '"Nunito", sans-serif',
+                  fontFamily: '"Fredoka", sans-serif',
                 }}
               >
                 <span className="text-lg">→</span>
@@ -536,7 +536,7 @@ export default function MenulisPage() {
               boxShadow: '0 6px 0 #451a03',
               width: 110, height: 110,
               fontSize: 14,
-              fontFamily: '"Nunito", sans-serif',
+              fontFamily: '"Fredoka", sans-serif',
             }}
           >
             <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
@@ -556,7 +556,7 @@ export default function MenulisPage() {
               boxShadow: '0 6px 0 #14532d',
               width: 110, height: 110,
               fontSize: 14,
-              fontFamily: '"Nunito", sans-serif',
+              fontFamily: '"Fredoka", sans-serif',
             }}
           >
             <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
@@ -575,7 +575,7 @@ export default function MenulisPage() {
                 boxShadow: '0 6px 0 #4c1d95',
                 width: 110, height: 88,
                 fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
+                fontFamily: '"Fredoka", sans-serif',
               }}
             >
               <span className="text-2xl">→</span>

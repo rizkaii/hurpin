@@ -19,7 +19,7 @@ export default function LengkapiKataPage() {
 
         <div
           className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
-          style={{ background: 'linear-gradient(135deg,#f472b6,#ec4899)', boxShadow: '0 6px 0 #be185d', fontFamily: '"Nunito", sans-serif' }}
+          style={{ background: 'linear-gradient(135deg,#f472b6,#ec4899)', boxShadow: '0 6px 0 #be185d', fontFamily: '"Fredoka", sans-serif' }}
         >
           Lengkapi Kata
         </div>

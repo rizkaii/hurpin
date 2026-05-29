@@ -66,7 +66,7 @@ export default function TebakPage() {
           <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
             className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', boxShadow: '0 6px 0 #5b21b6', fontFamily: '"Nunito", sans-serif' }}
+            style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', boxShadow: '0 6px 0 #5b21b6', fontFamily: '"Fredoka", sans-serif' }}
           >
             🔤 Tebak Huruf
           </div>
@@ -92,7 +92,7 @@ export default function TebakPage() {
             className="flex items-center gap-3 bg-purple-50 hover:bg-purple-100 active:scale-95 px-6 sm:px-8 py-3 sm:py-4 rounded-2xl transition-all border-2 border-purple-200"
           >
             <span className="text-2xl">🔊</span>
-            <span className="font-extrabold text-purple-700 text-2xl sm:text-4xl" style={{ fontFamily: '"Nunito", sans-serif' }}>
+            <span className="font-extrabold text-purple-700 text-2xl sm:text-4xl" style={{ fontFamily: '"Fredoka", sans-serif' }}>
               {question.word}
             </span>
           </button>

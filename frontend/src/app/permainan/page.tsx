@@ -22,7 +22,7 @@ export default function PermainanPage() {
           <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
             className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#22c55e,#16a34a)', boxShadow: '0 6px 0 #14532d', fontFamily: '"Nunito", sans-serif' }}
+            style={{ background: 'linear-gradient(135deg,#22c55e,#16a34a)', boxShadow: '0 6px 0 #14532d', fontFamily: '"Fredoka", sans-serif' }}
           >
             🎮 Permainan
           </div>

@@ -219,7 +219,7 @@ export function sampleLetterPath(
   const fontSize = letterCase === 'upper'
     ? Math.round(canvasHeight * 0.68)
     : Math.round(canvasHeight * 0.60);
-  ctx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+  ctx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#000000';
@@ -300,7 +300,7 @@ export function sampleLetterCenterPath(
     : Math.round(canvasHeight * 0.60);
 
   // Draw letter as stroke (outline) to get the center path
-  ctx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+  ctx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.strokeStyle = '#000000';

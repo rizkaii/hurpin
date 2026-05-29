@@ -8,13 +8,15 @@ import { AREAS, loadProgress, saveProgress } from '@/lib/adventure/data';
 import { Area, AreaId, LevelNode, PlayerProgress } from '@/lib/adventure/types';
 import WorldMap from '@/components/Adventure/WorldMap';
 import LevelGrid from '@/components/Adventure/LevelGrid';
+import TangkapHuruf from '@/components/Adventure/MiniGames/TangkapHuruf';
 
-type View = 'map' | 'area' | 'level-intro';
+type View = 'map' | 'area' | 'playing';
 
 export default function BelajarPage() {
   const [view, setView] = useState<View>('map');
   const [progress, setProgress] = useState<PlayerProgress | null>(null);
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
+  const [selectedLevel, setSelectedLevel] = useState<LevelNode | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -32,8 +34,51 @@ export default function BelajarPage() {
   };
 
   const handleSelectLevel = (level: LevelNode) => {
-    // For now, show a "coming soon" alert — mini-games will be implemented per area
-    // In future: navigate to the specific mini-game
+    if (level.status === 'locked') return;
+    setSelectedLevel(level);
+    setView('playing');
+  };
+
+  const handleLevelComplete = (stars: number, score: number) => {
+    if (!progress || !selectedArea || !selectedLevel) return;
+
+    // Update progress
+    const newProgress = { ...progress };
+    newProgress.totalStars += stars;
+    newProgress.totalCrystals += stars; // 1 crystal per star
+
+    // Mark level complete and unlock next
+    const areaIdx = AREAS.findIndex((a) => a.id === selectedArea.id);
+    if (areaIdx >= 0) {
+      const levelIdx = AREAS[areaIdx].levels.findIndex((l) => l.id === selectedLevel.id);
+      if (levelIdx >= 0) {
+        AREAS[areaIdx].levels[levelIdx].stars = Math.max(AREAS[areaIdx].levels[levelIdx].stars, stars);
+        AREAS[areaIdx].levels[levelIdx].status = 'complete';
+        // Unlock next level
+        if (levelIdx + 1 < AREAS[areaIdx].levels.length) {
+          AREAS[areaIdx].levels[levelIdx + 1].status = 'open';
+        }
+        // Check if area complete → unlock next area
+        if (AREAS[areaIdx].levels.every((l) => l.status === 'complete')) {
+          if (areaIdx + 1 < AREAS.length) {
+            const nextArea = AREAS[areaIdx + 1];
+            if (!newProgress.unlockedAreas.includes(nextArea.id)) {
+              newProgress.unlockedAreas.push(nextArea.id);
+            }
+          }
+        }
+      }
+    }
+
+    setProgress(newProgress);
+    saveProgress(newProgress);
+    setView('area');
+    setSelectedLevel(null);
+  };
+
+  const handleBackFromGame = () => {
+    setView('area');
+    setSelectedLevel(null);
   };
 
   const handleBack = () => {
@@ -70,7 +115,7 @@ export default function BelajarPage() {
           <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
             className="px-5 sm:px-8 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', boxShadow: '0 6px 0 #5b21b6', fontFamily: '"Nunito", sans-serif' }}
+            style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', boxShadow: '0 6px 0 #5b21b6', fontFamily: '"Fredoka", sans-serif' }}
           >
             🗺️ Petualangan Literasi
           </div>
@@ -145,6 +190,24 @@ export default function BelajarPage() {
                 onSelectLevel={handleSelectLevel}
                 onBack={handleBack}
               />
+            </motion.div>
+          )}
+
+          {view === 'playing' && selectedLevel && selectedArea && (
+            <motion.div
+              key="playing"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="flex-1 overflow-hidden"
+            >
+              {selectedArea.id === 'hutan-huruf' && (
+                <TangkapHuruf
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
             </motion.div>
           )}
         </AnimatePresence>
