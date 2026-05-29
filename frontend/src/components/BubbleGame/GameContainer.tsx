@@ -12,14 +12,35 @@ import {
   getLevelFromScore,
 } from '@/lib/bubbleGame';
 import { speakSentence } from '@/lib/sound';
+import { recordQuizAnswer } from '@/lib/progress';
+import { triggerSync } from '@/lib/sync';
 import Bubble from './Bubble';
 import LevelProgress from './LevelProgress';
 
 type GameState = 'idle' | 'correct' | 'wrong';
 
+const BUBBLE_GAME_KEY = 'hurpin_bubble_game';
+
+function loadGameState() {
+  if (typeof window === 'undefined') return { score: 0, level: 1 };
+  const stored = localStorage.getItem(BUBBLE_GAME_KEY);
+  if (!stored) return { score: 0, level: 1 };
+  try {
+    return JSON.parse(stored) as { score: number; level: number };
+  } catch {
+    return { score: 0, level: 1 };
+  }
+}
+
+function saveGameState(score: number, level: number) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(BUBBLE_GAME_KEY, JSON.stringify({ score, level }));
+}
+
 export default function BubbleGameContainer() {
-  const [score, setScore] = useState(0);
-  const [level, setLevel] = useState(1);
+  const saved = loadGameState();
+  const [score, setScore] = useState(saved.score);
+  const [level, setLevel] = useState(saved.level);
   const [target, setTarget] = useState(0);
   const [bubbles, setBubbles] = useState<BubbleData[]>([]);
   const [streak, setStreak] = useState(0);
@@ -49,7 +70,7 @@ export default function BubbleGameContainer() {
   // Initialize
   useEffect(() => {
     setReady(true);
-    newRound(1);
+    newRound(saved.level);
   }, [newRound]);
 
   // Animate bubbles floating up
@@ -90,6 +111,11 @@ export default function BubbleGameContainer() {
       setConfetti(true);
       setShowPopup(true);
 
+      // Save progress to localStorage and sync to server
+      recordQuizAnswer(true);
+      saveGameState(newScore, newLevel);
+      triggerSync();
+
       if (newStreak >= 5) setComboText('🌟 Amazing!');
       else if (newStreak >= 3) setComboText('🔥 Hebat!');
       else setComboText(null);
@@ -109,6 +135,10 @@ export default function BubbleGameContainer() {
       setGameState('wrong');
       setStreak(0);
       setPopped(null);
+
+      // Record wrong answer
+      recordQuizAnswer(false);
+
       setTimeout(() => setGameState('idle'), 1200);
     }
   };

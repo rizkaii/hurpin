@@ -141,9 +141,8 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
         </div>
         {child.unique_code && (
           <div className="mt-3 bg-purple-50 rounded-xl px-4 py-2 border border-purple-200">
-            <p className="text-xs text-purple-600 font-bold">Kode Unik Anak</p>
-            <p className="text-2xl font-extrabold text-purple-800 tracking-widest font-mono">{child.unique_code}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Gunakan kode ini + nama anak untuk masuk di halaman anak</p>
+            <p className="text-xs text-purple-600 font-bold">Cara Masuk di Perangkat Anak</p>
+            <p className="text-sm text-gray-600 mt-1">Gunakan nama <span className="font-extrabold text-purple-800">{child.name}</span> + kode orang tua di halaman &quot;Hubungkan&quot;</p>
           </div>
         )}
       </div>

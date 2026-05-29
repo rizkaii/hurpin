@@ -11,15 +11,36 @@ import {
   getLevelFromScore,
 } from '@/lib/syllableGame';
 import { speakSentence, speakLetter } from '@/lib/sound';
+import { recordQuizAnswer } from '@/lib/progress';
+import { triggerSync } from '@/lib/sync';
 
 type GameState = 'playing' | 'correct' | 'wrong';
 
+const TRAIN_GAME_KEY = 'hurpin_train_game';
+
+function loadGameState() {
+  if (typeof window === 'undefined') return { score: 0, level: 1 };
+  const stored = localStorage.getItem(TRAIN_GAME_KEY);
+  if (!stored) return { score: 0, level: 1 };
+  try {
+    return JSON.parse(stored) as { score: number; level: number };
+  } catch {
+    return { score: 0, level: 1 };
+  }
+}
+
+function saveGameState(score: number, level: number) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(TRAIN_GAME_KEY, JSON.stringify({ score, level }));
+}
+
 export default function TrainGameContainer() {
+  const saved = loadGameState();
   const [currentWord, setCurrentWord] = useState<WordData | null>(null);
   const [options, setOptions] = useState<string[]>([]);
   const [carriages, setCarriages] = useState<(string | null)[]>([]);
-  const [score, setScore] = useState(0);
-  const [level, setLevel] = useState(1);
+  const [score, setScore] = useState(saved.score);
+  const [level, setLevel] = useState(saved.level);
   const [streak, setStreak] = useState(0);
   const [gameState, setGameState] = useState<GameState>('playing');
   const [selectedBlock, setSelectedBlock] = useState<number | null>(null);
@@ -44,7 +65,7 @@ export default function TrainGameContainer() {
 
   useEffect(() => {
     setReady(true);
-    newRound(1);
+    newRound(saved.level);
   }, [newRound]);
 
   const handleBlockTap = (index: number) => {
@@ -106,6 +127,11 @@ export default function TrainGameContainer() {
         setGameState('correct');
         setShowPopup(true);
 
+        // Save progress to localStorage and sync to server
+        recordQuizAnswer(true);
+        saveGameState(newScore, newLevel);
+        triggerSync();
+
         setTimeout(() => {
           speakSentence(newStreak >= 3 ? 'Luar biasa!' : 'Bagus sekali!');
         }, 300);
@@ -119,6 +145,10 @@ export default function TrainGameContainer() {
       setGameState('wrong');
       setStreak(0);
       setSelectedBlock(null);
+
+      // Record wrong answer
+      recordQuizAnswer(false);
+
       setTimeout(() => setGameState('playing'), 800);
     }
   };

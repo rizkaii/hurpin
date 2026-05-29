@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { childLogin } from '@/lib/api';
-import { setChildSession } from '@/lib/auth';
+import { setChildSession, setToken } from '@/lib/auth';
 import { initChildAutoSync } from '@/lib/sync';
 import { startSession } from '@/lib/progress';
 
@@ -24,6 +24,8 @@ export default function LinkChildPage() {
 
     try {
       const res = await childLogin(name, code);
+      // Save token for auto-sync to work
+      setToken(res.token);
       setChildSession({
         id: res.child.id,
         name: res.child.name,
@@ -63,7 +65,7 @@ export default function LinkChildPage() {
           🔗 Hubungkan ke Orang Tua
         </h1>
         <p className="text-sm text-gray-500 text-center mb-6">
-          Minta orang tua masukkan kode agar progress belajar bisa dipantau
+          Masukkan nama kamu dan kode dari orang tua untuk mulai belajar
         </p>
 
         {success ? (
@@ -80,19 +82,19 @@ export default function LinkChildPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nama yang didaftarkan orang tua"
+                placeholder="Masukkan nama kamu"
                 className="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none transition-colors font-bold"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-extrabold text-purple-700 mb-1">Kode dari Orang Tua</label>
+              <label className="block text-sm font-extrabold text-purple-700 mb-1">Kode Orang Tua</label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="6 digit kode"
+                placeholder="6 digit kode dari orang tua"
                 className="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none transition-colors font-bold text-lg tracking-widest text-center"
                 required
                 maxLength={6}

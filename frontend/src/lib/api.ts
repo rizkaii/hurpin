@@ -58,17 +58,19 @@ export function login(email: string, password: string) {
 
 export interface ChildLoginResponse {
   child: Child;
+  token: string;
+  parent_code: string;
 }
 
-export function childLogin(name: string, uniqueCode: string) {
+export function childLogin(name: string, parentCode: string) {
   return request<ChildLoginResponse>('/auth/child-login', {
     method: 'POST',
-    body: { name, unique_code: uniqueCode },
+    body: { name, parent_code: parentCode },
   });
 }
 
 export function getMe(token: string) {
-  return request<{ id: string; email: string; name: string; children: Child[] }>('/me', { token });
+  return request<{ id: string; email: string; name: string; parent_code: string; children: Child[] }>('/me', { token });
 }
 
 // Children
