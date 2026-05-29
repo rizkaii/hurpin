@@ -105,10 +105,7 @@ export default function GameContainer() {
   // Handle drag start — cancel previous sound, play new one immediately
   const handleDragStart = (index: number) => {
     setDraggingIndex(index);
-    // Cancel any ongoing speech for responsive feel
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-    }
+    // speakLetter already cancels previous speech internally
     speakLetter(shuffled[index]);
   };
 
