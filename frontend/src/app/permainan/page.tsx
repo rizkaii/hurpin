@@ -70,19 +70,20 @@ export default function PermainanPage() {
             </div>
           </Link>
 
-          {/* Coming soon placeholder */}
-          <div
-            className="group bg-gradient-to-br from-gray-300 to-gray-400 rounded-3xl shadow-2xl border-4 border-gray-200 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px] opacity-60"
-            style={{ boxShadow: '0 8px 0 #6b7280' }}
+          {/* Kereta Suku Kata */}
+          <Link
+            href="/permainan/kereta"
+            className="group bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl shadow-2xl border-4 border-amber-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px]"
+            style={{ boxShadow: '0 8px 0 #92400e' }}
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
-              🔒
+              🚂
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Segera Hadir</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Permainan baru sedang disiapkan</p>
+              <p className="font-extrabold text-white text-lg sm:text-xl">Kereta Suku Kata</p>
+              <p className="text-xs sm:text-sm text-white/80 mt-1">Susun suku kata jadi kata</p>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </div>
