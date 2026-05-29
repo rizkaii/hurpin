@@ -76,6 +76,7 @@ export default function GameContainer() {
     } else {
       // Wrong placement — shake and reset
       setGameState('error');
+
       const newCorrectness = [...slotCorrectness];
       newCorrectness[slotIndex] = false;
       setSlotCorrectness(newCorrectness);
@@ -83,11 +84,16 @@ export default function GameContainer() {
       setShakeIndices(new Set([draggingIndex]));
 
       setTimeout(() => {
-        newSlots[slotIndex] = null;
-        setSlots(newSlots);
-        const resetCorrectness = [...slotCorrectness];
-        resetCorrectness[slotIndex] = null;
-        setSlotCorrectness(resetCorrectness);
+        setSlots((prev) => {
+          const updated = [...prev];
+          updated[slotIndex] = null;
+          return updated;
+        });
+        setSlotCorrectness((prev) => {
+          const updated = [...prev];
+          updated[slotIndex] = null;
+          return updated;
+        });
         setShakeIndices(new Set());
         setGameState('idle');
       }, 2000);

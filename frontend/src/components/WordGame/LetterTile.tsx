@@ -37,7 +37,7 @@ export default function LetterTile({ letter, index, isUsed, onDragStart, onDragE
 
   if (isUsed) {
     return (
-      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl opacity-30 bg-gray-300 border-2 border-dashed border-gray-400" />
+      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl invisible" />
     );
   }
 

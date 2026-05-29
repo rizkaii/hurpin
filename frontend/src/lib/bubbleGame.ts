@@ -2,25 +2,12 @@
 
 export interface BubbleData {
   id: string;
-  count: number;
-  emoji: string;
+  number: number; // angka yang ditampilkan di dalam bubble
   x: number; // 0-100 percentage
   y: number; // starts at 100+ (below screen)
   speed: number;
   size: number; // px
-  color: string;
 }
-
-const EMOJIS = ['🍎', '⭐', '🐟', '🎈', '🦋', '🌸', '🍊', '🐱'];
-
-// Palet warna kids-friendly yang harmonis (tidak terlalu banyak warna acak)
-const COLOR_PALETTE = [
-  'from-pink-300 to-rose-400',
-  'from-purple-300 to-violet-400',
-  'from-sky-300 to-blue-400',
-  'from-cyan-300 to-teal-400',
-  'from-amber-300 to-orange-400',
-];
 
 let idCounter = 0;
 
@@ -34,38 +21,30 @@ export function generateBubbleData(target: number, level: number): BubbleData[] 
   const bubbleCount = level === 1 ? 3 : level === 2 ? 4 : 5;
   const bubbles: BubbleData[] = [];
 
-  // Pilih satu emoji untuk semua bubble di ronde ini → konsisten
-  const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-
-  // Acak urutan warna palette agar variatif tapi tetap dari palette terbatas
-  const shuffledColors = [...COLOR_PALETTE].sort(() => Math.random() - 0.5);
-
   // Pastikan satu bubble punya jawaban benar
   const correctIndex = Math.floor(Math.random() * bubbleCount);
 
   for (let i = 0; i < bubbleCount; i++) {
-    let count: number;
+    let num: number;
     if (i === correctIndex) {
-      count = target;
+      num = target;
     } else {
+      // Generate angka berbeda dari target
       do {
-        count = generateRandomTarget(level);
-      } while (count === target);
+        num = generateRandomTarget(level);
+      } while (num === target);
     }
 
-    const color = shuffledColors[i % shuffledColors.length];
     const baseSpeed = level === 1 ? 0.6 : level === 2 ? 0.9 : 1.2;
     const speed = baseSpeed + Math.random() * 0.4;
 
     bubbles.push({
       id: `bubble-${++idCounter}`,
-      count,
-      emoji,
+      number: num,
       x: 10 + Math.random() * 70,
-      y: 110 + i * 20,
+      y: 110 + i * 25,
       speed,
-      size: 95 + Math.random() * 15,
-      color,
+      size: 200 + Math.random() * 20,
     });
   }
 
@@ -73,7 +52,7 @@ export function generateBubbleData(target: number, level: number): BubbleData[] 
 }
 
 export function validateAnswer(bubble: BubbleData, target: number): boolean {
-  return bubble.count === target;
+  return bubble.number === target;
 }
 
 export function calculateScore(streak: number): number {

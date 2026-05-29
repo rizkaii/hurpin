@@ -6,11 +6,6 @@ import Link from 'next/link';
 export default function PermainanPage() {
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-      <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
 
       {/* ── Header ── */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
@@ -53,35 +48,86 @@ export default function PermainanPage() {
           />
         </div>
 
-        {/* Game Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+        {/* Game Cards — 5 items */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 max-w-[700px]">
+          {/* Belajar Huruf */}
+          <Link
+            href="/belajar/huruf"
+            className="group bg-gradient-to-br from-pink-400 to-rose-500 rounded-3xl shadow-2xl border-4 border-pink-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3"
+            style={{ boxShadow: '0 8px 0 #be185d' }}
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center">
+              <Image
+                src="/assets/icon/reading_learn.png"
+                alt="Belajar Huruf"
+                width={70}
+                height={70}
+                className="object-contain w-[50px] h-[50px] sm:w-[70px] sm:h-[70px] group-hover:scale-110 transition-transform"
+              />
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-sm sm:text-base">Belajar Huruf</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Kenali huruf A-Z</p>
+            </div>
+          </Link>
+
+          {/* Lengkapi Kata */}
+          <Link
+            href="/belajar/lengkapi"
+            className="group bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl shadow-2xl border-4 border-green-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3"
+            style={{ boxShadow: '0 8px 0 #14532d' }}
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
+              🧩
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-sm sm:text-base">Lengkapi Kata</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Susun huruf jadi kata</p>
+            </div>
+          </Link>
+
+          {/* Tebak Huruf */}
+          <Link
+            href="/tebak"
+            className="group bg-gradient-to-br from-sky-400 to-blue-500 rounded-3xl shadow-2xl border-4 border-sky-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3"
+            style={{ boxShadow: '0 8px 0 #1e40af' }}
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
+              🔤
+            </div>
+            <div className="text-center">
+              <p className="font-extrabold text-white text-sm sm:text-base">Tebak Huruf</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Tebak huruf yang tepat</p>
+            </div>
+          </Link>
+
           {/* Hitung Gelembung */}
           <Link
             href="/belajar/gelembung"
-            className="group bg-gradient-to-br from-cyan-400 to-teal-500 rounded-3xl shadow-2xl border-4 border-cyan-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px]"
+            className="group bg-gradient-to-br from-cyan-400 to-teal-500 rounded-3xl shadow-2xl border-4 border-cyan-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3"
             style={{ boxShadow: '0 8px 0 #0f766e' }}
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
               🫧
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Hitung Gelembung</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Pecahkan gelembung yang benar</p>
+              <p className="font-extrabold text-white text-sm sm:text-base">Hitung Gelembung</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Pecahkan yang benar</p>
             </div>
           </Link>
 
           {/* Kereta Suku Kata */}
           <Link
             href="/permainan/kereta"
-            className="group bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl shadow-2xl border-4 border-amber-200 transition-all hover:scale-105 active:scale-95 p-6 sm:p-8 flex flex-col items-center gap-4 min-w-[200px]"
+            className="group bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl shadow-2xl border-4 border-amber-200 transition-all hover:scale-105 active:scale-95 p-5 sm:p-6 flex flex-col items-center gap-3"
             style={{ boxShadow: '0 8px 0 #92400e' }}
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/30 rounded-2xl flex items-center justify-center text-5xl sm:text-6xl">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/30 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl">
               🚂
             </div>
             <div className="text-center">
-              <p className="font-extrabold text-white text-lg sm:text-xl">Kereta Suku Kata</p>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">Susun suku kata jadi kata</p>
+              <p className="font-extrabold text-white text-sm sm:text-base">Kereta Suku Kata</p>
+              <p className="text-[10px] sm:text-xs text-white/80 mt-0.5">Susun suku kata</p>
             </div>
           </Link>
         </div>

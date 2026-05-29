@@ -31,11 +31,6 @@ export default function TentangPage() {
       className="fixed inset-0 overflow-hidden flex flex-col select-none"
       style={{ background: 'linear-gradient(160deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%)' }}
     >
-      <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
 
       <div className="relative z-10 flex items-center gap-3 px-4 py-3"
         style={{ background: 'linear-gradient(90deg,#2563eb,#3b82f6)', boxShadow: '0 4px 0 #1d4ed8' }}>
