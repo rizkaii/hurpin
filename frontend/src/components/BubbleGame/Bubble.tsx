@@ -8,23 +8,19 @@ interface BubbleProps {
   onPop: (bubble: BubbleData) => void;
 }
 
-export default function Bubble({ bubble, onPop }: BubbleProps) {
-  const items = Array.from({ length: bubble.count }, (_, i) => (
-    <span key={i} className="text-base sm:text-lg leading-none">
-      {bubble.emoji}
-    </span>
-  ));
+const NUMBER_COLORS = ['#f43f5e', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444'];
 
+export default function Bubble({ bubble, onPop }: BubbleProps) {
+  const color = NUMBER_COLORS[bubble.number % NUMBER_COLORS.length];
   return (
     <motion.button
       onClick={() => onPop(bubble)}
-      className={`absolute rounded-full bg-gradient-to-br ${bubble.color} backdrop-blur-md border-4 border-white/70 shadow-2xl flex items-center justify-center cursor-pointer`}
+      className="absolute flex items-center justify-center cursor-pointer"
       style={{
         width: bubble.size,
         height: bubble.size,
         left: `${bubble.x}%`,
         top: `${bubble.y}%`,
-        boxShadow: '0 8px 20px rgba(0,0,0,0.15), inset 0 -4px 8px rgba(0,0,0,0.08), inset 0 4px 8px rgba(255,255,255,0.4)',
       }}
       initial={{ scale: 0, opacity: 0 }}
       animate={{
@@ -42,16 +38,21 @@ export default function Bubble({ bubble, onPop }: BubbleProps) {
       whileHover={{ scale: 1.15 }}
       whileTap={{ scale: 0.85 }}
     >
-      {/* Shine effect — top left */}
-      <div className="absolute top-3 left-4 w-5 h-5 bg-white/60 rounded-full blur-md pointer-events-none" />
-      {/* Smaller shine */}
-      <div className="absolute top-2 right-5 w-2 h-2 bg-white/50 rounded-full pointer-events-none" />
+      {/* Bubble image */}
+      <img
+        src="/assets/games/buble.png"
+        alt="bubble"
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+      />
 
-      {/* Items inside bubble */}
-      <div className="flex flex-wrap items-center justify-center gap-0.5 relative z-10 px-2"
-        style={{ maxWidth: '85%' }}>
-        {items}
-      </div>
+      {/* Number inside bubble */}
+      <span
+        className="relative z-10 font-extrabold drop-shadow-lg"
+        style={{ fontSize: bubble.size * 0.35, color, textShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
+      >
+        {bubble.number}
+      </span>
     </motion.button>
   );
 }

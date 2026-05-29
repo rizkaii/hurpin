@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
 import './globals.css';
 import MusicPlayer from '@/components/MusicPlayer';
+import BackgroundVideo from '@/components/BackgroundVideo';
 import SyncProvider from '@/components/SyncProvider';
 
 const nunito = Nunito({
@@ -33,6 +34,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className={`${nunito.variable} font-nunito antialiased`}>
+        <BackgroundVideo />
         <SyncProvider>
           {children}
         </SyncProvider>

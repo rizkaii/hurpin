@@ -19,18 +19,6 @@ export default function HomePage() {
 
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-      {/* Full background video — looping */}
-      <div className="absolute inset-0 z-0">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover object-bottom"
-        >
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
 
       {/* ── Logo tengah atas ── */}
       <div className="relative z-10 flex justify-center pt-3 sm:pt-0">
@@ -99,7 +87,7 @@ export default function HomePage() {
           {/* Menu cards grid 2x2 */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8">
             {[
-              { label: 'Belajar Membaca', icon: '/assets/icon/reading_learn.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
+              { label: 'Petualangan', icon: '/assets/icon/journey_icon.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
               { label: 'Belajar Menulis', icon: '/assets/icon/draw.png', href: '/menulis', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200' },
               { label: 'Permainan', icon: '/assets/icon/games.png', href: '/permainan', color: 'from-green-400 to-emerald-500', border: 'border-green-200' },
               { label: 'Tentang', icon: '/assets/icon/about.png', href: '/tentang', color: 'from-sky-400 to-blue-500', border: 'border-sky-200' },

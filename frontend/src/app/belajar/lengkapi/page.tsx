@@ -6,17 +6,11 @@ import GameContainer from '@/components/WordGame/GameContainer';
 export default function LengkapiKataPage() {
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-      {/* Background video */}
-      <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
 
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 pb-2 flex-shrink-0">
         <Link
-          href="/belajar"
+          href="/permainan"
           className="w-11 h-11 flex items-center justify-center rounded-2xl text-white font-extrabold text-xl shadow-xl transition-all active:scale-90 hover:brightness-110"
           style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
         >

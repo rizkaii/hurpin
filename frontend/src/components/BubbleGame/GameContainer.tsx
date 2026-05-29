@@ -121,10 +121,10 @@ export default function BubbleGameContainer() {
       : '/assets/owl/owl_looking.png';
 
   const owlMessage = gameState === 'correct'
-    ? '🎉 Hebat sekali!'
+    ? '🎉 Hebat!'
     : gameState === 'wrong'
-      ? '😅 Coba lagi ya!'
-      : `Pecahkan gelembung\ndengan isi ${target}!`;
+      ? '😅 Coba lagi!'
+      : null; // will render custom JSX for idle state
 
   const bubbleColor = gameState === 'correct'
     ? 'border-green-400 text-green-700'
@@ -182,13 +182,18 @@ export default function BubbleGameContainer() {
       {/* Main game area */}
       <div className="relative z-10 flex-1 flex items-center overflow-hidden">
 
-        {/* LEFT: Owl + speech bubble (hidden on mobile) */}
+        {/* LEFT: Owl + speech bubble — desktop: kiri tengah */}
         <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0 px-4 z-20 relative">
           <div
             className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
             style={{ maxWidth: 200, fontFamily: '"Nunito", sans-serif' }}
           >
-            {owlMessage}
+            {owlMessage ?? (
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-sm text-gray-600">Cari angka</span>
+                <span className="text-5xl font-extrabold text-purple-600" style={{ textShadow: '0 2px 4px rgba(124,58,237,0.3)' }}>{target}</span>
+              </div>
+            )}
           </div>
           <Image
             src={owlSrc}
@@ -229,7 +234,30 @@ export default function BubbleGameContainer() {
         </div>
       </div>
 
-      {/* Mobile feedback message */}
+      {/* MOBILE: Owl + instruksi di kiri bawah */}
+      <div className="md:hidden absolute bottom-4 left-3 z-20 flex items-end gap-2">
+        <Image
+          src={owlSrc}
+          alt="owl"
+          width={80}
+          height={80}
+          className="object-contain drop-shadow-xl transition-all duration-300"
+          priority
+        />
+        <div
+          className={`bg-white rounded-2xl border-2 px-3 py-2 shadow-xl font-extrabold text-center transition-all ${bubbleColor}`}
+          style={{ fontFamily: '"Nunito", sans-serif' }}
+        >
+          {owlMessage ?? (
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-gray-600">Cari</span>
+              <span className="text-3xl font-extrabold text-purple-600">{target}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Wrong feedback overlay */}
       <AnimatePresence>
         {gameState === 'wrong' && (
           <motion.div

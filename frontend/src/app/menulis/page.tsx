@@ -157,11 +157,6 @@ export default function MenulisPage() {
   if (view === 'select') {
     return (
       <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-        <div className="absolute inset-0 z-0">
-          <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-            <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-          </video>
-        </div>
 
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
@@ -380,11 +375,6 @@ export default function MenulisPage() {
   // ════════════════════════════════════════════════════════════════════════════
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-      <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
 
       {/* ── Header ── */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-2 sm:pt-4 pb-1 sm:pb-2 flex-shrink-0">
