@@ -5,27 +5,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
 import { markLetterLearned } from '@/lib/progress';
-import { speakWord } from '@/lib/sound';
+import { speakWord, speakSentence, cancelSpeech } from '@/lib/sound';
 import { triggerSync } from '@/lib/sync';
 
-// Speak "{huruf} untuk {kata}" — cancel previous speech first
+// Speak "{huruf} untuk {kata}" — menggunakan voice Indonesia
 function speakLetterForWord(letter: string, word: string) {
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
-    const text = `${letter}, untuk ${word}`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'id-ID';
-    utterance.rate = 0.75;
-    utterance.pitch = 1.2;
-    speechSynthesis.speak(utterance);
-  }
+  speakSentence(`${letter}, untuk ${word}`);
 }
 
 // Cancel any ongoing speech
 function stopSpeech() {
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
-  }
+  cancelSpeech();
 }
 
 export default function BelajarPage() {

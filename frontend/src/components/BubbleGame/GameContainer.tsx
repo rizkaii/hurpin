@@ -11,6 +11,7 @@ import {
   calculateScore,
   getLevelFromScore,
 } from '@/lib/bubbleGame';
+import { speakSentence } from '@/lib/sound';
 import Bubble from './Bubble';
 import LevelProgress from './LevelProgress';
 
@@ -41,14 +42,7 @@ export default function BubbleGameContainer() {
 
     // Speak the target
     setTimeout(() => {
-      if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(`Pecahkan gelembung dengan isi ${t}`);
-        utterance.lang = 'id-ID';
-        utterance.rate = 0.8;
-        utterance.pitch = 1.2;
-        speechSynthesis.speak(utterance);
-      }
+      speakSentence(`Pecahkan gelembung dengan isi ${t}`);
     }, 400);
   }, []);
 
@@ -101,15 +95,8 @@ export default function BubbleGameContainer() {
       else setComboText(null);
 
       setTimeout(() => {
-        if ('speechSynthesis' in window) {
-          speechSynthesis.cancel();
-          const msg = newStreak >= 3 ? 'Luar biasa!' : 'Bagus sekali!';
-          const utterance = new SpeechSynthesisUtterance(msg);
-          utterance.lang = 'id-ID';
-          utterance.rate = 0.9;
-          utterance.pitch = 1.3;
-          speechSynthesis.speak(utterance);
-        }
+        const msg = newStreak >= 3 ? 'Luar biasa!' : 'Bagus sekali!';
+        speakSentence(msg);
       }, 200);
 
       setTimeout(() => {

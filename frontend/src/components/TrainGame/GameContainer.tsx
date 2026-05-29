@@ -11,6 +11,7 @@ import {
   calculateScore,
   getLevelFromScore,
 } from '@/lib/syllableGame';
+import { speakSentence, speakLetter } from '@/lib/sound';
 
 type GameState = 'playing' | 'correct' | 'wrong';
 
@@ -40,14 +41,7 @@ export default function TrainGameContainer() {
 
     // Speak the word
     setTimeout(() => {
-      if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(`Susun kata ${word.word.toLowerCase()}`);
-        utterance.lang = 'id-ID';
-        utterance.rate = 0.8;
-        utterance.pitch = 1.2;
-        speechSynthesis.speak(utterance);
-      }
+      speakSentence(`Susun kata ${word.word.toLowerCase()}`);
     }, 400);
   }, []);
 
@@ -61,14 +55,7 @@ export default function TrainGameContainer() {
     if (gameState !== 'playing' || usedIndices.has(index)) return;
 
     // Speak the syllable
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(options[index].toLowerCase());
-      utterance.lang = 'id-ID';
-      utterance.rate = 0.8;
-      utterance.pitch = 1.2;
-      speechSynthesis.speak(utterance);
-    }
+    speakLetter(options[index].toLowerCase());
 
     setSelectedBlock(index);
   };
@@ -107,15 +94,8 @@ export default function TrainGameContainer() {
         setTrainProgress((prev) => Math.min(prev + 1, 5));
 
         setTimeout(() => {
-          if ('speechSynthesis' in window) {
-            speechSynthesis.cancel();
-            const msg = newStreak >= 3 ? 'Luar biasa!' : 'Bagus sekali!';
-            const utterance = new SpeechSynthesisUtterance(msg);
-            utterance.lang = 'id-ID';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.3;
-            speechSynthesis.speak(utterance);
-          }
+          const msg = newStreak >= 3 ? 'Luar biasa!' : 'Bagus sekali!';
+          speakSentence(msg);
         }, 300);
 
         setTimeout(() => {
