@@ -13,7 +13,7 @@ import {
 } from '@/lib/bubbleGame';
 import { speakSentence } from '@/lib/sound';
 import { recordQuizAnswer } from '@/lib/progress';
-import { triggerSync } from '@/lib/sync';
+import { triggerSync, recordGameResult } from '@/lib/sync';
 import Bubble from './Bubble';
 import LevelProgress from './LevelProgress';
 
@@ -114,6 +114,7 @@ export default function BubbleGameContainer() {
       // Save progress to localStorage and sync to server
       recordQuizAnswer(true);
       saveGameState(newScore, newLevel);
+      recordGameResult('gelembung', true, newScore);
       triggerSync();
 
       if (newStreak >= 5) setComboText('🌟 Amazing!');
@@ -138,6 +139,7 @@ export default function BubbleGameContainer() {
 
       // Record wrong answer
       recordQuizAnswer(false);
+      recordGameResult('gelembung', false, score);
 
       setTimeout(() => setGameState('idle'), 1200);
     }

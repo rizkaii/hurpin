@@ -4,11 +4,31 @@ import { useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { getRandomWord, shuffleLetters, WordItem } from '@/lib/words';
 import { speakWord, speakLetter } from '@/lib/sound';
+import { recordQuizAnswer } from '@/lib/progress';
+import { triggerSync, recordGameResult } from '@/lib/sync';
 import WordImage from './WordImage';
 import DropZone from './DropZone';
 import LetterTile from './LetterTile';
 
 type GameState = 'idle' | 'error' | 'success';
+
+const WORD_GAME_KEY = 'hurpin_word_game';
+
+function loadGameScore(): number {
+  if (typeof window === 'undefined') return 0;
+  const stored = localStorage.getItem(WORD_GAME_KEY);
+  if (!stored) return 0;
+  try {
+    return (JSON.parse(stored) as { score: number }).score ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveGameScore(score: number) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(WORD_GAME_KEY, JSON.stringify({ score }));
+}
 
 export default function GameContainer() {
   const [currentWord, setCurrentWord] = useState<WordItem | null>(null);
@@ -40,6 +60,7 @@ export default function GameContainer() {
 
   useEffect(() => {
     initGame();
+    setScore(loadGameScore());
     setReady(true);
   }, [initGame]);
 
@@ -69,13 +90,24 @@ export default function GameContainer() {
       if (newSlots.every((s) => s !== null)) {
         setSuccess(true);
         setGameState('success');
-        setScore((prev) => prev + 10);
+        const newScore = score + 10;
+        setScore(newScore);
+        saveGameScore(newScore);
         setShowPopup(true);
         speakWord(currentWord.word);
+
+        // Save progress to localStorage and sync to server
+        recordQuizAnswer(true);
+        recordGameResult('lengkapi', true, newScore);
+        triggerSync();
       }
     } else {
       // Wrong placement — shake and reset
       setGameState('error');
+
+      // Record wrong answer
+      recordQuizAnswer(false);
+      recordGameResult('lengkapi', false, score);
 
       const newCorrectness = [...slotCorrectness];
       newCorrectness[slotIndex] = false;

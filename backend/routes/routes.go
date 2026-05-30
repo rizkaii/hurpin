@@ -49,4 +49,6 @@ func Setup(app *fiber.App, cfg *config.Config) {
 	progress.Post("/quiz", progressHandler.RecordQuiz)
 	progress.Get("/quiz-history", progressHandler.GetQuizHistory)
 	progress.Post("/heartbeat", progressHandler.Heartbeat)
+	progress.Post("/game-stat", progressHandler.RecordGameStat)
+	progress.Get("/game-stats", progressHandler.GetGameStats)
 }

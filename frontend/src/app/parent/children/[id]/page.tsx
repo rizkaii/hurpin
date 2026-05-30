@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getToken, isLoggedIn } from '@/lib/auth';
-import { getChild, getQuizHistory, Child, QuizHistoryEntry } from '@/lib/api';
+import { getChild, getQuizHistory, getGameStats, Child, QuizHistoryEntry, GameStat } from '@/lib/api';
 
 export default function ChildDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -17,6 +17,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   const [quizPage, setQuizPage] = useState(1);
   const [quizHistoryTotal, setQuizHistoryTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [gameStats, setGameStats] = useState<GameStat[]>([]);
   const QUIZ_LIMIT = 50;
 
   useEffect(() => {
@@ -45,6 +46,14 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
       })
       .catch((err: unknown) => {
         setQuizHistoryError(err instanceof Error ? err.message : 'Gagal memuat riwayat kuis');
+      });
+
+    getGameStats(token, id)
+      .then((response) => {
+        setGameStats(response.data);
+      })
+      .catch(() => {
+        // Non-critical: dashboard still works without per-game stats
       });
   }, [id, router]);
 
@@ -192,6 +201,49 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Per-Game Stats Section */}
+      <div className="bg-white rounded-2xl p-5 border-2 border-purple-100 shadow-md mb-4">
+        <h3 className="font-extrabold text-purple-800 text-lg mb-3">Progres per Permainan</h3>
+        {gameStats.length === 0 ? (
+          <p className="text-gray-500 font-bold text-sm">Belum ada data permainan</p>
+        ) : (
+          <div className="space-y-3">
+            {gameStats.map((g) => {
+              const accuracy = g.total > 0 ? Math.round((g.correct / g.total) * 100) : 0;
+              const icon =
+                g.game_key === 'lengkapi' ? '🧩'
+                : g.game_key === 'tebak' ? '🔤'
+                : g.game_key === 'gelembung' ? '🫧'
+                : '🚂';
+              return (
+                <div key={g.game_key} className="bg-purple-50 rounded-xl p-3 border border-purple-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">{icon}</span>
+                      <span className="font-extrabold text-purple-800 text-sm">{g.label}</span>
+                    </div>
+                    <span className="text-xs font-bold text-yellow-600">⭐ {g.best_score}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-bold text-gray-500 mb-1">
+                    <span>Benar {g.correct}/{g.total}</span>
+                    <span>{accuracy}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-purple-100">
+                    <div
+                      className="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full transition-all"
+                      style={{ width: `${accuracy}%` }}
+                    />
+                  </div>
+                  {g.total === 0 && (
+                    <p className="text-[11px] text-gray-400 font-bold mt-1">Belum dimainkan</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Quiz History Section */}

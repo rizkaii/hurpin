@@ -3,7 +3,7 @@
  * Handles periodic progress sync and heartbeat when a child session is active.
  */
 import { getToken, getActiveChildId, isChildLoggedIn } from './auth';
-import { syncProgress, sendHeartbeat } from './api';
+import { syncProgress, sendHeartbeat, recordGameStat, GameKey } from './api';
 import { getProgress, toSyncPayload, getSessionDuration, markSynced, startAutoSync, stopAutoSync } from './progress';
 
 /**
@@ -82,4 +82,18 @@ export function stopChildAutoSync(): void {
  */
 export function triggerSync(): void {
   performSync();
+}
+
+/**
+ * Record a single per-game result (correct/wrong + current score) to the server.
+ * Fire-and-forget: silently no-ops if there's no active child session.
+ */
+export function recordGameResult(gameKey: GameKey, isCorrect: boolean, score: number): void {
+  const token = getToken();
+  const childId = getActiveChildId();
+  if (!token || !childId) return;
+
+  recordGameStat(token, childId, gameKey, isCorrect, score).catch(() => {
+    // Silent failure — overall progress still syncs via performSync
+  });
 }

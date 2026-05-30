@@ -43,3 +43,25 @@ func (q *QuizResult) BeforeCreate(tx *gorm.DB) error {
 	}
 	return nil
 }
+
+// GameStat tracks per-game progress for a child so each game's activity
+// (Lengkapi Kata, Tebak Huruf, Hitung Gelembung, Kereta Suku Kata, ...)
+// can be shown separately in the parent dashboard.
+type GameStat struct {
+	ID           uuid.UUID  `json:"id" gorm:"type:uuid;primaryKey"`
+	ChildID      uuid.UUID  `json:"child_id" gorm:"type:uuid;not null;index:idx_child_game,unique"`
+	GameKey      string     `json:"game_key" gorm:"type:varchar(32);not null;index:idx_child_game,unique"`
+	Correct      int        `json:"correct" gorm:"default:0"`
+	Total        int        `json:"total" gorm:"default:0"`
+	BestScore    int        `json:"best_score" gorm:"default:0"`
+	LastPlayedAt *time.Time `json:"last_played_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+}
+
+func (g *GameStat) BeforeCreate(tx *gorm.DB) error {
+	if g.ID == uuid.Nil {
+		g.ID = uuid.New()
+	}
+	return nil
+}

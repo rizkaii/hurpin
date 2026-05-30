@@ -12,7 +12,7 @@ import {
 } from '@/lib/syllableGame';
 import { speakSentence, speakLetter } from '@/lib/sound';
 import { recordQuizAnswer } from '@/lib/progress';
-import { triggerSync } from '@/lib/sync';
+import { triggerSync, recordGameResult } from '@/lib/sync';
 
 type GameState = 'playing' | 'correct' | 'wrong';
 
@@ -130,6 +130,7 @@ export default function TrainGameContainer() {
         // Save progress to localStorage and sync to server
         recordQuizAnswer(true);
         saveGameState(newScore, newLevel);
+        recordGameResult('kereta', true, newScore);
         triggerSync();
 
         setTimeout(() => {
@@ -148,6 +149,7 @@ export default function TrainGameContainer() {
 
       // Record wrong answer
       recordQuizAnswer(false);
+      recordGameResult('kereta', false, score);
 
       setTimeout(() => setGameState('playing'), 800);
     }

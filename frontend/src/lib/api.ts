@@ -180,3 +180,40 @@ export function sendHeartbeat(token: string, childId: string) {
     token,
   });
 }
+
+// Per-game stats
+export type GameKey = 'lengkapi' | 'tebak' | 'gelembung' | 'kereta';
+
+export interface GameStat {
+  game_key: GameKey;
+  label: string;
+  correct: number;
+  total: number;
+  best_score: number;
+  last_played_at?: string | null;
+}
+
+export function recordGameStat(
+  token: string,
+  childId: string,
+  gameKey: GameKey,
+  isCorrect: boolean,
+  score: number
+) {
+  return request<{
+    message: string;
+    game_key: string;
+    correct: number;
+    total: number;
+    best_score: number;
+    last_played_at?: string | null;
+  }>(`/children/${childId}/progress/game-stat`, {
+    method: 'POST',
+    body: { game_key: gameKey, is_correct: isCorrect, score },
+    token,
+  });
+}
+
+export function getGameStats(token: string, childId: string) {
+  return request<{ data: GameStat[] }>(`/children/${childId}/progress/game-stats`, { token });
+}

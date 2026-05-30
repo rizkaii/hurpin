@@ -6,10 +6,29 @@ import Link from 'next/link';
 import { Letter, QuizQuestion } from '@/lib/types';
 import { generateQuizQuestion, getAllLetters } from '@/lib/letters';
 import { recordQuizAnswer } from '@/lib/progress';
+import { triggerSync, recordGameResult } from '@/lib/sync';
 import { speakWord, speakLetter, speakSentence } from '@/lib/sound';
 
 const optionColors = ['#f472b6', '#60a5fa', '#4ade80', '#fb923c'];
 const optionShadows = ['#be185d', '#2563eb', '#16a34a', '#c2410c'];
+
+const TEBAK_GAME_KEY = 'hurpin_tebak_game';
+
+function loadGameScore(): number {
+  if (typeof window === 'undefined') return 0;
+  const stored = localStorage.getItem(TEBAK_GAME_KEY);
+  if (!stored) return 0;
+  try {
+    return (JSON.parse(stored) as { score: number }).score ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveGameScore(score: number) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(TEBAK_GAME_KEY, JSON.stringify({ score }));
+}
 
 export default function TebakPage() {
   const [question, setQuestion] = useState<QuizQuestion | null>(null);
@@ -25,7 +44,10 @@ export default function TebakPage() {
     setShowResult(false);
   };
 
-  useEffect(() => { newQuestion(); }, []);
+  useEffect(() => {
+    newQuestion();
+    setScore(loadGameScore());
+  }, []);
 
   const handleAnswer = (ans: Letter) => {
     if (showResult || !question) return;
@@ -33,9 +55,15 @@ export default function TebakPage() {
     setShowResult(true);
     const ok = ans === question.correctAnswer;
     recordQuizAnswer(ok);
+    triggerSync();
     if (ok) {
-      setScore((s) => s + 10);
+      const newScore = score + 10;
+      setScore(newScore);
+      saveGameScore(newScore);
+      recordGameResult('tebak', true, newScore);
       speakSentence('Benar!');
+    } else {
+      recordGameResult('tebak', false, score);
     }
     setTimeout(newQuestion, 1800);
   };
