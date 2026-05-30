@@ -1,6 +1,13 @@
 // Petualangan Literasi Awan — Game data & areas
 
-import { Area, AreaId, PlayerProgress } from './types';
+import { Area, AreaId, LevelNode, PlayerProgress } from './types';
+import { getActiveChildId, getToken } from '@/lib/auth';
+import {
+  getAdventureProgress,
+  syncAdventureProgress,
+  AdventureLevelState,
+  AdventureProgressPayload,
+} from '@/lib/api';
 
 export const AREAS: Area[] = [
   {
@@ -118,6 +125,31 @@ const DEFAULT_PROGRESS: PlayerProgress = {
 
 const PROGRESS_KEY = 'hurpin_adventure_progress';
 
+// Snapshot of the initial per-level state (stars + lock status) so we can
+// reset the mutable AREAS singleton back to defaults when switching children.
+const DEFAULT_LEVEL_STATES: { id: number; stars: number; status: LevelNode['status'] }[] =
+  AREAS.flatMap((area) =>
+    area.levels.map((l) => ({ id: l.id, stars: l.stars, status: l.status })),
+  );
+
+/**
+ * Reset the in-memory AREAS level states back to their initial defaults.
+ * Needed because AREAS is a shared mutable singleton: without this, one
+ * child's unlocked levels would leak into the next child's session.
+ */
+export function resetAreasToDefault(): void {
+  const byId = new Map(DEFAULT_LEVEL_STATES.map((s) => [s.id, s]));
+  for (const area of AREAS) {
+    for (const level of area.levels) {
+      const def = byId.get(level.id);
+      if (def) {
+        level.stars = def.stars;
+        level.status = def.status;
+      }
+    }
+  }
+}
+
 export function loadProgress(): PlayerProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
   try {
@@ -136,4 +168,113 @@ export function saveProgress(progress: PlayerProgress): void {
 
 export function getAreaById(id: AreaId): Area | undefined {
   return AREAS.find((a) => a.id === id);
+}
+
+// ── Backend sync ─────────────────────────────────────────────────────────────
+
+/**
+ * Snapshot the current per-level state (stars + lock status) across all areas.
+ * The AREAS module is mutated in place as the child plays, so this captures
+ * the live state for persistence.
+ */
+function collectLevelStates(): AdventureLevelState[] {
+  const states: AdventureLevelState[] = [];
+  for (const area of AREAS) {
+    for (const level of area.levels) {
+      states.push({ id: level.id, stars: level.stars, status: level.status });
+    }
+  }
+  return states;
+}
+
+/**
+ * Apply persisted per-level states back onto the in-memory AREAS so the level
+ * grid reflects what the child has already completed/unlocked.
+ */
+function applyLevelStates(states: AdventureLevelState[]): void {
+  if (!states || states.length === 0) return;
+  const byId = new Map<number, AdventureLevelState>();
+  for (const s of states) byId.set(s.id, s);
+  for (const area of AREAS) {
+    for (const level of area.levels) {
+      const s = byId.get(level.id);
+      if (s) {
+        level.stars = s.stars;
+        level.status = s.status;
+      }
+    }
+  }
+}
+
+/** Build the API payload from a PlayerProgress plus the live level states. */
+function toAdventurePayload(progress: PlayerProgress): AdventureProgressPayload {
+  return {
+    current_area: progress.currentArea,
+    current_level: progress.currentLevel,
+    total_crystals: progress.totalCrystals,
+    total_stars: progress.totalStars,
+    total_coins: progress.totalCoins,
+    character: progress.character,
+    unlocked_areas: progress.unlockedAreas,
+    level_states: collectLevelStates(),
+  };
+}
+
+/**
+ * Persist adventure progress to the backend (fire-and-forget).
+ * Saves locally first, then syncs to the server if a child is logged in.
+ * Network/auth failures are swallowed so gameplay is never blocked.
+ */
+export function syncProgressToServer(progress: PlayerProgress): void {
+  saveProgress(progress);
+  const token = getToken();
+  const childId = getActiveChildId();
+  if (!token || !childId) return;
+  syncAdventureProgress(token, childId, toAdventurePayload(progress)).catch(() => {
+    // Silent failure — local copy is the source of truth until next sync.
+  });
+}
+
+/**
+ * Restore adventure progress from the backend into local storage and the
+ * in-memory AREAS level states. Call this on child login / app load before
+ * rendering the map, so the child resumes where they left off.
+ *
+ * Returns the restored PlayerProgress, or null if nothing was restored
+ * (no child session, no saved progress yet, or a network error).
+ */
+export async function restoreProgressFromServer(): Promise<PlayerProgress | null> {
+  const token = getToken();
+  const childId = getActiveChildId();
+  if (!token || !childId) return null;
+
+  // Always start from a clean slate so a previous child's unlocked levels
+  // (held in the mutable AREAS singleton) never leak into this session.
+  resetAreasToDefault();
+
+  try {
+    const remote = await getAdventureProgress(token, childId);
+
+    const unlockedAreas =
+      remote.unlocked_areas && remote.unlocked_areas.length > 0
+        ? (remote.unlocked_areas as AreaId[])
+        : DEFAULT_PROGRESS.unlockedAreas;
+
+    const restored: PlayerProgress = {
+      currentArea: (remote.current_area as AreaId) || DEFAULT_PROGRESS.currentArea,
+      currentLevel: remote.current_level || DEFAULT_PROGRESS.currentLevel,
+      totalCrystals: remote.total_crystals ?? 0,
+      totalStars: remote.total_stars ?? 0,
+      totalCoins: remote.total_coins ?? 0,
+      unlockedAreas,
+      character: (remote.character as PlayerProgress['character']) || DEFAULT_PROGRESS.character,
+    };
+
+    applyLevelStates(remote.level_states);
+    saveProgress(restored);
+    return restored;
+  } catch {
+    // No saved progress yet (404) or network error — keep local as-is.
+    return null;
+  }
 }

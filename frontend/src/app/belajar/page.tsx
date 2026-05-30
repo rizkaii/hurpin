@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AREAS, loadProgress, saveProgress } from '@/lib/adventure/data';
+import { AREAS, loadProgress, syncProgressToServer, restoreProgressFromServer } from '@/lib/adventure/data';
 import { Area, AreaId, LevelNode, PlayerProgress } from '@/lib/adventure/types';
 import WorldMap from '@/components/Adventure/WorldMap';
 import LevelGrid from '@/components/Adventure/LevelGrid';
@@ -20,9 +20,23 @@ export default function BelajarPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const p = loadProgress();
-    setProgress(p);
+    let cancelled = false;
+    // Show local progress immediately, then reconcile with the server so the
+    // child resumes their saved adventure even after a logout/login wipe.
+    const local = loadProgress();
+    setProgress(local);
     setReady(true);
+
+    (async () => {
+      const remote = await restoreProgressFromServer();
+      if (!cancelled && remote) {
+        setProgress(remote);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSelectArea = (areaId: string) => {
@@ -71,7 +85,7 @@ export default function BelajarPage() {
     }
 
     setProgress(newProgress);
-    saveProgress(newProgress);
+    syncProgressToServer(newProgress);
     setView('area');
     setSelectedLevel(null);
   };

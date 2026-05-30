@@ -35,6 +35,7 @@ func Migrate() {
 		&models.Progress{},
 		&models.QuizResult{},
 		&models.GameStat{},
+		&models.AdventureProgress{},
 	)
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)

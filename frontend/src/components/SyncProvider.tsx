@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { getToken, getActiveChildId } from '@/lib/auth';
 import { startSession } from '@/lib/progress';
 import { initChildAutoSync, stopChildAutoSync, triggerSync, restoreProgressFromServer } from '@/lib/sync';
+import { restoreProgressFromServer as restoreAdventureFromServer } from '@/lib/adventure/data';
 
 /**
  * SyncProvider initializes auto-sync when a child session is active.
@@ -27,6 +28,8 @@ export default function SyncProvider({ children }: { children: React.ReactNode }
     // child's real progress on the backend with zeros.
     (async () => {
       await restoreProgressFromServer();
+      // Also restore adventure (Petualangan Literasi) progress.
+      await restoreAdventureFromServer();
       if (cancelled) return;
 
       // Start session timer

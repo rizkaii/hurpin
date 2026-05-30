@@ -51,4 +51,11 @@ func Setup(app *fiber.App, cfg *config.Config) {
 	progress.Post("/heartbeat", progressHandler.Heartbeat)
 	progress.Post("/game-stat", progressHandler.RecordGameStat)
 	progress.Get("/game-stats", progressHandler.GetGameStats)
+
+	// Adventure game progress (Petualangan Literasi)
+	adventureHandler := handlers.NewAdventureHandler()
+	adventure := protected.Group("/children/:childId/adventure")
+	adventure.Get("/", adventureHandler.Get)
+	adventure.Put("/", adventureHandler.Update)
+	adventure.Delete("/", adventureHandler.Reset)
 }

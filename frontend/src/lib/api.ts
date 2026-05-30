@@ -217,3 +217,49 @@ export function recordGameStat(
 export function getGameStats(token: string, childId: string) {
   return request<{ data: GameStat[] }>(`/children/${childId}/progress/game-stats`, { token });
 }
+
+// Adventure game progress (Petualangan Literasi)
+export interface AdventureLevelState {
+  id: number;
+  stars: number;
+  status: 'locked' | 'open' | 'complete';
+}
+
+export interface AdventureProgressData {
+  current_area: string;
+  current_level: number;
+  total_crystals: number;
+  total_stars: number;
+  total_coins: number;
+  character: string;
+  unlocked_areas: string[];
+  level_states: AdventureLevelState[];
+  updated_at?: string;
+}
+
+export interface AdventureProgressPayload {
+  current_area: string;
+  current_level: number;
+  total_crystals: number;
+  total_stars: number;
+  total_coins: number;
+  character: string;
+  unlocked_areas: string[];
+  level_states: AdventureLevelState[];
+}
+
+export function getAdventureProgress(token: string, childId: string) {
+  return request<AdventureProgressData>(`/children/${childId}/adventure/`, { token });
+}
+
+export function syncAdventureProgress(
+  token: string,
+  childId: string,
+  payload: AdventureProgressPayload
+) {
+  return request<AdventureProgressData>(`/children/${childId}/adventure/`, {
+    method: 'PUT',
+    body: payload,
+    token,
+  });
+}
