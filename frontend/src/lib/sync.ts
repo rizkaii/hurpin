@@ -3,8 +3,17 @@
  * Handles periodic progress sync and heartbeat when a child session is active.
  */
 import { getToken, getActiveChildId, isChildLoggedIn } from './auth';
-import { syncProgress, sendHeartbeat, recordGameStat, GameKey } from './api';
-import { getProgress, toSyncPayload, getSessionDuration, markSynced, startAutoSync, stopAutoSync } from './progress';
+import { syncProgress, sendHeartbeat, recordGameStat, GameKey, getProgress as fetchRemoteProgress, getGameStats } from './api';
+import { getProgress, saveProgress, mergeProgress, toSyncPayload, getSessionDuration, markSynced, startAutoSync, stopAutoSync } from './progress';
+
+// Maps each server game_key to the localStorage key its in-game score lives in.
+// The on-disk shape is { score } or { score, level }; we only restore score.
+const GAME_KEY_TO_STORAGE: Record<GameKey, string> = {
+  lengkapi: 'hurpin_word_game',
+  tebak: 'hurpin_tebak_game',
+  gelembung: 'hurpin_bubble_game',
+  kereta: 'hurpin_train_game',
+};
 
 /**
  * Perform a single sync: push local progress to server + send heartbeat.
@@ -25,6 +34,65 @@ async function performSync(): Promise<void> {
   } catch {
     // Silent failure — will retry on next interval
   }
+}
+
+/**
+ * Pull the child's saved progress from the server and merge it into local
+ * storage. Call this right after a child logs in (and after any local wipe)
+ * so the child resumes where they left off instead of starting from zero.
+ *
+ * Returns true if remote progress was successfully restored. Must be awaited
+ * BEFORE starting auto-sync, otherwise the first sync would overwrite the
+ * server with the (empty) local state.
+ */
+export async function restoreProgressFromServer(): Promise<boolean> {
+  const token = getToken();
+  const childId = getActiveChildId();
+  if (!token || !childId) return false;
+
+  let restored = false;
+
+  // 1) Aggregate progress (letters, quiz counts, stars).
+  try {
+    const remote = await fetchRemoteProgress(token, childId);
+    // Merge with whatever is local (usually empty right after login) so we
+    // never lose newer local data, but always recover server-side progress.
+    const merged = mergeProgress(getProgress(), remote);
+    saveProgress(merged);
+    restored = true;
+  } catch {
+    // No saved progress yet (404) or network error — keep local as-is.
+  }
+
+  // 2) Per-game scores (the in-game "Skor" for each game). These live in
+  // separate localStorage keys and are backed by each game's best_score on
+  // the server, so the child resumes their score instead of seeing 0.
+  try {
+    const { data } = await getGameStats(token, childId);
+    if (typeof window !== 'undefined') {
+      for (const stat of data) {
+        const storageKey = GAME_KEY_TO_STORAGE[stat.game_key];
+        if (!storageKey || stat.best_score <= 0) continue;
+        // Preserve any existing level field if present, default level to 1.
+        let level = 1;
+        try {
+          const existing = localStorage.getItem(storageKey);
+          if (existing) {
+            const parsed = JSON.parse(existing) as { level?: number };
+            if (typeof parsed.level === 'number') level = parsed.level;
+          }
+        } catch {
+          // ignore malformed existing value
+        }
+        localStorage.setItem(storageKey, JSON.stringify({ score: stat.best_score, level }));
+      }
+      restored = true;
+    }
+  } catch {
+    // No game stats or network error — keep local as-is.
+  }
+
+  return restored;
 }
 
 /**

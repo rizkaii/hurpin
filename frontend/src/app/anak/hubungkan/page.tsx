@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { childLogin } from '@/lib/api';
 import { setChildSession, setToken, clearAllChildData } from '@/lib/auth';
-import { initChildAutoSync } from '@/lib/sync';
+import { initChildAutoSync, restoreProgressFromServer } from '@/lib/sync';
 import { startSession } from '@/lib/progress';
 
 export default function LinkChildPage() {
@@ -34,6 +34,11 @@ export default function LinkChildPage() {
         name: res.child.name,
         age: res.child.age,
       });
+      // Restore this child's saved progress from the server FIRST, so the
+      // child resumes where they left off. This must happen before auto-sync
+      // starts, otherwise the first sync would overwrite the server with the
+      // empty local state we just wiped.
+      await restoreProgressFromServer();
       // Start session tracking and auto-sync
       startSession();
       initChildAutoSync();
