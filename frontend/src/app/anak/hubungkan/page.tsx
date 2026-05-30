@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { childLogin } from '@/lib/api';
-import { setChildSession, setToken } from '@/lib/auth';
+import { setChildSession, setToken, clearAllChildData } from '@/lib/auth';
 import { initChildAutoSync } from '@/lib/sync';
 import { startSession } from '@/lib/progress';
 
@@ -24,6 +24,9 @@ export default function LinkChildPage() {
 
     try {
       const res = await childLogin(name, code);
+      // Wipe any leftover local data from a previous child/session before
+      // establishing the new session, so progress never carries over.
+      clearAllChildData();
       // Save token for auto-sync to work
       setToken(res.token);
       setChildSession({

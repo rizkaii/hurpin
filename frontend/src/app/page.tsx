@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { getChildSession, clearChildSession, ChildSession } from '@/lib/auth';
+import { stopChildAutoSync } from '@/lib/sync';
 
 export default function HomePage() {
   const [childSession, setChildSessionState] = useState<ChildSession | null>(null);
@@ -13,6 +14,9 @@ export default function HomePage() {
   }, []);
 
   const handleChildLogout = () => {
+    // Stop background sync/heartbeat first, then wipe all local child data
+    // so the next child starts with a clean slate.
+    stopChildAutoSync();
     clearChildSession();
     setChildSessionState(null);
   };
