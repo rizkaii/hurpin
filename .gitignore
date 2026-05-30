@@ -1,9 +1,39 @@
-node_modules
-.next
-.env
-dist
-build/
+# Dependencies
+node_modules/
+frontend/node_modules/
 
-frontend/node_modules
-frontend/.next
-.kiro
+# Next.js build artifacts
+.next/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+
+# Build output
+dist/
+build/
+backend/hurpin-server
+backend/bin/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+
+# Lint / tooling artifacts (these don't belong in git)
+frontend/lint_output.txt
+frontend/lint_output.json
+*.lcov
+coverage/
+backend/coverage.out
+backend/coverage.html
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Kiro local config
+.kiro/

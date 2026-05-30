@@ -1,0 +1,180 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { LCase, numberList } from './_storage';
+import type { LetterData } from '@/lib/types';
+
+interface ModeSelectProps {
+  allLetters: LetterData[];
+  savedLower: number;
+  savedUpper: number;
+  savedNumber: number;
+  onSelect: (lc: LCase) => void;
+}
+
+/** Three-card layout where the child picks: numbers, lowercase, or uppercase. */
+export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, onSelect }: ModeSelectProps) {
+  return (
+    <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
+      <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
+        <Link
+          href="/"
+          className="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl text-white font-extrabold text-xl sm:text-2xl shadow-xl transition-all active:scale-90 hover:brightness-110"
+          style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
+        >
+          ←
+        </Link>
+
+        <div className="relative flex items-center justify-center">
+          <span className="absolute -top-3 -left-5 text-yellow-300 text-lg pointer-events-none">✦</span>
+          <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
+          <div
+            className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
+            style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Fredoka", sans-serif' }}
+          >
+            Belajar Menulis
+          </div>
+        </div>
+
+        <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain hidden sm:block" />
+        <div className="sm:hidden w-11" />
+      </div>
+
+      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-4 sm:gap-8 pb-6 sm:pb-8">
+        <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div
+            className="bg-white/90 rounded-3xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-3 shadow-2xl font-extrabold text-gray-700 text-center text-sm sm:text-base"
+            style={{ fontFamily: '"Fredoka", sans-serif' }}
+          >
+            Mau latihan<br />huruf apa?
+          </div>
+          <Image
+            src="/assets/owl/owl_draw_teach.png"
+            alt="owl"
+            width={220}
+            height={220}
+            className="object-contain drop-shadow-2xl w-[160px] h-[160px] sm:w-[220px] sm:h-[220px]"
+            style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
+            priority
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0">
+          <p
+            className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-lg"
+            style={{ fontFamily: '"Fredoka", sans-serif' }}
+          >
+            Pilih jenis huruf yang ingin dipelajari:
+          </p>
+
+          <div className="flex gap-4 sm:gap-5 justify-center flex-wrap">
+            <ModeCard
+              kind="number"
+              glyph="1"
+              label="Angka"
+              range="0 - 9"
+              accent="green"
+              savedIndex={savedNumber}
+              total={numberList.length}
+              continueLabel={savedNumber > 0 ? `Lanjut angka ${numberList[savedNumber] ?? '0'} (${savedNumber + 1}/${numberList.length})` : null}
+              onSelect={onSelect}
+            />
+            <ModeCard
+              kind="lower"
+              glyph="a"
+              label="Huruf Kecil"
+              range="a - z"
+              accent="yellow"
+              savedIndex={savedLower}
+              total={allLetters.length}
+              continueLabel={savedLower > 0 ? `Lanjut huruf ${allLetters[savedLower]?.letter ?? 'a'} (${savedLower + 1}/${allLetters.length})` : null}
+              onSelect={onSelect}
+            />
+            <ModeCard
+              kind="upper"
+              glyph="A"
+              label="Huruf Kapital"
+              range="A - Z"
+              accent="blue"
+              savedIndex={savedUpper}
+              total={allLetters.length}
+              continueLabel={savedUpper > 0 ? `Lanjut huruf ${allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} (${savedUpper + 1}/${allLetters.length})` : null}
+              onSelect={onSelect}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ModeCardProps {
+  kind: LCase;
+  glyph: string;
+  label: string;
+  range: string;
+  accent: 'green' | 'yellow' | 'blue';
+  savedIndex: number;
+  total: number;
+  continueLabel: string | null;
+  onSelect: (lc: LCase) => void;
+}
+
+const accentStyles = {
+  green: {
+    border: 'border-green-300',
+    hover: 'hover:bg-green-50',
+    glyph: 'text-green-700',
+    chip: 'text-green-600 bg-green-100',
+    button: { background: 'linear-gradient(135deg,#16a34a,#15803d)', boxShadow: '0 3px 0 #14532d' },
+    cardShadow: '0 8px 0 #16a34a',
+  },
+  yellow: {
+    border: 'border-yellow-300',
+    hover: 'hover:bg-yellow-50',
+    glyph: 'text-purple-700',
+    chip: 'text-green-600 bg-green-100',
+    button: { background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 3px 0 #4c1d95' },
+    cardShadow: '0 8px 0 #d97706',
+  },
+  blue: {
+    border: 'border-blue-300',
+    hover: 'hover:bg-blue-50',
+    glyph: 'text-blue-700',
+    chip: 'text-blue-600 bg-blue-100',
+    button: { background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', boxShadow: '0 3px 0 #1e3a8a' },
+    cardShadow: '0 8px 0 #2563eb',
+  },
+} as const;
+
+function ModeCard({ kind, glyph, label, range, accent, savedIndex, continueLabel, onSelect }: ModeCardProps) {
+  const s = accentStyles[accent];
+  return (
+    <button
+      onClick={() => onSelect(kind)}
+      className={`group bg-white ${s.hover} active:scale-95 rounded-3xl shadow-2xl border-4 ${s.border} transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3`}
+      style={{ boxShadow: s.cardShadow, minWidth: 140 }}
+    >
+      <span
+        className={`${s.glyph} font-extrabold leading-none select-none text-6xl sm:text-[80px]`}
+        style={{ fontFamily: '"Fredoka", sans-serif' }}
+      >
+        {glyph}
+      </span>
+      <span className="font-extrabold text-gray-700 text-sm sm:text-base">{label}</span>
+      <span className="text-xs text-gray-500 font-semibold">{range}</span>
+      {continueLabel && (
+        <span className={`text-xs font-bold ${s.chip} px-2 py-0.5 rounded-full`}>
+          {continueLabel}
+        </span>
+      )}
+      <div
+        className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
+        style={s.button}
+      >
+        {savedIndex > 0 ? 'Lanjut!' : 'Pilih!'}
+      </div>
+    </button>
+  );
+}
