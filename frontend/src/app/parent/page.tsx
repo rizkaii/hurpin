@@ -89,7 +89,7 @@ export default function ParentPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="relative z-10 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-10 h-10 border-4 border-purple-300 border-t-purple-600 rounded-full mx-auto mb-3"></div>
           <p className="text-sm font-bold text-purple-600">Memuat...</p>
@@ -99,7 +99,7 @@ export default function ParentPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="relative z-10 h-screen overflow-y-auto">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-5 pb-3 sm:px-6">
         <Link

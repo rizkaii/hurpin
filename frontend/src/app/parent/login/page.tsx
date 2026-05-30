@@ -39,7 +39,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen px-4 pt-6 flex flex-col">
+    <div className="relative z-10 h-screen px-4 pt-6 flex flex-col overflow-y-auto">
       <Link href="/" className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-purple-200 text-purple-600 font-bold hover:bg-purple-50 transition-all self-start mb-5">
         ←
       </Link>

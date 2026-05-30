@@ -59,7 +59,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="relative z-10 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-10 h-10 border-4 border-purple-300 border-t-purple-600 rounded-full mx-auto mb-3"></div>
           <p className="text-sm font-bold text-purple-600">Memuat profil anak...</p>
@@ -70,7 +70,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
 
   if (error) {
     return (
-      <div className="min-h-screen px-4 pt-6">
+      <div className="relative z-10 min-h-screen px-4 pt-6">
         <div className="bg-white rounded-2xl p-6 border-2 border-red-200 shadow-md text-center">
           <p className="text-red-600 font-bold mb-4">{error}</p>
           <Link
@@ -124,7 +124,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <div className="min-h-screen px-4 pt-6 pb-8">
+    <div className="relative z-10 h-screen px-4 pt-6 pb-8 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <Link

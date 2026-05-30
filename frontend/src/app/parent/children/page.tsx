@@ -78,7 +78,7 @@ export default function ChildrenPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="relative z-10 min-h-screen flex items-center justify-center">
         <div className="bg-white rounded-2xl px-6 py-4 shadow-lg border-2 border-purple-100">
           <p className="text-purple-600 font-bold">Memuat...</p>
         </div>
@@ -87,7 +87,7 @@ export default function ChildrenPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 pt-6">
+    <div className="relative z-10 h-screen px-4 pt-6 overflow-y-auto">
       <div className="flex items-center justify-between mb-5">
         <Link
           href="/parent"
