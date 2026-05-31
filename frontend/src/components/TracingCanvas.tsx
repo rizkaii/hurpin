@@ -4,7 +4,6 @@ import {
   useRef, useState, useEffect, useCallback,
   forwardRef, useImperativeHandle,
 } from 'react';
-import { Letter } from '@/lib/types';
 import { getStrokes, getStrokeColor } from '@/lib/strokes';
 import { Point } from '@/lib/pathValidation';
 

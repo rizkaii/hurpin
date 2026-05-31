@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AREAS, loadProgress, syncProgressToServer, restoreProgressFromServer } from '@/lib/adventure/data';
-import { Area, AreaId, LevelNode, PlayerProgress } from '@/lib/adventure/types';
+import { Area, LevelNode, PlayerProgress } from '@/lib/adventure/types';
 import WorldMap from '@/components/Adventure/WorldMap';
 import LevelGrid from '@/components/Adventure/LevelGrid';
 import TangkapHuruf from '@/components/Adventure/MiniGames/TangkapHuruf';

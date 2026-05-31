@@ -22,6 +22,7 @@ type Config struct {
 	DBUser         string
 	DBPassword     string
 	DBName         string
+	DBSSLMode      string
 	JWTSecret      string
 	JWTExpiryHours int
 
@@ -57,6 +58,7 @@ func Load() *Config {
 		DBUser:                getEnv("DB_USER", "postgres"),
 		DBPassword:            getEnv("DB_PASSWORD", "postgres"),
 		DBName:                getEnv("DB_NAME", "hurpin"),
+		DBSSLMode:             getEnv("DB_SSLMODE", "disable"),
 		JWTSecret:             getEnv("JWT_SECRET", defaultDevJWTSecret),
 		JWTExpiryHours:        getEnvInt("JWT_EXPIRY_HOURS", 72),
 		CORSAllowedOrigins:    parseOrigins(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:3001")),
@@ -88,6 +90,9 @@ func (c *Config) Validate() error {
 			if origin == "*" {
 				return fmt.Errorf("CORS_ALLOWED_ORIGINS must not be wildcard ('*') in production")
 			}
+		}
+		if strings.EqualFold(c.DBSSLMode, "disable") {
+			return fmt.Errorf("DB_SSLMODE must not be 'disable' in production (use 'require', 'verify-ca', or 'verify-full')")
 		}
 	}
 	if c.JWTExpiryHours <= 0 {

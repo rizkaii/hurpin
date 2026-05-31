@@ -31,8 +31,8 @@ export default function LoginPage() {
       setToken(res.token);
       setUser(res.user);
       router.push('/parent');
-    } catch (err: any) {
-      setError(err.message || 'Terjadi kesalahan');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan');
     } finally {
       setLoading(false);
     }

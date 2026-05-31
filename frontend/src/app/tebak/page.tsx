@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Letter, QuizQuestion } from '@/lib/types';
 import { generateQuizQuestion, getAllLetters } from '@/lib/letters';
 import { recordQuizAnswer } from '@/lib/progress';
 import { triggerSync, recordGameResult } from '@/lib/sync';
-import { speakWord, speakLetter, speakSentence } from '@/lib/sound';
+import { speakWord, speakSentence } from '@/lib/sound';
 
 const optionColors = ['#f472b6', '#60a5fa', '#4ade80', '#fb923c'];
 const optionShadows = ['#be185d', '#2563eb', '#16a34a', '#c2410c'];

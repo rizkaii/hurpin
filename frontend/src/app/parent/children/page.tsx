@@ -30,8 +30,8 @@ export default function ChildrenPage() {
       const token = getToken()!;
       const data = await getChildren(token);
       setChildren(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat data');
     } finally {
       setLoading(false);
     }
@@ -47,8 +47,8 @@ export default function ChildrenPage() {
       setChildAge(5);
       setShowForm(false);
       loadChildren();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal menambah anak');
     }
   };
 
@@ -68,9 +68,9 @@ export default function ChildrenPage() {
         localStorage.removeItem('hurpin_active_child');
       }
       setDeleteTarget(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setDeleteTarget(null);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Gagal menghapus');
     } finally {
       setDeleting(false);
     }

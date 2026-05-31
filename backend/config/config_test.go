@@ -77,6 +77,7 @@ func TestConfig_Validate_ProductionRefusesEmptyCORS(t *testing.T) {
 		JWTSecret:             strings.Repeat("a", 64),
 		JWTExpiryHours:        72,
 		CORSAllowedOrigins:    nil,
+		DBSSLMode:             "require",
 		RateLimitRequests:     60,
 		RateLimitWindowSecs:   60,
 		AuthRateLimitRequests: 10,
@@ -87,12 +88,30 @@ func TestConfig_Validate_ProductionRefusesEmptyCORS(t *testing.T) {
 	}
 }
 
+func TestConfig_Validate_ProductionRefusesDisabledSSL(t *testing.T) {
+	cfg := &Config{
+		AppEnv:                "production",
+		JWTSecret:             strings.Repeat("a", 64),
+		JWTExpiryHours:        72,
+		CORSAllowedOrigins:    []string{"https://app.hurpin.id"},
+		DBSSLMode:             "disable",
+		RateLimitRequests:     60,
+		RateLimitWindowSecs:   60,
+		AuthRateLimitRequests: 10,
+	}
+	err := cfg.Validate()
+	if err == nil || !strings.Contains(err.Error(), "DB_SSLMODE") {
+		t.Fatalf("expected DB_SSLMODE error, got: %v", err)
+	}
+}
+
 func TestConfig_Validate_ProductionAcceptsValidConfig(t *testing.T) {
 	cfg := &Config{
 		AppEnv:                "production",
 		JWTSecret:             strings.Repeat("x", 64),
 		JWTExpiryHours:        72,
 		CORSAllowedOrigins:    []string{"https://app.hurpin.id"},
+		DBSSLMode:             "require",
 		RateLimitRequests:     60,
 		RateLimitWindowSecs:   60,
 		AuthRateLimitRequests: 10,
