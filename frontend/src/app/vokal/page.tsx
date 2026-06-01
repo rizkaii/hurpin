@@ -47,12 +47,7 @@ export default function ProgressPage() {
         <span className="flex-1 text-center text-white font-extrabold text-sm sm:text-lg">
           Hebat! Kamu semakin pintar!
         </span>
-        <Link
-          href="/"
-          className="w-9 h-9 bg-white/25 hover:bg-white/40 active:scale-95 rounded-full flex items-center justify-center text-white font-extrabold shadow transition-all"
-        >
-          🏠
-        </Link>
+        <div className="w-9" />
       </div>
 
       {/* ── Main ── */}

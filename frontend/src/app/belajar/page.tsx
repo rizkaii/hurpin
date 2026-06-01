@@ -9,6 +9,10 @@ import { Area, LevelNode, PlayerProgress } from '@/lib/adventure/types';
 import WorldMap from '@/components/Adventure/WorldMap';
 import LevelGrid from '@/components/Adventure/LevelGrid';
 import TangkapHuruf from '@/components/Adventure/MiniGames/TangkapHuruf';
+import SungaiSukuKata from '@/components/Adventure/MiniGames/SungaiSukuKata';
+import KotaKata from '@/components/Adventure/MiniGames/KotaKata';
+import GunungAngka from '@/components/Adventure/MiniGames/GunungAngka';
+import IstanaCerita from '@/components/Adventure/MiniGames/IstanaCerita';
 
 type View = 'map' | 'area' | 'playing';
 
@@ -121,7 +125,7 @@ export default function BelajarPage() {
           className="flex items-center justify-center rounded-2xl text-white font-extrabold text-lg shadow-xl transition-all active:scale-90 hover:brightness-110 w-10 h-10 sm:w-[52px] sm:h-[52px]"
           style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
         >
-          🏠
+          ←
         </Link>
 
         <div className="relative flex items-center justify-center">
@@ -217,6 +221,34 @@ export default function BelajarPage() {
             >
               {selectedArea.id === 'hutan-huruf' && (
                 <TangkapHuruf
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
+              {selectedArea.id === 'sungai-suku-kata' && (
+                <SungaiSukuKata
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
+              {selectedArea.id === 'kota-kata' && (
+                <KotaKata
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
+              {selectedArea.id === 'gunung-angka' && (
+                <GunungAngka
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
+              {selectedArea.id === 'istana-cerita' && (
+                <IstanaCerita
                   levelId={selectedLevel.id}
                   onComplete={handleLevelComplete}
                   onBack={handleBackFromGame}

@@ -60,12 +60,6 @@ export default function TentangPage() {
             >
               Mulai Belajar
             </Link>
-            <Link
-              href="/"
-              className="bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 font-extrabold px-5 py-2.5 rounded-full shadow transition-all text-sm"
-            >
-              Beranda
-            </Link>
           </div>
         </div>
 

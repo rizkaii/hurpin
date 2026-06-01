@@ -1,39 +1,29 @@
 // Daftar kata bahasa Indonesia untuk game "Lengkapi Kata"
+// Menggunakan word bank terpusat
+
+import { ALL_WORDS, WordEntry } from './wordBank';
+
 export interface WordItem {
   word: string;
   emoji: string;
   hint: string;
+  imageQuery: string;
 }
 
-const wordList: WordItem[] = [
-  { word: 'apel', emoji: '🍎', hint: 'Buah berwarna merah' },
-  { word: 'bola', emoji: '⚽', hint: 'Untuk bermain sepak' },
-  { word: 'kucing', emoji: '🐱', hint: 'Hewan peliharaan yang suka ikan' },
-  { word: 'ikan', emoji: '🐟', hint: 'Hewan yang hidup di air' },
-  { word: 'buku', emoji: '📖', hint: 'Untuk membaca cerita' },
-  { word: 'meja', emoji: '🪑', hint: 'Tempat meletakkan barang' },
-  { word: 'topi', emoji: '🧢', hint: 'Dipakai di kepala' },
-  { word: 'kuda', emoji: '🐴', hint: 'Hewan yang bisa ditunggangi' },
-  { word: 'roti', emoji: '🍞', hint: 'Makanan dari tepung' },
-  { word: 'susu', emoji: '🥛', hint: 'Minuman berwarna putih' },
-  { word: 'bunga', emoji: '🌸', hint: 'Tumbuhan yang indah' },
-  { word: 'mata', emoji: '👁️', hint: 'Untuk melihat' },
-  { word: 'kaki', emoji: '🦶', hint: 'Untuk berjalan' },
-  { word: 'gajah', emoji: '🐘', hint: 'Hewan besar dengan belalai' },
-  { word: 'pisang', emoji: '🍌', hint: 'Buah berwarna kuning' },
-  { word: 'ayam', emoji: '🐔', hint: 'Hewan yang berkokok' },
-  { word: 'rumah', emoji: '🏠', hint: 'Tempat tinggal' },
-  { word: 'mobil', emoji: '🚗', hint: 'Kendaraan beroda empat' },
-  { word: 'hujan', emoji: '🌧️', hint: 'Air turun dari langit' },
-  { word: 'bulan', emoji: '🌙', hint: 'Terlihat di langit malam' },
-];
+// Convert WordEntry ke WordItem format
+const wordList: WordItem[] = ALL_WORDS.map((w) => ({
+  word: w.word.toLowerCase(),
+  emoji: w.emoji,
+  hint: `Kata yang dimulai dengan ${w.letter}`,
+  imageQuery: w.imageQuery,
+}));
 
-// Ambil kata random dari daftar
+// Ambil kata random dari daftar — tanpa mengulang
 export function getRandomWord(exclude?: string): WordItem {
-  const filtered = exclude
-    ? wordList.filter((w) => w.word !== exclude)
-    : wordList;
-  return filtered[Math.floor(Math.random() * filtered.length)];
+  const filtered = wordList.filter((w) => w.word !== exclude);
+  // Shuffle untuk variasi
+  const shuffled = [...filtered].sort(() => Math.random() - 0.5);
+  return shuffled[0] ?? wordList[0];
 }
 
 // Acak huruf dari sebuah kata

@@ -1,4 +1,7 @@
 // Kereta Suku Kata — game logic utilities
+// Menggunakan word bank terpusat
+
+import { ALL_WORDS } from './wordBank';
 
 export interface WordData {
   word: string;
@@ -7,28 +10,13 @@ export interface WordData {
   hint: string;
 }
 
-const wordList: WordData[] = [
-  { word: 'BOLA', syllables: ['BO', 'LA'], emoji: '⚽', hint: 'Untuk bermain sepak' },
-  { word: 'SAPI', syllables: ['SA', 'PI'], emoji: '🐄', hint: 'Hewan yang memberi susu' },
-  { word: 'BUKU', syllables: ['BU', 'KU'], emoji: '📖', hint: 'Untuk membaca cerita' },
-  { word: 'MEJA', syllables: ['ME', 'JA'], emoji: '🪑', hint: 'Tempat meletakkan barang' },
-  { word: 'KAKI', syllables: ['KA', 'KI'], emoji: '🦶', hint: 'Untuk berjalan' },
-  { word: 'TOPI', syllables: ['TO', 'PI'], emoji: '🧢', hint: 'Dipakai di kepala' },
-  { word: 'SUSU', syllables: ['SU', 'SU'], emoji: '🥛', hint: 'Minuman putih' },
-  { word: 'ROTI', syllables: ['RO', 'TI'], emoji: '🍞', hint: 'Makanan dari tepung' },
-  { word: 'IKAN', syllables: ['I', 'KAN'], emoji: '🐟', hint: 'Hidup di air' },
-  { word: 'GAJAH', syllables: ['GA', 'JAH'], emoji: '🐘', hint: 'Hewan besar berbelalai' },
-  { word: 'KUCING', syllables: ['KU', 'CING'], emoji: '🐱', hint: 'Hewan yang suka ikan' },
-  { word: 'PISANG', syllables: ['PI', 'SANG'], emoji: '🍌', hint: 'Buah kuning' },
-  { word: 'KELAPA', syllables: ['KE', 'LA', 'PA'], emoji: '🥥', hint: 'Buah dengan air di dalam' },
-  { word: 'SEPEDA', syllables: ['SE', 'PE', 'DA'], emoji: '🚲', hint: 'Kendaraan beroda dua' },
-  { word: 'BONEKA', syllables: ['BO', 'NE', 'KA'], emoji: '🧸', hint: 'Mainan yang lucu' },
-  { word: 'JERUK', syllables: ['JE', 'RUK'], emoji: '🍊', hint: 'Buah berwarna oranye' },
-  { word: 'BURUNG', syllables: ['BU', 'RUNG'], emoji: '🐦', hint: 'Hewan yang bisa terbang' },
-  { word: 'BUNGA', syllables: ['BU', 'NGA'], emoji: '🌸', hint: 'Tumbuhan yang indah' },
-  { word: 'RUMAH', syllables: ['RU', 'MAH'], emoji: '🏠', hint: 'Tempat tinggal' },
-  { word: 'MOBIL', syllables: ['MO', 'BIL'], emoji: '🚗', hint: 'Kendaraan beroda empat' },
-];
+// Convert dari word bank
+const wordList: WordData[] = ALL_WORDS.map((w) => ({
+  word: w.word,
+  syllables: w.syllables,
+  emoji: w.emoji,
+  hint: `Kata yang dimulai dengan ${w.letter}`,
+}));
 
 // Distraktor suku kata tambahan
 const distractors = ['BA', 'LI', 'NU', 'RI', 'DA', 'TU', 'MA', 'SI', 'KE', 'PO', 'LU', 'NI', 'GO', 'HA', 'WA'];
