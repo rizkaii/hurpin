@@ -12,6 +12,7 @@ import {
   WordData,
   SungaiLevelConfig,
 } from '@/lib/adventure/sungaiSukuKata';
+import WordImage from '@/components/WordImage';
 
 interface SungaiSukuKataProps {
   levelId: number;
@@ -198,14 +199,18 @@ export default function SungaiSukuKata({ levelId, onComplete, onBack }: SungaiSu
 
       {/* Word target — emoji + slots */}
       <div className="flex flex-col items-center gap-3 px-4 py-3 z-20 relative">
-        {/* Emoji */}
+        {/* Gambar benda */}
         <motion.div
           key={currentWord.word}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/95 border-4 border-blue-200 shadow-xl flex items-center justify-center text-4xl sm:text-5xl"
         >
-          {currentWord.emoji}
+          <WordImage
+            query={currentWord.imageQuery}
+            emoji={currentWord.emoji}
+            size="w-20 h-20 sm:w-24 sm:h-24"
+            className="border-blue-200"
+          />
         </motion.div>
 
         {/* Syllable slots */}

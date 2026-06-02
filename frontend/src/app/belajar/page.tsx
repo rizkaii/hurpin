@@ -11,8 +11,12 @@ import LevelGrid from '@/components/Adventure/LevelGrid';
 import TangkapHuruf from '@/components/Adventure/MiniGames/TangkapHuruf';
 import SungaiSukuKata from '@/components/Adventure/MiniGames/SungaiSukuKata';
 import KotaKata from '@/components/Adventure/MiniGames/KotaKata';
+import PuzzleKata from '@/components/Adventure/MiniGames/PuzzleKata';
 import GunungAngka from '@/components/Adventure/MiniGames/GunungAngka';
+import TambangAngka from '@/components/Adventure/MiniGames/TambangAngka';
+import HitungBuah from '@/components/Adventure/MiniGames/HitungBuah';
 import IstanaCerita from '@/components/Adventure/MiniGames/IstanaCerita';
+import BacaCerita from '@/components/Adventure/MiniGames/BacaCerita';
 
 type View = 'map' | 'area' | 'playing';
 
@@ -233,26 +237,34 @@ export default function BelajarPage() {
                   onBack={handleBackFromGame}
                 />
               )}
-              {selectedArea.id === 'kota-kata' && (
+              {selectedArea.id === 'kota-kata' && selectedLevel.miniGameType === 'puzzle-kata' && (
+                <PuzzleKata
+                  levelId={selectedLevel.id}
+                  onComplete={handleLevelComplete}
+                  onBack={handleBackFromGame}
+                />
+              )}
+              {selectedArea.id === 'kota-kata' && selectedLevel.miniGameType !== 'puzzle-kata' && (
                 <KotaKata
                   levelId={selectedLevel.id}
                   onComplete={handleLevelComplete}
                   onBack={handleBackFromGame}
                 />
               )}
-              {selectedArea.id === 'gunung-angka' && (
-                <GunungAngka
-                  levelId={selectedLevel.id}
-                  onComplete={handleLevelComplete}
-                  onBack={handleBackFromGame}
-                />
+              {selectedArea.id === 'gunung-angka' && selectedLevel.miniGameType === 'tambang-angka' && (
+                <TambangAngka levelId={selectedLevel.id} onComplete={handleLevelComplete} onBack={handleBackFromGame} />
               )}
-              {selectedArea.id === 'istana-cerita' && (
-                <IstanaCerita
-                  levelId={selectedLevel.id}
-                  onComplete={handleLevelComplete}
-                  onBack={handleBackFromGame}
-                />
+              {selectedArea.id === 'gunung-angka' && selectedLevel.miniGameType === 'hitung-buah' && (
+                <HitungBuah levelId={selectedLevel.id} onComplete={handleLevelComplete} onBack={handleBackFromGame} />
+              )}
+              {selectedArea.id === 'gunung-angka' && selectedLevel.miniGameType === 'monster-matematika' && (
+                <GunungAngka levelId={selectedLevel.id} onComplete={handleLevelComplete} onBack={handleBackFromGame} />
+              )}
+              {selectedArea.id === 'istana-cerita' && selectedLevel.miniGameType === 'baca-cerita' && (
+                <BacaCerita levelId={selectedLevel.id} onComplete={handleLevelComplete} onBack={handleBackFromGame} />
+              )}
+              {selectedArea.id === 'istana-cerita' && (selectedLevel.miniGameType === 'lengkapi-kalimat' || selectedLevel.miniGameType === 'pilih-jawaban') && (
+                <IstanaCerita levelId={selectedLevel.id} onComplete={handleLevelComplete} onBack={handleBackFromGame} />
               )}
             </motion.div>
           )}
