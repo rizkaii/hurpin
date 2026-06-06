@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { speakSentence, speakWord, cancelSpeech, playSuccessSound } from '@/lib/sound';
 import Image from 'next/image';
 import { Tema, TemaItem } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
+import { recordGameResult, triggerSync } from '@/lib/sync';
+import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
 
 interface CocokkanGambarProps {
   tema: Tema;
@@ -39,11 +41,21 @@ const OWL_MESSAGES = {
 
 export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   const totalRounds = 4; // 4 rounds × 3 items = 12 pairs – lebih lama
-  const [round, setRound] = useState(0);
-  const [score, setScore] = useState(0);
-  const [correct, setCorrect] = useState(0);
+
+  // Load skor tersimpan dari localStorage
+  const saved = loadTemaGameState(tema.id, 'memahami');
+  // Restore ronde dari total: setiap ronde punya 3 pasangan
+  const savedRound = Math.min(Math.floor(saved.total / 3), totalRounds - 1);
+  const [round, setRound] = useState(savedRound);
+  const [score, setScore] = useState(saved.score);
+  const [correct, setCorrect] = useState(saved.correct);
   const [wrong, setWrong] = useState(0);
-  const [gameOver, setGameOver] = useState(false);
+  const [gameOver, setGameOver] = useState(saved.total >= totalRounds * 3);
+
+  // Refs to capture latest values when gameOver fires (avoids stale closure)
+  const scoreRef = useRef(saved.score);
+  const correctRef = useRef(saved.correct);
+  const wrongRef = useRef(0);
 
   const [images, setImages] = useState<TemaItem[]>([]);
   const [names, setNames] = useState<string[]>([]);
@@ -56,7 +68,7 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   const [lastMatchOk, setLastMatchOk] = useState<boolean | null>(null);
 
   useEffect(() => {
-    loadRound(0);
+    loadRound(savedRound);
     cancelSpeech();
     speakSentence('Cocokkan gambar dengan namanya!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,12 +110,25 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
 
   const checkMatch = (item: TemaItem, name: string) => {
     if (item.name === name) {
-      setCorrect((c) => c + 1);
-      setScore((s) => s + 15);
+      const nextCorrect = correct + 1;
+      setCorrect(nextCorrect);
+      correctRef.current = nextCorrect;
+      const nextScore = score + 15;
+      setScore(nextScore);
+      scoreRef.current = nextScore;
       setLastMatchOk(true);
       playSuccessSound();
       setOwlMsg(pickRandom(OWL_MESSAGES.correct));
       triggerOwlBounce();
+
+      // Simpan ke localStorage
+      saveTemaGameState(tema.id, 'memahami', {
+        score: nextScore,
+        correct: nextCorrect,
+        total: nextCorrect + wrongRef.current,
+      });
+      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], true, nextScore);
+      triggerSync();
 
       const newMatched = new Set(matched);
       newMatched.add(name);
@@ -125,13 +150,22 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
         }
       }
     } else {
-      setWrong((w) => w + 1);
+      const nextWrong = wrong + 1;
+      setWrong(nextWrong);
+      wrongRef.current = nextWrong;
       setLastMatchOk(false);
       setWrongPair(`${item.name}-${name}`);
       setOwlMsg(pickRandom(OWL_MESSAGES.wrong));
       triggerOwlBounce();
       cancelSpeech();
       speakSentence('Belum cocok, coba lagi!');
+      // Simpan jawaban salah
+      saveTemaGameState(tema.id, 'memahami', {
+        score: scoreRef.current,
+        correct: correctRef.current,
+        total: correctRef.current + nextWrong,
+      });
+      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], false, scoreRef.current);
       setTimeout(() => {
         setSelectedImage(null);
         setSelectedName(null);
@@ -146,6 +180,9 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
+    // Reset total di localStorage supaya next sesi mulai dari ronde 1 lagi
+    saveTemaGameState(tema.id, 'memahami', { score: scoreRef.current, correct: correctRef.current, total: 0 });
+    triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
 

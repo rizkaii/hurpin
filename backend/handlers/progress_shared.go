@@ -24,15 +24,35 @@ func NewProgressHandler() *ProgressHandler {
 
 // validGameKeys maps allowed game identifiers to their display labels.
 var validGameKeys = map[string]string{
+	// Mini-games (standalone)
 	"lengkapi":  "Lengkapi Kata",
 	"tebak":     "Tebak Huruf",
 	"gelembung": "Hitung Gelembung",
 	"kereta":    "Kereta Suku Kata",
+	// Tema games — 4 tema × 3 mode
+	"tema-buah-mengenali":         "Buah-buahan: Mengenali Huruf",
+	"tema-buah-memahami":          "Buah-buahan: Memahami Huruf",
+	"tema-buah-membaca":           "Buah-buahan: Membaca Huruf",
+	"tema-tanaman-hias-mengenali": "Tanaman Hias: Mengenali Huruf",
+	"tema-tanaman-hias-memahami":  "Tanaman Hias: Memahami Huruf",
+	"tema-tanaman-hias-membaca":   "Tanaman Hias: Membaca Huruf",
+	"tema-tanaman-sayur-mengenali": "Sayur-sayuran: Mengenali Huruf",
+	"tema-tanaman-sayur-memahami":  "Sayur-sayuran: Memahami Huruf",
+	"tema-tanaman-sayur-membaca":   "Sayur-sayuran: Membaca Huruf",
+	"tema-tanaman-pohon-mengenali": "Pohon-pohonan: Mengenali Huruf",
+	"tema-tanaman-pohon-memahami":  "Pohon-pohonan: Memahami Huruf",
+	"tema-tanaman-pohon-membaca":   "Pohon-pohonan: Membaca Huruf",
 }
 
 // gameOrder is the canonical ordering used when returning game stats so the
 // frontend can render them deterministically.
-var gameOrder = []string{"lengkapi", "tebak", "gelembung", "kereta"}
+var gameOrder = []string{
+	"lengkapi", "tebak", "gelembung", "kereta",
+	"tema-buah-mengenali", "tema-buah-memahami", "tema-buah-membaca",
+	"tema-tanaman-hias-mengenali", "tema-tanaman-hias-memahami", "tema-tanaman-hias-membaca",
+	"tema-tanaman-sayur-mengenali", "tema-tanaman-sayur-memahami", "tema-tanaman-sayur-membaca",
+	"tema-tanaman-pohon-mengenali", "tema-tanaman-pohon-memahami", "tema-tanaman-pohon-membaca",
+}
 
 // verifyChildOwnership confirms the child id from the URL belongs to the
 // authenticated parent. On failure it writes the error response and returns

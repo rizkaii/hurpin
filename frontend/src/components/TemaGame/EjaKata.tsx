@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { speakSentence, speakWord, speakLetter, cancelSpeech, playSuccessSound } from '@/lib/sound';
 import Image from 'next/image';
 import { Tema } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
+import { recordGameResult, triggerSync } from '@/lib/sync';
+import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
 
 interface EjaKataProps {
   tema: Tema;
@@ -48,18 +50,26 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
   const [tiles, setTiles] = useState<LetterTile[]>([]);
   const [slots, setSlots] = useState<(string | null)[]>([]);
   const [currentSlot, setCurrentSlot] = useState(0);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(0);
+  // Load skor tersimpan dari localStorage
+  const saved = loadTemaGameState(tema.id, 'membaca');
+  const savedIdx = Math.min(saved.total, goalCount - 1);
+  const [score, setScore] = useState(saved.score);
+  const [done, setDone] = useState(saved.correct);
   const [wrong, setWrong] = useState(0);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'word-done' | null>(null);
-  const [gameOver, setGameOver] = useState(false);
+  const [gameOver, setGameOver] = useState(saved.total >= goalCount);
   const [owlMsg, setOwlMsg] = useState('');
   const [owlBounce, setOwlBounce] = useState(false);
+
+  // Refs to capture latest values when gameOver fires (avoids stale closure)
+  const scoreRef = useRef(saved.score);
+  const doneRef = useRef(saved.correct);
 
   const item = itemPool[itemIdx % itemPool.length];
 
   useEffect(() => {
-    loadItem(itemPool[0]);
+    loadItem(itemPool[savedIdx % itemPool.length]);
+    setItemIdx(savedIdx);
     cancelSpeech();
     speakSentence('Susun huruf-huruf ini menjadi kata!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,14 +104,29 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
       const nextSlot = currentSlot + 1;
       setCurrentSlot(nextSlot);
       setTiles((p) => p.map((t) => t.id === tile.id ? { ...t, used: true } : t));
-      setScore((s) => s + 5);
+      const nextScoreTile = score + 5;
+      setScore(nextScoreTile);
+      scoreRef.current = nextScoreTile;
       triggerOwlBounce();
 
       if (nextSlot >= word.length) {
         setFeedback('word-done');
-        setDone((d) => d + 1);
-        setScore((s) => s + 15);
+        const nextDone = done + 1;
+        setDone(nextDone);
+        doneRef.current = nextDone;
+        const nextScore = scoreRef.current + 15;
+        setScore(nextScore);
+        scoreRef.current = nextScore;
         playSuccessSound();
+
+        // Simpan ke localStorage
+        saveTemaGameState(tema.id, 'membaca', {
+          score: nextScore,
+          correct: nextDone,
+          total: nextDone,
+        });
+        recordGameResult(`tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0], true, nextScore);
+        triggerSync();
         setOwlMsg(OWL_MESSAGES.wordDone(item.name));
         cancelSpeech();
         setTimeout(() => {
@@ -133,6 +158,9 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
+    // Reset total di localStorage supaya next sesi mulai dari kata pertama lagi
+    saveTemaGameState(tema.id, 'membaca', { score: scoreRef.current, correct: doneRef.current, total: 0 });
+    triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
 

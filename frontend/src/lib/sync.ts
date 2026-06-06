@@ -8,11 +8,24 @@ import { getProgress, saveProgress, mergeProgress, toSyncPayload, getSessionDura
 
 // Maps each server game_key to the localStorage key its in-game score lives in.
 // The on-disk shape is { score } or { score, level }; we only restore score.
-const GAME_KEY_TO_STORAGE: Record<GameKey, string> = {
+const GAME_KEY_TO_STORAGE: Partial<Record<GameKey, string>> = {
   lengkapi: 'hurpin_word_game',
   tebak: 'hurpin_tebak_game',
   gelembung: 'hurpin_bubble_game',
   kereta: 'hurpin_train_game',
+  // Tema games — 4 tema × 3 mode
+  'tema-buah-mengenali':          'hurpin_tema_buah_mengenali',
+  'tema-buah-memahami':           'hurpin_tema_buah_memahami',
+  'tema-buah-membaca':            'hurpin_tema_buah_membaca',
+  'tema-tanaman-hias-mengenali':  'hurpin_tema_tanaman-hias_mengenali',
+  'tema-tanaman-hias-memahami':   'hurpin_tema_tanaman-hias_memahami',
+  'tema-tanaman-hias-membaca':    'hurpin_tema_tanaman-hias_membaca',
+  'tema-tanaman-sayur-mengenali': 'hurpin_tema_tanaman-sayur_mengenali',
+  'tema-tanaman-sayur-memahami':  'hurpin_tema_tanaman-sayur_memahami',
+  'tema-tanaman-sayur-membaca':   'hurpin_tema_tanaman-sayur_membaca',
+  'tema-tanaman-pohon-mengenali': 'hurpin_tema_tanaman-pohon_mengenali',
+  'tema-tanaman-pohon-memahami':  'hurpin_tema_tanaman-pohon_memahami',
+  'tema-tanaman-pohon-membaca':   'hurpin_tema_tanaman-pohon_membaca',
 };
 
 /**

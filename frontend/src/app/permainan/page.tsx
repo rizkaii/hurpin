@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -9,6 +9,7 @@ import TemaMenu from '@/components/TemaGame/TemaMenu';
 import TemaGame from '@/components/TemaGame/TemaGame';
 import CocokkanGambar from '@/components/TemaGame/CocokkanGambar';
 import EjaKata from '@/components/TemaGame/EjaKata';
+import { getChildSession, ChildSession } from '@/lib/auth';
 
 type View = 'select-tema' | 'tema-menu' | 'playing';
 
@@ -16,6 +17,11 @@ export default function PermainanPage() {
   const [view, setView] = useState<View>('select-tema');
   const [selectedTema, setSelectedTema] = useState<Tema | null>(null);
   const [selectedMode, setSelectedMode] = useState<GameMode | null>(null);
+  const [childSession, setChildSession] = useState<ChildSession | null>(null);
+
+  useEffect(() => {
+    setChildSession(getChildSession());
+  }, []);
 
   const handleSelectTema = (tema: Tema) => {
     setSelectedTema(tema);
@@ -79,8 +85,35 @@ export default function PermainanPage() {
           </div>
         </div>
 
-        <div className="w-10 sm:w-[52px]" />
+        {/* Child session indicator */}
+        {childSession ? (
+          <div className="flex items-center gap-1.5 bg-white/90 rounded-full px-2 sm:px-3 py-1 shadow border border-purple-200 w-10 sm:w-auto justify-center">
+            <span className="text-sm">😊</span>
+            <span className="font-extrabold text-xs text-purple-800 hidden sm:inline truncate max-w-[80px]">
+              {childSession.name}
+            </span>
+          </div>
+        ) : (
+          <Link href="/anak/hubungkan"
+            className="flex items-center gap-1.5 bg-white/90 rounded-full px-2 sm:px-3 py-1 shadow border border-orange-200 hover:bg-orange-50 transition-all w-10 sm:w-auto justify-center"
+            title="Login agar progress tersimpan">
+            <span className="text-sm">🔗</span>
+            <span className="font-extrabold text-xs text-orange-700 hidden sm:inline">Login</span>
+          </Link>
+        )}
       </div>
+
+      {/* Banner: belum login */}
+      {!childSession && (
+        <div className="relative z-10 mx-4 mb-1 flex-shrink-0">
+          <Link href="/anak/hubungkan"
+            className="flex items-center justify-center gap-2 bg-orange-400/90 backdrop-blur-sm rounded-xl px-4 py-2 shadow text-white font-bold text-xs hover:bg-orange-500/90 transition-all">
+            <span>⚠️</span>
+            <span>Progress tidak tersimpan. Tap untuk login!</span>
+            <span>→</span>
+          </Link>
+        </div>
+      )}
 
       {/* Main */}
       <div className="relative z-10 flex-1 overflow-hidden">

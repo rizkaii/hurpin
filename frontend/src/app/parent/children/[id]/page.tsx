@@ -216,13 +216,21 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
                 g.game_key === 'lengkapi' ? '🧩'
                 : g.game_key === 'tebak' ? '🔤'
                 : g.game_key === 'gelembung' ? '🫧'
-                : '🚂';
+                : g.game_key === 'kereta' ? '🚂'
+                : g.game_key.includes('buah') ? '🍎'
+                : g.game_key.includes('tanaman-hias') ? '🌸'
+                : g.game_key.includes('tanaman-sayur') ? '🥦'
+                : g.game_key.includes('tanaman-pohon') ? '🌳'
+                : '🎮';
+              // Group tema games under a section, skip unplayed ones to keep dashboard clean
+              const isTema = g.game_key.startsWith('tema-');
+              if (isTema && g.total === 0) return null;
               return (
-                <div key={g.game_key} className="bg-purple-50 rounded-xl p-3 border border-purple-200">
+                <div key={g.game_key} className={`rounded-xl p-3 border ${isTema ? 'bg-green-50 border-green-200' : 'bg-purple-50 border-purple-200'}`}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">{icon}</span>
-                      <span className="font-extrabold text-purple-800 text-sm">{g.label}</span>
+                      <span className={`font-extrabold text-sm ${isTema ? 'text-green-800' : 'text-purple-800'}`}>{g.label}</span>
                     </div>
                     <span className="text-xs font-bold text-yellow-600">⭐ {g.best_score}</span>
                   </div>
@@ -230,15 +238,12 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
                     <span>Benar {g.correct}/{g.total}</span>
                     <span>{accuracy}%</span>
                   </div>
-                  <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-purple-100">
+                  <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-gray-100">
                     <div
-                      className="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full transition-all"
+                      className={`h-full rounded-full transition-all ${isTema ? 'bg-gradient-to-r from-green-400 to-emerald-600' : 'bg-gradient-to-r from-purple-400 to-purple-600'}`}
                       style={{ width: `${accuracy}%` }}
                     />
                   </div>
-                  {g.total === 0 && (
-                    <p className="text-[11px] text-gray-400 font-bold mt-1">Belum dimainkan</p>
-                  )}
                 </div>
               );
             })}

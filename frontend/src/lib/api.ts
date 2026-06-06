@@ -182,7 +182,23 @@ export function sendHeartbeat(token: string, childId: string) {
 }
 
 // Per-game stats
-export type GameKey = 'lengkapi' | 'tebak' | 'gelembung' | 'kereta';
+export type GameKey =
+  | 'lengkapi'
+  | 'tebak'
+  | 'gelembung'
+  | 'kereta'
+  | 'tema-buah-mengenali'
+  | 'tema-buah-memahami'
+  | 'tema-buah-membaca'
+  | 'tema-tanaman-hias-mengenali'
+  | 'tema-tanaman-hias-memahami'
+  | 'tema-tanaman-hias-membaca'
+  | 'tema-tanaman-sayur-mengenali'
+  | 'tema-tanaman-sayur-memahami'
+  | 'tema-tanaman-sayur-membaca'
+  | 'tema-tanaman-pohon-mengenali'
+  | 'tema-tanaman-pohon-memahami'
+  | 'tema-tanaman-pohon-membaca';
 
 export interface GameStat {
   game_key: GameKey;

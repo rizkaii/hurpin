@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { speakSentence, speakWord, cancelSpeech, playSuccessSound } from '@/lib/sound';
 import Image from 'next/image';
 import { Tema, TemaItem, getWrongOptions } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
+import { recordGameResult, triggerSync } from '@/lib/sync';
+import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
 
 interface TemaGameProps {
   tema: Tema;
@@ -52,14 +54,22 @@ function calcStars(correct: number, total: number): number {
 export default function TemaGame({ tema, onBack }: TemaGameProps) {
   const goalCount = 15;
   const [question, setQuestion] = useState<Question | null>(null);
-  const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(0);
-  const [correct, setCorrect] = useState(0);
+
+  // Load skor tersimpan dari localStorage
+  const saved = loadTemaGameState(tema.id, 'mengenali');
+  const [score, setScore] = useState(saved.score);
+  const [answered, setAnswered] = useState(saved.total);
+  const [correct, setCorrect] = useState(saved.correct);
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
-  const [gameOver, setGameOver] = useState(false);
+  const [gameOver, setGameOver] = useState(saved.total >= goalCount);
   const [owlMsg, setOwlMsg] = useState(OWL_MESSAGES.start);
   const [owlBounce, setOwlBounce] = useState(false);
+
+  // Refs to capture the latest values when gameOver fires (avoids stale closure)
+  const scoreRef = useRef(saved.score);
+  const answeredRef = useRef(saved.total);
+  const correctRef = useRef(saved.correct);
 
   useEffect(() => {
     const q = generateQuestion(tema);
@@ -89,12 +99,26 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
     setSelected(name);
     const nextAnswered = answered + 1;
     setAnswered(nextAnswered);
+    answeredRef.current = nextAnswered;
 
     if (name === question.item.name.charAt(0).toUpperCase()) {
       playSuccessSound();
-      setCorrect((c) => c + 1);
-      setScore((s) => s + 10);
+      const nextCorrect = correct + 1;
+      setCorrect(nextCorrect);
+      correctRef.current = nextCorrect;
+      const nextScore = score + 10;
+      setScore(nextScore);
+      scoreRef.current = nextScore;
       setFeedback('correct');
+
+      // Simpan ke localStorage setiap jawaban benar
+      saveTemaGameState(tema.id, 'mengenali', {
+        score: nextScore,
+        correct: nextCorrect,
+        total: nextAnswered,
+      });
+      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], true, nextScore);
+      triggerSync();
       const msg =
         nextAnswered === Math.floor(goalCount / 2)
           ? OWL_MESSAGES.halfway
@@ -114,6 +138,13 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
       triggerOwlBounce();
       cancelSpeech();
       speakSentence('Coba lagi!');
+      // Simpan jawaban salah juga
+      saveTemaGameState(tema.id, 'mengenali', {
+        score: scoreRef.current,
+        correct: correctRef.current,
+        total: nextAnswered,
+      });
+      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], false, scoreRef.current);
       setTimeout(() => {
         setFeedback(null);
         setSelected(null);
@@ -126,6 +157,9 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
+    // Reset progress di localStorage supaya next sesi mulai dari 0
+    saveTemaGameState(tema.id, 'mengenali', { score: scoreRef.current, correct: correctRef.current, total: 0 });
+    triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
 
