@@ -59,7 +59,7 @@ export default function HitungBuah({ levelId, onComplete, onBack }: HitungBuahPr
   useEffect(() => {
     const q = generateQuestion(config.maxCount);
     setQuestion(q);
-    setTimeout(() => speakSentence(`Ada berapa ${q.emoji}? Hitung dengan teliti!`), 500);
+    speakSentence(`Ada berapa ${q.emoji}? Hitung dengan teliti!`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -70,7 +70,7 @@ export default function HitungBuah({ levelId, onComplete, onBack }: HitungBuahPr
     setSelected(null);
     setFeedback(null);
     setCounted(false);
-    setTimeout(() => speakSentence(`Sekarang hitung ${q.emoji}!`), 300);
+    speakSentence(`Sekarang hitung ${q.emoji}!`);
   }
 
   const handleAnswer = (num: number) => {
@@ -98,7 +98,7 @@ export default function HitungBuah({ levelId, onComplete, onBack }: HitungBuahPr
     if (!gameOver) return;
     const accuracy = answered > 0 ? correct / answered : 0;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

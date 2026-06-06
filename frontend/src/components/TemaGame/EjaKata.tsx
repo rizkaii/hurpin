@@ -1,0 +1,310 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { speakSentence, speakWord, speakLetter, cancelSpeech, playSuccessSound } from '@/lib/sound';
+import Image from 'next/image';
+import { Tema } from '@/lib/temaData';
+import WordImage from '@/components/WordImage';
+
+interface EjaKataProps {
+  tema: Tema;
+  onBack: () => void;
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+interface LetterTile { id: string; letter: string; used: boolean; }
+
+function calcStars(c: number, t: number) {
+  const acc = t > 0 ? c / t : 0;
+  return acc >= 0.85 ? 3 : acc >= 0.65 ? 2 : acc >= 0.4 ? 1 : 0;
+}
+
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+const OWL_MESSAGES = {
+  start: (letter: string) => `Ketuk huruf "${letter}" sekarang! ✏️`,
+  correct: ['Benar! Lanjut! ⭐', 'Bagus! Terus! 🌟', 'Keren! ⚡'],
+  wordDone: (word: string) => `🎉 "${word}" — Hebat!`,
+  wrong: (letter: string) => `Cari huruf "${letter}" ya! 💪`,
+};
+
+export default function EjaKata({ tema, onBack }: EjaKataProps) {
+  // Repeat items 3× to make it longer
+  const itemPool = [...tema.items, ...tema.items, ...tema.items].slice(0, tema.items.length * 3);
+  const goalCount = itemPool.length;
+
+  const [itemIdx, setItemIdx] = useState(0);
+  const [tiles, setTiles] = useState<LetterTile[]>([]);
+  const [slots, setSlots] = useState<(string | null)[]>([]);
+  const [currentSlot, setCurrentSlot] = useState(0);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(0);
+  const [wrong, setWrong] = useState(0);
+  const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'word-done' | null>(null);
+  const [gameOver, setGameOver] = useState(false);
+  const [owlMsg, setOwlMsg] = useState('');
+  const [owlBounce, setOwlBounce] = useState(false);
+
+  const item = itemPool[itemIdx % itemPool.length];
+
+  useEffect(() => {
+    loadItem(itemPool[0]);
+    cancelSpeech();
+    speakSentence('Susun huruf-huruf ini menjadi kata!');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function loadItem(i: typeof item) {
+    const word = i.name.toUpperCase();
+    setTiles(shuffle(word.split('').map((l, idx) => ({ id: `${l}-${idx}`, letter: l, used: false }))));
+    setSlots(new Array(word.length).fill(null));
+    setCurrentSlot(0);
+    setFeedback(null);
+    setOwlMsg(OWL_MESSAGES.start(word[0]));
+    cancelSpeech();
+    speakWord(i.name.toLowerCase());
+  }
+
+  function triggerOwlBounce() {
+    setOwlBounce(true);
+    setTimeout(() => setOwlBounce(false), 700);
+  }
+
+  const handleTileTap = (tile: LetterTile) => {
+    if (tile.used || feedback === 'word-done') return;
+    const word = item.name.toUpperCase();
+    cancelSpeech();
+    speakLetter(tile.letter);
+
+    if (tile.letter === word[currentSlot]) {
+      const ns = [...slots];
+      ns[currentSlot] = tile.letter;
+      setSlots(ns);
+      const nextSlot = currentSlot + 1;
+      setCurrentSlot(nextSlot);
+      setTiles((p) => p.map((t) => t.id === tile.id ? { ...t, used: true } : t));
+      setScore((s) => s + 5);
+      triggerOwlBounce();
+
+      if (nextSlot >= word.length) {
+        setFeedback('word-done');
+        setDone((d) => d + 1);
+        setScore((s) => s + 15);
+        playSuccessSound();
+        setOwlMsg(OWL_MESSAGES.wordDone(item.name));
+        cancelSpeech();
+        setTimeout(() => {
+          const next = itemIdx + 1;
+          if (next >= goalCount) {
+            setGameOver(true);
+          } else {
+            setItemIdx(next);
+            loadItem(itemPool[next % itemPool.length]);
+          }
+        }, 2000);
+      } else {
+        setOwlMsg(pickRandom(OWL_MESSAGES.correct) + ' ' + OWL_MESSAGES.start(word[nextSlot]));
+        setFeedback('correct');
+        setTimeout(() => setFeedback(null), 400);
+      }
+    } else {
+      setWrong((w) => w + 1);
+      setFeedback('wrong');
+      triggerOwlBounce();
+      setOwlMsg(OWL_MESSAGES.wrong(word[currentSlot]));
+      cancelSpeech();
+      speakSentence(`Cari huruf ${word[currentSlot]}!`);
+      setTimeout(() => setFeedback(null), 900);
+    }
+  };
+
+  useEffect(() => {
+    if (!gameOver) return;
+    cancelSpeech();
+    playSuccessSound();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameOver]);
+
+  if (gameOver) {
+    const stars = calcStars(done, done + wrong / 3);
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center gap-5 px-4 pb-12 sm:pb-16">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 200 }}
+          className="bg-white rounded-3xl shadow-2xl border-4 border-green-300 p-6 text-center max-w-sm w-full"
+        >
+          <motion.div
+            animate={{ y: [0, -12, 0] }}
+            transition={{ repeat: 3, duration: 0.5 }}
+            className="flex justify-center mb-3"
+          >
+            <Image src="/assets/owl/owl_draw_teach.png" alt="owl" width={100} height={100} className="object-contain" priority />
+          </motion.div>
+          <p className="font-extrabold text-2xl text-gray-800 mb-1">Selesai! 🎉</p>
+          <div className="flex justify-center gap-3 my-4">
+            {[1, 2, 3].map((s) => (
+              <motion.span
+                key={s}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: s * 0.18, type: 'spring' }}
+                className={`text-5xl ${s <= stars ? '' : 'opacity-20 grayscale'}`}
+              >⭐</motion.span>
+            ))}
+          </div>
+          <p className="font-extrabold text-3xl text-green-500 mb-1">
+            {score} <span className="text-lg text-gray-500">poin</span>
+          </p>
+          <p className="text-sm text-gray-400 mb-5">{done} kata berhasil dieja!</p>
+          <button
+            onClick={onBack}
+            className="w-full px-8 py-4 rounded-2xl text-white text-lg font-extrabold shadow-lg hover:scale-105 active:scale-95 transition-all"
+            style={{ background: 'linear-gradient(135deg,#4ade80,#16a34a)', boxShadow: '0 5px 0 #14532d' }}
+          >
+            Main Lagi!
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col">
+      {/* HUD */}
+      <div className="flex-shrink-0 px-4 pt-2 pb-1.5 flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-extrabold text-white/80 bg-white/20 rounded-full px-3 py-1">
+            Kata {itemIdx + 1} / {goalCount}
+          </span>
+          <motion.div
+            key={score}
+            initial={{ scale: 1.3 }}
+            animate={{ scale: 1 }}
+            className="bg-yellow-400 text-white font-extrabold text-sm px-4 py-1.5 rounded-full shadow"
+            style={{ boxShadow: '0 3px 0 #d97706' }}
+          >
+            ⭐ {score}
+          </motion.div>
+        </div>
+        <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
+          <motion.div
+            className="h-full bg-gradient-to-r from-green-400 to-emerald-400 rounded-full"
+            animate={{ width: `${((itemIdx + 1) / goalCount) * 100}%` }}
+            transition={{ duration: 0.5 }}
+          />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center gap-4 sm:gap-5 px-4 pb-10 sm:pb-14 overflow-y-auto">
+        {/* Owl + speech bubble */}
+        <div className="flex items-end gap-2 self-start">
+          <motion.div animate={owlBounce ? { y: [-8, 0] } : {}} transition={{ type: 'spring', stiffness: 400 }}>
+            <Image
+              src={feedback === 'word-done' ? '/assets/owl/owl_draw_teach.png' : '/assets/owl/owl_looking.png'}
+              alt="owl"
+              width={56}
+              height={56}
+              className="object-contain drop-shadow-md"
+              priority
+            />
+          </motion.div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={owlMsg}
+              initial={{ opacity: 0, scale: 0.85, x: -8 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              className="bg-white rounded-2xl rounded-bl-none px-3 py-2 shadow border-2 border-purple-100 max-w-[200px]"
+            >
+              <p className="text-xs font-bold text-gray-700 leading-snug">{owlMsg}</p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Image + speaker */}
+        <motion.div
+          key={item.name}
+          initial={{ scale: 0.85, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="flex flex-col items-center gap-2"
+        >
+          <WordImage query={item.imageQuery} emoji={item.emoji} size="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-xl" />
+          <button
+            onClick={() => { cancelSpeech(); speakWord(item.name.toLowerCase()); }}
+            className="flex items-center gap-2 bg-green-50 border-2 border-green-200 px-4 py-1.5 rounded-full active:scale-95 transition-all hover:bg-green-100"
+          >
+            <span>🔊</span>
+            <span className="font-extrabold text-green-700 text-sm">Dengarkan</span>
+          </button>
+        </motion.div>
+
+        {/* Letter slots */}
+        <div className="flex gap-2 flex-wrap justify-center">
+          {slots.map((l, i) => (
+            <motion.div
+              key={i}
+              className={`rounded-xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl border-2 transition-all ${
+                l
+                  ? 'bg-green-100 border-green-400 text-green-700'
+                  : i === currentSlot
+                  ? 'bg-white border-green-400 border-dashed animate-pulse'
+                  : 'bg-white/50 border-gray-300 border-dashed'
+              }`}
+              style={{ width: 50, height: 58, minWidth: 50 }}
+              animate={feedback === 'wrong' && i === currentSlot ? { x: [-4, 4, -4, 4, 0] } : {}}
+            >
+              {l ?? ''}
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Letter tiles */}
+        <div className="flex gap-2 sm:gap-3 flex-wrap justify-center max-w-xs">
+          {tiles.map((tile) => {
+            if (tile.used) return <div key={tile.id} style={{ width: 50, height: 50 }} className="invisible" />;
+            return (
+              <motion.button
+                key={tile.id}
+                onClick={() => handleTileTap(tile)}
+                className="rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white font-extrabold text-2xl sm:text-3xl shadow-lg active:scale-90"
+                style={{ width: 50, height: 50, minWidth: 50, boxShadow: '0 4px 0 #065f46' }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                {tile.letter}
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Word done overlay */}
+        <AnimatePresence>
+          {feedback === 'word-done' && (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ opacity: 0 }}
+              className="bg-green-500 rounded-full px-8 py-3 shadow-xl"
+            >
+              <p className="font-extrabold text-white text-lg">🎉 {item.name}!</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

@@ -7,6 +7,14 @@ import { getVoiceVolume } from './audioSettings';
 let cachedVoice: SpeechSynthesisVoice | null = null;
 let voiceLoaded = false;
 
+// Global success sound preloaded automatically
+let successAudio: HTMLAudioElement | null = null;
+if (typeof window !== 'undefined') {
+  successAudio = new Audio('/audio/success_sound.m4a');
+  successAudio.preload = 'auto'; // Pastikan tidak delay
+  successAudio.load();
+}
+
 /** Cari dan cache voice Indonesia */
 function getIndonesianVoice(): SpeechSynthesisVoice | null {
   if (voiceLoaded) return cachedVoice;
@@ -68,6 +76,14 @@ export async function playSound(src: string): Promise<void> {
       const letter = src.split('/').pop()?.replace('.mp3', '') || '';
       speakLetter(letter);
     }
+  }
+}
+
+export function playSuccessSound(): void {
+  if (successAudio) {
+    successAudio.currentTime = 0;
+    successAudio.volume = getVoiceVolume() / 100;
+    successAudio.play().catch(() => {});
   }
 }
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { speakSentence, speakWord } from '@/lib/sound';
+import { speakSentence, speakWord, cancelSpeech } from '@/lib/sound';
 import { resetUsedWords } from '@/lib/wordBank';
 import { getKotaLevelConfig, generateQuestion, KotaKataQuestion } from '@/lib/adventure/kotaKata';
 import WordImage from '@/components/WordImage';
@@ -32,7 +32,8 @@ export default function KotaKata({ levelId, onComplete, onBack }: KotaKataProps)
     resetUsedWords();
     const q = generateQuestion(config);
     setQuestion(q);
-    setTimeout(() => { speakSentence('Ini gambar apa?'); setTimeout(() => speakWord(q.correct.word.toLowerCase()), 1200); }, 500);
+    cancelSpeech();
+    speakSentence('Ini gambar apa?');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -41,7 +42,8 @@ export default function KotaKata({ levelId, onComplete, onBack }: KotaKataProps)
     setQuestion(q);
     setSelected(null);
     setFeedback(null);
-    setTimeout(() => speakWord(q.correct.word.toLowerCase()), 500);
+    cancelSpeech();
+    speakWord(q.correct.word.toLowerCase());
   }
 
   const handleAnswer = (word: string) => {
@@ -67,7 +69,7 @@ export default function KotaKata({ levelId, onComplete, onBack }: KotaKataProps)
     if (!gameOver) return;
     const accuracy = answered > 0 ? correct / answered : 0;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

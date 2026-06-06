@@ -40,7 +40,7 @@ export default function BacaCerita({ levelId, onComplete, onBack }: BacaCeritaPr
     const c = getRandomCerita();
     setCerita(c);
     // Read the story aloud
-    setTimeout(() => speakSentence(c.text), 500);
+    speakSentence(c.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -49,7 +49,7 @@ export default function BacaCerita({ levelId, onComplete, onBack }: BacaCeritaPr
     setCurrentQ(0);
     setSelected(null);
     setFeedback(null);
-    if (cerita) setTimeout(() => speakSentence(cerita.questions[0].question), 400);
+    if (cerita) speakSentence(cerita.questions[0].question);
   };
 
   const handleAnswer = (answer: string) => {
@@ -82,13 +82,13 @@ export default function BacaCerita({ levelId, onComplete, onBack }: BacaCeritaPr
             setCurrentQ(0);
             setSelected(null);
             setFeedback(null);
-            setTimeout(() => speakSentence(next.text), 400);
+            speakSentence(next.text);
           }
         } else {
           setCurrentQ(nextQ);
           setSelected(null);
           setFeedback(null);
-          setTimeout(() => speakSentence(cerita.questions[nextQ].question), 400);
+          speakSentence(cerita.questions[nextQ].question);
         }
       }, 1200);
     } else {
@@ -104,7 +104,7 @@ export default function BacaCerita({ levelId, onComplete, onBack }: BacaCeritaPr
     if (!gameOver) return;
     const accuracy = answered > 0 ? correct / answered : 0;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

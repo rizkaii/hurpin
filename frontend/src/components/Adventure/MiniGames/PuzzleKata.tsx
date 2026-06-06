@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { speakSentence, speakWord, speakLetter } from '@/lib/sound';
+import { speakSentence, speakWord, speakLetter, cancelSpeech } from '@/lib/sound';
 import { getRandomWordEntry, resetUsedWords, WordEntry } from '@/lib/wordBank';
 import WordImage from '@/components/WordImage';
 import GameHUD from '@/components/Adventure/GameHUD';
@@ -43,7 +43,7 @@ export default function PuzzleKata({ levelId, onComplete, onBack }: PuzzleKataPr
   useEffect(() => {
     resetUsedWords();
     loadNextWord();
-    setTimeout(() => speakSentence('Susun hurufnya jadi kata yang benar!'), 500);
+    speakSentence('Susun hurufnya jadi kata yang benar!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -56,7 +56,8 @@ export default function PuzzleKata({ levelId, onComplete, onBack }: PuzzleKataPr
     setSlots(new Array(entry.word.length).fill(null));
     setCurrentSlot(0);
     setFeedback(null);
-    setTimeout(() => speakWord(entry.word.toLowerCase()), 500);
+    cancelSpeech();
+    speakWord(entry.word.toLowerCase());
   }
 
   const handleTileTap = (tile: LetterTile) => {
@@ -90,7 +91,7 @@ export default function PuzzleKata({ levelId, onComplete, onBack }: PuzzleKataPr
     const totalCorrect = completed * word.word.length;
     const accuracy = (totalCorrect + wrong) > 0 ? totalCorrect / (totalCorrect + wrong) : 1;
     const stars = accuracy >= 0.85 ? 3 : accuracy >= 0.65 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

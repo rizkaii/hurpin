@@ -29,7 +29,7 @@ export default function TangkapHuruf({ levelId, onComplete, onBack }: TangkapHur
 
   // Speak instruction on mount
   useEffect(() => {
-    setTimeout(() => speakSentence(`Tangkap semua huruf ${config.targetLetter}!`), 500);
+    speakSentence(`Tangkap semua huruf ${config.targetLetter}!`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -107,7 +107,7 @@ export default function TangkapHuruf({ levelId, onComplete, onBack }: TangkapHur
     const accuracy = (caughtCount + wrongCount) > 0 ? caughtCount / (caughtCount + wrongCount) : 1;
     const stars = accuracy >= 0.85 ? 3 : accuracy >= 0.65 ? 2 : accuracy >= 0.4 ? 1 : 0;
 
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
@@ -187,7 +187,7 @@ export default function TangkapHuruf({ levelId, onComplete, onBack }: TangkapHur
           alt="owl flying"
           width={140}
           height={140}
-          className="object-contain drop-shadow-xl w-[100px] h-[100px] sm:w-[140px] sm:h-[140px]"
+          className="object-contain drop-shadow-xl w-[80px] h-[80px] sm:w-[100px] sm:h-[100px] md:w-[140px] md:h-[140px]"
           priority
         />
       </div>

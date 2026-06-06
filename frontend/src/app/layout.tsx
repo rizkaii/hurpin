@@ -4,6 +4,7 @@ import './globals.css';
 import MusicPlayer from '@/components/MusicPlayer';
 import BackgroundVideo from '@/components/BackgroundVideo';
 import SyncProvider from '@/components/SyncProvider';
+import GlobalClickSound from '@/components/GlobalClickSound';
 
 const fredoka = Fredoka({
   subsets: ['latin'],
@@ -39,6 +40,7 @@ export default function RootLayout({
           {children}
         </SyncProvider>
         <MusicPlayer />
+        <GlobalClickSound />
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { speakSentence } from '@/lib/sound';
+import { speakSentence, cancelSpeech } from '@/lib/sound';
 import { getIstanaLevelConfig, getRandomSentence, resetSentences, SentenceQuestion } from '@/lib/adventure/istanaCerita';
 import GameHUD from '@/components/Adventure/GameHUD';
 import GameOver from '@/components/Adventure/GameOver';
@@ -30,12 +30,14 @@ export default function IstanaCerita({ levelId, onComplete, onBack }: IstanaCeri
     resetSentences();
     const q = getRandomSentence(config);
     setQuestion(q);
-    setTimeout(() => { speakSentence('Lengkapi kalimatnya!'); setTimeout(() => readSentence(q), 1000); }, 500);
+    cancelSpeech();
+    speakSentence('Lengkapi kalimatnya!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function readSentence(q: SentenceQuestion) {
     const preview = q.sentence.replace('___', '...');
+    cancelSpeech();
     speakSentence(preview);
   }
 
@@ -44,7 +46,7 @@ export default function IstanaCerita({ levelId, onComplete, onBack }: IstanaCeri
     setQuestion(q);
     setSelected(null);
     setFeedback(null);
-    setTimeout(() => readSentence(q), 400);
+    readSentence(q);
   }
 
   const handleAnswer = (word: string) => {
@@ -56,7 +58,7 @@ export default function IstanaCerita({ levelId, onComplete, onBack }: IstanaCeri
       setScore((s) => s + 10);
       setFeedback('correct');
       const full = question.sentence.replace('___', question.answer.toLowerCase());
-      setTimeout(() => speakSentence(full), 300);
+      speakSentence(full);
       setTimeout(() => {
         if (answered + 1 >= config.goalCount) setGameOver(true);
         else nextQuestion();
@@ -71,7 +73,7 @@ export default function IstanaCerita({ levelId, onComplete, onBack }: IstanaCeri
     if (!gameOver) return;
     const accuracy = answered > 0 ? correct / answered : 0;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

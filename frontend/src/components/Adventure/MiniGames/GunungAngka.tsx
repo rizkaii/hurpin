@@ -29,7 +29,7 @@ export default function GunungAngka({ levelId, onComplete, onBack }: GunungAngka
   useEffect(() => {
     const q = generateMathQuestion(config);
     setQuestion(q);
-    setTimeout(() => speakSentence('Hitung dan pilih jawaban yang benar!'), 500);
+    speakSentence('Hitung dan pilih jawaban yang benar!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -63,7 +63,7 @@ export default function GunungAngka({ levelId, onComplete, onBack }: GunungAngka
     if (!gameOver) return;
     const accuracy = answered > 0 ? correct / answered : 0;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

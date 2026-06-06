@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { speakSentence, speakLetter } from '@/lib/sound';
+import { speakSentence, speakLetter, cancelSpeech } from '@/lib/sound';
 import {
   getSungaiLevelConfig,
   getRandomWord,
@@ -48,8 +48,8 @@ export default function SungaiSukuKata({ levelId, onComplete, onBack }: SungaiSu
     setSlots(new Array(word.syllables.length).fill(null));
     setCurrentSlot(0);
     setFeedback(null);
-
-    setTimeout(() => speakSentence(`Susun kata ${word.word.toLowerCase()}!`), 400);
+    cancelSpeech();
+    speakSentence(`Susun kata ${word.word.toLowerCase()}!`);
   }
 
   // Floating animation for stones
@@ -131,7 +131,7 @@ export default function SungaiSukuKata({ levelId, onComplete, onBack }: SungaiSu
     const accuracy = totalAttempts > 0 ? (score / 10) / totalAttempts : 1;
     const stars = accuracy >= 0.85 ? 3 : accuracy >= 0.65 ? 2 : accuracy >= 0.4 ? 1 : 0;
 
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
@@ -251,9 +251,10 @@ export default function SungaiSukuKata({ levelId, onComplete, onBack }: SungaiSu
                 top: `${stone.y}%`,
                 background: stone.color,
                 boxShadow: `0 5px 0 ${stone.color}88, 0 8px 20px rgba(0,0,0,0.15)`,
-                width: 70,
-                height: 56,
-                fontSize: 20,
+                width: 'clamp(56px, 18vw, 70px)',
+                height: 'clamp(44px, 14vw, 56px)',
+                fontSize: 'clamp(14px, 4vw, 18px)',
+                transform: 'translateX(-50%)',
               }}
               initial={{ scale: 0, y: 20 }}
               animate={{

@@ -52,7 +52,7 @@ export default function TambangAngka({ levelId, onComplete, onBack }: TambangAng
   useEffect(() => {
     const t = generateTarget();
     setTarget(t);
-    setTimeout(() => speakSentence(`Tangkap angka ${t}!`), 400);
+    speakSentence(`Tangkap angka ${t}!`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -114,7 +114,7 @@ export default function TambangAngka({ levelId, onComplete, onBack }: TambangAng
         // Change target every 3 catches
         const newTarget = generateTarget();
         setTarget(newTarget);
-        setTimeout(() => speakSentence(`Sekarang tangkap angka ${newTarget}!`), 300);
+        speakSentence(`Sekarang tangkap angka ${newTarget}!`);
       }
     } else {
       setWrongCount((w) => w + 1);
@@ -128,7 +128,7 @@ export default function TambangAngka({ levelId, onComplete, onBack }: TambangAng
     cancelAnimationFrame(animRef.current);
     const accuracy = (caughtCount + wrongCount) > 0 ? caughtCount / (caughtCount + wrongCount) : 1;
     const stars = accuracy >= 0.85 ? 3 : accuracy >= 0.65 ? 2 : accuracy >= 0.4 ? 1 : 0;
-    setTimeout(() => speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!'), 500);
+    speakSentence(stars >= 2 ? 'Hebat sekali!' : 'Bagus!');
     setTimeout(() => onComplete(stars, score), 2500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

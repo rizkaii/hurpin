@@ -37,7 +37,7 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
           </div>
         </div>
 
-        <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain hidden sm:block" />
+        <Image src="/assets/logo_fix.png" alt="hurpin" width={90} height={36} className="object-contain hidden sm:block" />
         <div className="sm:hidden w-11" />
       </div>
 
