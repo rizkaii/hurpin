@@ -3,7 +3,7 @@
  * Handles periodic progress sync and heartbeat when a child session is active.
  */
 import { getToken, getActiveChildId, isChildLoggedIn } from './auth';
-import { syncProgress, sendHeartbeat, recordGameStat, GameKey, getProgress as fetchRemoteProgress, getGameStats } from './api';
+import { syncProgress, sendHeartbeat, recordGameStat, recordGameSessionEnd, GameKey, getProgress as fetchRemoteProgress, getGameStats } from './api';
 import { getProgress, saveProgress, mergeProgress, toSyncPayload, getSessionDuration, markSynced, startAutoSync, stopAutoSync } from './progress';
 
 // Maps each server game_key to the localStorage key its in-game score lives in.
@@ -207,5 +207,20 @@ export function recordGameResult(gameKey: GameKey, isCorrect: boolean, score: nu
 
   recordGameStat(token, childId, gameKey, isCorrect, score, sessionProgress).catch(() => {
     // Silent failure — overall progress still syncs via performSync
+  });
+}
+
+/**
+ * Record that a game session ended (game over screen reached).
+ * Increments the plays counter, and wins counter if the child won (≥1 bintang).
+ * Fire-and-forget: silently no-ops if there's no active child session.
+ */
+export function recordGameSessionOver(gameKey: GameKey, score: number, isWin: boolean): void {
+  const token = getToken();
+  const childId = getActiveChildId();
+  if (!token || !childId) return;
+
+  recordGameSessionEnd(token, childId, gameKey, score, isWin).catch(() => {
+    // Silent failure
   });
 }

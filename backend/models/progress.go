@@ -59,6 +59,10 @@ type GameStat struct {
 	// Di-reset ke 0 saat sesi selesai, sehingga sesi berikutnya mulai dari awal.
 	// Hanya relevan untuk tema games; game lain biarkan 0.
 	SessionProgress int        `json:"session_progress" gorm:"default:0"`
+	// Plays = berapa kali sesi selesai dimainkan (dikirim dari client saat game over).
+	// Wins  = berapa kali sesi dimenangkan (≥ 1 bintang / passed threshold).
+	Plays           int        `json:"plays" gorm:"default:0"`
+	Wins            int        `json:"wins" gorm:"default:0"`
 	LastPlayedAt    *time.Time `json:"last_played_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`

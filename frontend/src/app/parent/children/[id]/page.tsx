@@ -106,6 +106,8 @@ function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {
           const modeMeta = MODE_META[mode];
           const played = g && g.total > 0;
           const accuracy = g && g.total > 0 ? Math.round((g.correct / g.total) * 100) : 0;
+          const plays = g?.plays ?? 0;
+          const winrate = plays > 0 ? Math.round(((g?.wins ?? 0) / plays) * 100) : null;
           return (
             <div key={mode} className={`rounded-xl p-2.5 text-center border ${played ? 'bg-white border-white/80 shadow-sm' : 'bg-white/40 border-transparent'}`}>
               <p className="text-lg">{modeMeta.icon}</p>
@@ -114,6 +116,16 @@ function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {
                 <>
                   <p className="text-sm font-extrabold text-yellow-600 mt-1">⭐ {g.best_score}</p>
                   <p className="text-[9px] text-gray-500 font-bold">{accuracy}%</p>
+                  <div className="mt-1 pt-1 border-t border-gray-100">
+                    <p className="text-[9px] text-gray-500 font-bold">
+                      🎮 {plays}× main
+                    </p>
+                    {winrate !== null && (
+                      <p className={`text-[9px] font-bold ${winrate >= 70 ? 'text-green-600' : winrate >= 40 ? 'text-yellow-600' : 'text-red-500'}`}>
+                        🏆 {winrate}% menang
+                      </p>
+                    )}
+                  </div>
                 </>
               ) : (
                 <p className="text-[9px] text-gray-400 font-bold mt-1">Belum main</p>

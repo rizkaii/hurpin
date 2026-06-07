@@ -6,7 +6,7 @@ import { speakSentence, speakWord, cancelSpeech, playSuccessSound } from '@/lib/
 import Image from 'next/image';
 import { Tema, TemaItem, getWrongOptions } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
-import { recordGameResult, triggerSync } from '@/lib/sync';
+import { recordGameResult, triggerSync, recordGameSessionOver } from '@/lib/sync';
 import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
 
 interface TemaGameProps {
@@ -161,6 +161,9 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
     playSuccessSound();
     // Reset progress di localStorage supaya next sesi mulai dari 0
     saveTemaGameState(tema.id, 'mengenali', { score: scoreRef.current, correct: correctRef.current, total: saved.total, progress: 0 });
+    // Catat sesi selesai: plays++ dan wins++ kalau dapat ≥1 bintang
+    const sessionStars = calcStars(correctRef.current, answeredRef.current);
+    recordGameSessionOver(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameSessionOver>[0], scoreRef.current, sessionStars >= 1);
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

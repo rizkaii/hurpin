@@ -16,6 +16,8 @@ type RecordGameStatRequest struct {
 	IsCorrect       bool   `json:"is_correct"`
 	Score           int    `json:"score"`            // current game score; best score is kept
 	SessionProgress int    `json:"session_progress"` // posisi sesi (soal/ronde/kata ke-N), 0 = reset
+	IsSessionEnd    bool   `json:"is_session_end"`   // true saat sesi selesai (game over) → increment Plays
+	IsWin           bool   `json:"is_win"`           // true saat sesi menang (≥1 bintang) → increment Wins
 }
 
 // RecordGameStat upserts per-game progress for a child. Total/correct counts
@@ -64,6 +66,13 @@ func (h *ProgressHandler) RecordGameStat(c *fiber.Ctx) error {
 	}
 	// SessionProgress selalu di-update dengan nilai terbaru dari client
 	stat.SessionProgress = req.SessionProgress
+	// Increment plays/wins hanya saat sesi selesai
+	if req.IsSessionEnd {
+		stat.Plays++
+		if req.IsWin {
+			stat.Wins++
+		}
+	}
 	now := time.Now()
 	stat.LastPlayedAt = &now
 
@@ -80,6 +89,8 @@ func (h *ProgressHandler) RecordGameStat(c *fiber.Ctx) error {
 		"total":            stat.Total,
 		"best_score":       stat.BestScore,
 		"session_progress": stat.SessionProgress,
+		"plays":            stat.Plays,
+		"wins":             stat.Wins,
 		"last_played_at":   stat.LastPlayedAt,
 	})
 }
@@ -110,6 +121,8 @@ func (h *ProgressHandler) GetGameStats(c *fiber.Ctx) error {
 			"total":            0,
 			"best_score":       0,
 			"session_progress": 0,
+			"plays":            0,
+			"wins":             0,
 			"last_played_at":   nil,
 		}
 		if s, ok := byKey[key]; ok {
@@ -117,6 +130,8 @@ func (h *ProgressHandler) GetGameStats(c *fiber.Ctx) error {
 			entry["total"]            = s.Total
 			entry["best_score"]       = s.BestScore
 			entry["session_progress"] = s.SessionProgress
+			entry["plays"]            = s.Plays
+			entry["wins"]             = s.Wins
 			entry["last_played_at"]   = s.LastPlayedAt
 		}
 		data = append(data, entry)

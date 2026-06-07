@@ -6,7 +6,7 @@ import { speakSentence, speakWord, speakLetter, cancelSpeech, playSuccessSound }
 import Image from 'next/image';
 import { Tema } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
-import { recordGameResult, triggerSync } from '@/lib/sync';
+import { recordGameResult, triggerSync, recordGameSessionOver } from '@/lib/sync';
 import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
 
 interface EjaKataProps {
@@ -161,6 +161,9 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
     playSuccessSound();
     // Reset progress di localStorage supaya next sesi mulai dari kata pertama lagi
     saveTemaGameState(tema.id, 'membaca', { score: scoreRef.current, correct: doneRef.current, total: saved.total, progress: 0 });
+    // Catat sesi selesai: plays++ dan wins++ kalau dapat ≥1 bintang
+    const sessionStars = calcStars(doneRef.current, doneRef.current + wrong / 3);
+    recordGameSessionOver(`tema-${tema.id}-membaca` as Parameters<typeof recordGameSessionOver>[0], scoreRef.current, sessionStars >= 1);
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

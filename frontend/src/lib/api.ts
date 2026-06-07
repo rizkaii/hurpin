@@ -209,6 +209,8 @@ export interface GameStat {
   total: number;
   best_score: number;
   session_progress: number;
+  plays: number;
+  wins: number;
   last_played_at?: string | null;
 }
 
@@ -227,10 +229,38 @@ export function recordGameStat(
     total: number;
     best_score: number;
     session_progress: number;
+    plays: number;
+    wins: number;
     last_played_at?: string | null;
   }>(`/children/${childId}/progress/game-stat`, {
     method: 'POST',
     body: { game_key: gameKey, is_correct: isCorrect, score, session_progress: sessionProgress },
+    token,
+  });
+}
+
+export function recordGameSessionEnd(
+  token: string,
+  childId: string,
+  gameKey: GameKey,
+  score: number,
+  isWin: boolean,
+) {
+  return request<{
+    message: string;
+    game_key: string;
+    plays: number;
+    wins: number;
+  }>(`/children/${childId}/progress/game-stat`, {
+    method: 'POST',
+    body: {
+      game_key: gameKey,
+      is_correct: false,
+      score,
+      session_progress: 0,
+      is_session_end: true,
+      is_win: isWin,
+    },
     token,
   });
 }
