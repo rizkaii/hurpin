@@ -77,41 +77,6 @@ const MODE_META: Record<string, { icon: string; label: string }> = {
   membaca:   { icon: '📖', label: 'Membaca'   },
 };
 
-const MINI_GAME_META: Record<string, { icon: string; label: string }> = {
-  lengkapi:  { icon: '🧩', label: 'Lengkapi Kata'     },
-  tebak:     { icon: '🔤', label: 'Tebak Huruf'       },
-  gelembung: { icon: '🫧', label: 'Hitung Gelembung'  },
-  kereta:    { icon: '🚂', label: 'Kereta Suku Kata'  },
-};
-
-function MiniGameRow({ g }: { g: GameStat }) {
-  const meta = MINI_GAME_META[g.game_key];
-  if (!meta) return null;
-  const accuracy = g.total > 0 ? Math.round((g.correct / g.total) * 100) : 0;
-  const played = g.total > 0;
-  return (
-    <div className="flex items-center gap-3 py-2.5 border-b border-gray-100 last:border-0">
-      <span className="text-2xl w-8 text-center flex-shrink-0">{meta.icon}</span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1">
-          <span className="font-extrabold text-sm text-gray-700 truncate">{meta.label}</span>
-          <span className="text-xs font-bold text-yellow-600 flex-shrink-0 ml-2">⭐ {g.best_score}</span>
-        </div>
-        {played ? (
-          <>
-            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full" style={{ width: `${accuracy}%` }} />
-            </div>
-            <p className="text-[10px] text-gray-400 font-bold mt-0.5">{g.correct}/{g.total} benar · {accuracy}%</p>
-          </>
-        ) : (
-          <p className="text-[11px] text-gray-400 font-bold">Belum dimainkan</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {
   const meta = TEMA_META[temaId];
   if (!meta) return null;
@@ -215,8 +180,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   const { title: levelTitle, emoji: levelEmoji, next: levelNext } = calcLevel(totalStars);
   const levelPct = Math.min(Math.round((totalStars / levelNext) * 100), 100);
 
-  // Kelompokkan game stats
-  const miniGameStats = gameStats.filter(g => MINI_GAME_META[g.game_key]);
+  // Kelompokkan game stats — hanya tema games
   const temaIds = ['buah', 'tanaman-hias', 'tanaman-sayur', 'tanaman-pohon'];
   const temaGroups = temaIds.map(tid => ({
     id: tid,
@@ -339,15 +303,6 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
 
-        {/* ── Mini games ── */}
-        {miniGameStats.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 border-2 border-purple-100 shadow-sm mb-5">
-            <h3 className="font-extrabold text-gray-800 text-sm mb-1">🎮 Mini Games</h3>
-            <p className="text-[11px] text-gray-400 font-bold mb-3">Lengkapi, Tebak, Gelembung, Kereta</p>
-            {miniGameStats.map(g => <MiniGameRow key={g.game_key} g={g} />)}
-          </div>
-        )}
-
         {/* ── Permainan tema ── */}
         {temaGroups.length > 0 && (
           <div className="mb-5">
@@ -359,7 +314,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
         )}
 
         {/* ── Placeholder kalau belum ada game ── */}
-        {miniGameStats.length === 0 && temaGroups.length === 0 && (
+        {temaGroups.length === 0 && (
           <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm mb-5 text-center">
             <p className="text-4xl mb-2">🎮</p>
             <p className="font-extrabold text-gray-600 text-sm">Belum ada data permainan</p>
