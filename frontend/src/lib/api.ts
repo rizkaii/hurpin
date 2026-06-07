@@ -110,6 +110,7 @@ export function deleteChild(token: string, childId: string) {
 export interface ProgressData {
   letters_learned: string[];
   letters_traced: string[];
+  numbers_traced: string[];
   quiz_correct: number;
   quiz_total: number;
   stars: number;
@@ -124,10 +125,11 @@ export function getProgress(token: string, childId: string) {
 export interface SyncProgressPayload {
   letters_learned: string[];
   letters_traced: string[];
+  numbers_traced: string[];
   quiz_correct: number;
   quiz_total: number;
   stars: number;
-  duration?: number; // session duration in seconds to add
+  duration?: number;
 }
 
 export function syncProgress(token: string, childId: string, progress: SyncProgressPayload) {

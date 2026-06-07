@@ -8,6 +8,7 @@ const LAST_SYNC_KEY = 'hurpin_last_sync';
 const defaultProgress: GameProgress = {
   lettersLearned: [],
   lettersTraced: [],
+  numbersTraced: [],
   quizCorrect: 0,
   quizTotal: 0,
   stars: 0,
@@ -49,6 +50,17 @@ export function markLetterTraced(letter: Letter): GameProgress {
   return progress;
 }
 
+export function markNumberTraced(digit: string): GameProgress {
+  const progress = getProgress();
+  if (!progress.numbersTraced) progress.numbersTraced = [];
+  if (!progress.numbersTraced.includes(digit)) {
+    progress.numbersTraced.push(digit);
+    progress.stars += 1;
+  }
+  saveProgress(progress);
+  return progress;
+}
+
 export function recordQuizAnswer(correct: boolean): GameProgress {
   const progress = getProgress();
   progress.quizTotal += 1;
@@ -77,6 +89,7 @@ export function mergeProgress(local: GameProgress, remote: ProgressData): GamePr
   return {
     lettersLearned: [...new Set([...local.lettersLearned, ...remote.letters_learned])] as Letter[],
     lettersTraced: [...new Set([...local.lettersTraced, ...remote.letters_traced])] as Letter[],
+    numbersTraced: [...new Set([...(local.numbersTraced ?? []), ...(remote.numbers_traced ?? [])])],
     quizCorrect: Math.max(local.quizCorrect, remote.quiz_correct),
     quizTotal: Math.max(local.quizTotal, remote.quiz_total),
     stars: Math.max(local.stars, remote.stars),
@@ -131,6 +144,7 @@ export function toSyncPayload(progress: GameProgress, duration?: number): SyncPr
   return {
     letters_learned: progress.lettersLearned,
     letters_traced: progress.lettersTraced,
+    numbers_traced: progress.numbersTraced ?? [],
     quiz_correct: progress.quizCorrect,
     quiz_total: progress.quizTotal,
     stars: progress.stars,

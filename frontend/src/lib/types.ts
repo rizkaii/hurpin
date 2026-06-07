@@ -14,6 +14,7 @@ export interface LetterData {
 export interface GameProgress {
   lettersLearned: Letter[];
   lettersTraced: Letter[];
+  numbersTraced: string[];  // digits '0'-'9' that have been traced
   quizCorrect: number;
   quizTotal: number;
   stars: number;

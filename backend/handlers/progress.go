@@ -14,6 +14,7 @@ import (
 type UpdateProgressRequest struct {
 	LettersLearned []string `json:"letters_learned"`
 	LettersTraced  []string `json:"letters_traced"`
+	NumbersTraced  []string `json:"numbers_traced"`
 	QuizCorrect    int      `json:"quiz_correct"`
 	QuizTotal      int      `json:"quiz_total"`
 	Stars          int      `json:"stars"`
@@ -59,11 +60,24 @@ func (h *ProgressHandler) Update(c *fiber.Ctx) error {
 		})
 	}
 
-	progress.LettersLearned = strings.Join(req.LettersLearned, ",")
-	progress.LettersTraced = strings.Join(req.LettersTraced, ",")
-	progress.QuizCorrect = req.QuizCorrect
-	progress.QuizTotal = req.QuizTotal
-	progress.Stars = req.Stars
+	// Only overwrite if the client actually sent data.
+	// An empty slice means "no change" — never wipe existing progress.
+	if len(req.LettersLearned) > 0 {
+		progress.LettersLearned = strings.Join(req.LettersLearned, ",")
+	}
+	if len(req.LettersTraced) > 0 {
+		progress.LettersTraced = strings.Join(req.LettersTraced, ",")
+	}
+	if len(req.NumbersTraced) > 0 {
+		progress.NumbersTraced = strings.Join(req.NumbersTraced, ",")
+	}
+	if req.QuizTotal > 0 {
+		progress.QuizCorrect = req.QuizCorrect
+		progress.QuizTotal = req.QuizTotal
+	}
+	if req.Stars > 0 {
+		progress.Stars = req.Stars
+	}
 
 	now := time.Now()
 	progress.LastActiveAt = &now
@@ -82,6 +96,7 @@ func (h *ProgressHandler) Update(c *fiber.Ctx) error {
 		"message":         "Progress berhasil diupdate",
 		"letters_learned": req.LettersLearned,
 		"letters_traced":  req.LettersTraced,
+		"numbers_traced":  req.NumbersTraced,
 		"quiz_correct":    progress.QuizCorrect,
 		"quiz_total":      progress.QuizTotal,
 		"stars":           progress.Stars,
@@ -126,8 +141,12 @@ func (h *ProgressHandler) Reset(c *fiber.Ctx) error {
 
 // Heartbeat records that the child is still active without rewriting all
 // progress fields. It opportunistically increments TotalDuration based on the
-// time delta from the previous heartbeat (capped at 5 minutes to avoid
-// counting idle gaps).
+// time delta from the previous heartbeat (capped at 2 minutes to avoid
+// counting idle/background gaps).
+//
+// Hard cap: TotalDuration is never allowed to exceed 10 hours per day
+// (36000 seconds) × 365 days = 13,140,000 seconds total. Values above this
+// are almost certainly caused by a stuck client and are silently clamped.
 func (h *ProgressHandler) Heartbeat(c *fiber.Ctx) error {
 	childID, ok := h.verifyChildOwnership(c)
 	if !ok {
@@ -144,11 +163,19 @@ func (h *ProgressHandler) Heartbeat(c *fiber.Ctx) error {
 	now := time.Now()
 	if progress.LastActiveAt != nil {
 		elapsed := now.Sub(*progress.LastActiveAt)
-		if elapsed.Seconds() > 0 && elapsed.Minutes() <= 5 {
+		// Only count if the gap is between 1 second and 2 minutes (120 s).
+		// Gaps larger than 2 min mean the child was idle / tab was background.
+		if elapsed.Seconds() >= 1 && elapsed.Seconds() <= 120 {
 			progress.TotalDuration += int(elapsed.Seconds())
 		}
 	}
 	progress.LastActiveAt = &now
+
+	// Sanity cap: never exceed 10 h/day × 365 days
+	const maxReasonable = 10 * 3600 * 365
+	if progress.TotalDuration > maxReasonable {
+		progress.TotalDuration = maxReasonable
+	}
 
 	if err := database.DB.Save(&progress).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -170,6 +197,7 @@ func progressToResponse(p *models.Progress) fiber.Map {
 		"child_id":        p.ChildID,
 		"letters_learned": splitNonEmpty(p.LettersLearned),
 		"letters_traced":  splitNonEmpty(p.LettersTraced),
+		"numbers_traced":  splitNonEmpty(p.NumbersTraced),
 		"quiz_correct":    p.QuizCorrect,
 		"quiz_total":      p.QuizTotal,
 		"stars":           p.Stars,

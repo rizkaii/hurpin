@@ -2,9 +2,11 @@
 
 import { useRef, useState, useEffect } from 'react';
 import { getAllLetters } from '@/lib/letters';
-import { markLetterTraced } from '@/lib/progress';
+import { markLetterTraced, markNumberTraced, getProgress, toSyncPayload } from '@/lib/progress';
 import { speakLetter } from '@/lib/sound';
 import { triggerSync } from '@/lib/sync';
+import { syncProgress } from '@/lib/api';
+import { getToken, getActiveChildId } from '@/lib/auth';
 import type { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { Letter } from '@/lib/types';
 
@@ -77,14 +79,30 @@ export default function MenulisPage() {
   };
 
   const handleSuccess = () => {
-    if (!isNumberMode) {
+    if (isNumberMode) {
+      markNumberTraced(currentLetter as string);
+    } else {
       markLetterTraced(currentLetter as Letter);
     }
     speakLetter(currentGlyph);
     setDrawState('success');
     setShowStar(true);
     setTimeout(() => setShowStar(false), 1800);
-    triggerSync();
+
+    // Push langsung ke server
+    const token = getToken();
+    const childId = getActiveChildId();
+    console.log('[Hurpin] handleSuccess - token:', token ? token.slice(0, 20) + '...' : 'NULL', '| childId:', childId);
+    if (token && childId) {
+      const prog = getProgress();
+      const payload = toSyncPayload(prog);
+      syncProgress(token, childId, payload)
+        .then(() => console.log('[Hurpin] Progress tersimpan:', payload.letters_traced, payload.numbers_traced))
+        .catch((err) => console.error('[Hurpin] Gagal simpan progress:', err));
+    } else {
+      console.warn('[Hurpin] Tidak ada token/childId, coba triggerSync');
+      triggerSync();
+    }
   };
 
   const handleError = (msg: string) => {

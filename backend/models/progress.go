@@ -12,6 +12,7 @@ type Progress struct {
 	ChildID        uuid.UUID      `json:"child_id" gorm:"type:uuid;uniqueIndex;not null"`
 	LettersLearned string         `json:"letters_learned" gorm:"type:text;default:''"` // comma-separated
 	LettersTraced  string         `json:"letters_traced" gorm:"type:text;default:''"` // comma-separated
+	NumbersTraced  string         `json:"numbers_traced" gorm:"type:text;default:''"` // comma-separated digits 0-9
 	QuizCorrect    int            `json:"quiz_correct" gorm:"default:0"`
 	QuizTotal      int            `json:"quiz_total" gorm:"default:0"`
 	Stars          int            `json:"stars" gorm:"default:0"`

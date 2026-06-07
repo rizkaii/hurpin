@@ -4,7 +4,10 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAllLetters } from '@/lib/letters';
-import { markLetterLearned } from '@/lib/progress';
+import { markLetterLearned, getProgress, toSyncPayload } from '@/lib/progress';
+import { triggerSync } from '@/lib/sync';
+import { syncProgress } from '@/lib/api';
+import { getToken, getActiveChildId } from '@/lib/auth';
 import { speakWord, speakSentence, cancelSpeech } from '@/lib/sound';
 
 function speakLetterForWord(letter: string, word: string) {
@@ -23,11 +26,22 @@ export default function HurufPage() {
   const totalDots = 7;
   const activeDot = Math.min(Math.floor((currentIndex / allLetters.length) * totalDots), totalDots - 1);
 
+  function pushProgress() {
+    const token = getToken();
+    const childId = getActiveChildId();
+    if (token && childId) {
+      syncProgress(token, childId, toSyncPayload(getProgress())).catch(() => {});
+    } else {
+      triggerSync();
+    }
+  }
+
   const goNext = () => {
     stopSpeech();
     const next = (currentIndex + 1) % allLetters.length;
     setCurrentIndex(next);
     markLetterLearned(allLetters[next].letter);
+    pushProgress();
     speakLetterForWord(allLetters[next].letter, allLetters[next].word);
   };
 
@@ -36,6 +50,7 @@ export default function HurufPage() {
     const prev = (currentIndex - 1 + allLetters.length) % allLetters.length;
     setCurrentIndex(prev);
     markLetterLearned(allLetters[prev].letter);
+    pushProgress();
     speakLetterForWord(allLetters[prev].letter, allLetters[prev].word);
   };
 
