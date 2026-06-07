@@ -12,9 +12,10 @@ import (
 
 // RecordGameStatRequest is the payload accepted by POST /game-stat.
 type RecordGameStatRequest struct {
-	GameKey   string `json:"game_key"`
-	IsCorrect bool   `json:"is_correct"`
-	Score     int    `json:"score"` // current game score; best score is kept
+	GameKey         string `json:"game_key"`
+	IsCorrect       bool   `json:"is_correct"`
+	Score           int    `json:"score"`            // current game score; best score is kept
+	SessionProgress int    `json:"session_progress"` // posisi sesi (soal/ronde/kata ke-N), 0 = reset
 }
 
 // RecordGameStat upserts per-game progress for a child. Total/correct counts
@@ -61,6 +62,8 @@ func (h *ProgressHandler) RecordGameStat(c *fiber.Ctx) error {
 	if req.Score > stat.BestScore {
 		stat.BestScore = req.Score
 	}
+	// SessionProgress selalu di-update dengan nilai terbaru dari client
+	stat.SessionProgress = req.SessionProgress
 	now := time.Now()
 	stat.LastPlayedAt = &now
 
@@ -71,12 +74,13 @@ func (h *ProgressHandler) RecordGameStat(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(fiber.Map{
-		"message":        "Game stat recorded",
-		"game_key":       stat.GameKey,
-		"correct":        stat.Correct,
-		"total":          stat.Total,
-		"best_score":     stat.BestScore,
-		"last_played_at": stat.LastPlayedAt,
+		"message":          "Game stat recorded",
+		"game_key":         stat.GameKey,
+		"correct":          stat.Correct,
+		"total":            stat.Total,
+		"best_score":       stat.BestScore,
+		"session_progress": stat.SessionProgress,
+		"last_played_at":   stat.LastPlayedAt,
 	})
 }
 
@@ -100,18 +104,20 @@ func (h *ProgressHandler) GetGameStats(c *fiber.Ctx) error {
 	data := make([]fiber.Map, 0, len(gameOrder))
 	for _, key := range gameOrder {
 		entry := fiber.Map{
-			"game_key":       key,
-			"label":          validGameKeys[key],
-			"correct":        0,
-			"total":          0,
-			"best_score":     0,
-			"last_played_at": nil,
+			"game_key":         key,
+			"label":            validGameKeys[key],
+			"correct":          0,
+			"total":            0,
+			"best_score":       0,
+			"session_progress": 0,
+			"last_played_at":   nil,
 		}
 		if s, ok := byKey[key]; ok {
-			entry["correct"] = s.Correct
-			entry["total"] = s.Total
-			entry["best_score"] = s.BestScore
-			entry["last_played_at"] = s.LastPlayedAt
+			entry["correct"]          = s.Correct
+			entry["total"]            = s.Total
+			entry["best_score"]       = s.BestScore
+			entry["session_progress"] = s.SessionProgress
+			entry["last_played_at"]   = s.LastPlayedAt
 		}
 		data = append(data, entry)
 	}

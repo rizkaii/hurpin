@@ -58,17 +58,17 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
   // Load skor tersimpan dari localStorage
   const saved = loadTemaGameState(tema.id, 'mengenali');
   const [score, setScore] = useState(saved.score);
-  const [answered, setAnswered] = useState(saved.total);
+  const [answered, setAnswered] = useState(saved.progress);
   const [correct, setCorrect] = useState(saved.correct);
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
-  const [gameOver, setGameOver] = useState(saved.total >= goalCount);
+  const [gameOver, setGameOver] = useState(saved.progress >= goalCount);
   const [owlMsg, setOwlMsg] = useState(OWL_MESSAGES.start);
   const [owlBounce, setOwlBounce] = useState(false);
 
   // Refs to capture the latest values when gameOver fires (avoids stale closure)
   const scoreRef = useRef(saved.score);
-  const answeredRef = useRef(saved.total);
+  const answeredRef = useRef(saved.progress);
   const correctRef = useRef(saved.correct);
 
   useEffect(() => {
@@ -115,9 +115,10 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
       saveTemaGameState(tema.id, 'mengenali', {
         score: nextScore,
         correct: nextCorrect,
-        total: nextAnswered,
+        total: saved.total + 1,
+        progress: nextAnswered,
       });
-      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], true, nextScore);
+      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], true, nextScore, nextAnswered);
       triggerSync();
       const msg =
         nextAnswered === Math.floor(goalCount / 2)
@@ -142,9 +143,10 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
       saveTemaGameState(tema.id, 'mengenali', {
         score: scoreRef.current,
         correct: correctRef.current,
-        total: nextAnswered,
+        total: saved.total + 1,
+        progress: nextAnswered,
       });
-      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], false, scoreRef.current);
+      recordGameResult(`tema-${tema.id}-mengenali` as Parameters<typeof recordGameResult>[0], false, scoreRef.current, nextAnswered);
       setTimeout(() => {
         setFeedback(null);
         setSelected(null);
@@ -158,7 +160,7 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
     cancelSpeech();
     playSuccessSound();
     // Reset progress di localStorage supaya next sesi mulai dari 0
-    saveTemaGameState(tema.id, 'mengenali', { score: scoreRef.current, correct: correctRef.current, total: 0 });
+    saveTemaGameState(tema.id, 'mengenali', { score: scoreRef.current, correct: correctRef.current, total: saved.total, progress: 0 });
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

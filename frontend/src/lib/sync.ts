@@ -77,34 +77,65 @@ export async function restoreProgressFromServer(): Promise<boolean> {
     // No saved progress yet (404) or network error — keep local as-is.
   }
 
-  // 2) Per-game scores (the in-game "Skor" for each game). These live in
-  // separate localStorage keys and are backed by each game's best_score on
-  // the server, so the child resumes their score instead of seeing 0.
+  // 2) Per-game scores. These live in separate localStorage keys backed by
+  // the server, so the child resumes where they left off after a restart.
   try {
     const { data } = await getGameStats(token, childId);
     if (typeof window !== 'undefined') {
       for (const stat of data) {
         const storageKey = GAME_KEY_TO_STORAGE[stat.game_key];
-        if (!storageKey || stat.best_score <= 0) continue;
-        // Preserve any existing level field if present, default level to 1.
-        let level = 1;
-        try {
-          const existing = localStorage.getItem(storageKey);
-          if (existing) {
-            const parsed = JSON.parse(existing) as { level?: number };
-            if (typeof parsed.level === 'number') level = parsed.level;
+        if (!storageKey) continue;
+
+        const isTema = stat.game_key.startsWith('tema-');
+
+        if (isTema) {
+          // Tema games: restore score + correct + session_progress dari server
+          if (stat.best_score <= 0 && stat.session_progress <= 0) continue;
+          try {
+            const existing = localStorage.getItem(storageKey);
+            if (existing) {
+              const parsed = JSON.parse(existing) as { score?: number; correct?: number; total?: number; progress?: number };
+              localStorage.setItem(storageKey, JSON.stringify({
+                score:    Math.max(parsed.score   ?? 0, stat.best_score),
+                correct:  Math.max(parsed.correct ?? 0, stat.correct),
+                total:    Math.max(parsed.total   ?? 0, stat.total),
+                progress: Math.max(parsed.progress ?? 0, stat.session_progress),
+              }));
+            } else {
+              localStorage.setItem(storageKey, JSON.stringify({
+                score:    stat.best_score,
+                correct:  stat.correct,
+                total:    stat.total,
+                progress: stat.session_progress,
+              }));
+            }
+          } catch {
+            localStorage.setItem(storageKey, JSON.stringify({
+              score:    stat.best_score,
+              correct:  stat.correct,
+              total:    stat.total,
+              progress: stat.session_progress,
+            }));
           }
-        } catch {
-          // ignore malformed existing value
+        } else {
+          // Game lama: hanya restore best_score + level
+          if (stat.best_score <= 0) continue;
+          let level = 1;
+          try {
+            const existing = localStorage.getItem(storageKey);
+            if (existing) {
+              const parsed = JSON.parse(existing) as { level?: number };
+              if (typeof parsed.level === 'number') level = parsed.level;
+            }
+          } catch { /* ignore */ }
+          localStorage.setItem(storageKey, JSON.stringify({ score: stat.best_score, level }));
         }
-        localStorage.setItem(storageKey, JSON.stringify({ score: stat.best_score, level }));
       }
       restored = true;
     }
   } catch {
     // No game stats or network error — keep local as-is.
   }
-
   return restored;
 }
 
@@ -169,12 +200,12 @@ export function triggerSync(): void {
  * Record a single per-game result (correct/wrong + current score) to the server.
  * Fire-and-forget: silently no-ops if there's no active child session.
  */
-export function recordGameResult(gameKey: GameKey, isCorrect: boolean, score: number): void {
+export function recordGameResult(gameKey: GameKey, isCorrect: boolean, score: number, sessionProgress = 0): void {
   const token = getToken();
   const childId = getActiveChildId();
   if (!token || !childId) return;
 
-  recordGameStat(token, childId, gameKey, isCorrect, score).catch(() => {
+  recordGameStat(token, childId, gameKey, isCorrect, score, sessionProgress).catch(() => {
     // Silent failure — overall progress still syncs via performSync
   });
 }

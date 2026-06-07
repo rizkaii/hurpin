@@ -52,12 +52,12 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
   const [currentSlot, setCurrentSlot] = useState(0);
   // Load skor tersimpan dari localStorage
   const saved = loadTemaGameState(tema.id, 'membaca');
-  const savedIdx = Math.min(saved.total, goalCount - 1);
+  const savedIdx = Math.min(saved.progress, goalCount - 1);
   const [score, setScore] = useState(saved.score);
   const [done, setDone] = useState(saved.correct);
   const [wrong, setWrong] = useState(0);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'word-done' | null>(null);
-  const [gameOver, setGameOver] = useState(saved.total >= goalCount);
+  const [gameOver, setGameOver] = useState(saved.progress >= goalCount);
   const [owlMsg, setOwlMsg] = useState('');
   const [owlBounce, setOwlBounce] = useState(false);
 
@@ -123,9 +123,10 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
         saveTemaGameState(tema.id, 'membaca', {
           score: nextScore,
           correct: nextDone,
-          total: nextDone,
+          total: saved.total + 1,
+          progress: itemIdx + 1,
         });
-        recordGameResult(`tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0], true, nextScore);
+        recordGameResult(`tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0], true, nextScore, itemIdx + 1);
         triggerSync();
         setOwlMsg(OWL_MESSAGES.wordDone(item.name));
         cancelSpeech();
@@ -158,8 +159,8 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
-    // Reset total di localStorage supaya next sesi mulai dari kata pertama lagi
-    saveTemaGameState(tema.id, 'membaca', { score: scoreRef.current, correct: doneRef.current, total: 0 });
+    // Reset progress di localStorage supaya next sesi mulai dari kata pertama lagi
+    saveTemaGameState(tema.id, 'membaca', { score: scoreRef.current, correct: doneRef.current, total: saved.total, progress: 0 });
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);

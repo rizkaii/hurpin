@@ -44,13 +44,13 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
 
   // Load skor tersimpan dari localStorage
   const saved = loadTemaGameState(tema.id, 'memahami');
-  // Restore ronde dari total: setiap ronde punya 3 pasangan
-  const savedRound = Math.min(Math.floor(saved.total / 3), totalRounds - 1);
+  // Restore ronde dari progress: setiap ronde punya 3 pasangan
+  const savedRound = Math.min(Math.floor(saved.progress / 3), totalRounds - 1);
   const [round, setRound] = useState(savedRound);
   const [score, setScore] = useState(saved.score);
   const [correct, setCorrect] = useState(saved.correct);
   const [wrong, setWrong] = useState(0);
-  const [gameOver, setGameOver] = useState(saved.total >= totalRounds * 3);
+  const [gameOver, setGameOver] = useState(saved.progress >= totalRounds * 3);
 
   // Refs to capture latest values when gameOver fires (avoids stale closure)
   const scoreRef = useRef(saved.score);
@@ -125,9 +125,10 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
       saveTemaGameState(tema.id, 'memahami', {
         score: nextScore,
         correct: nextCorrect,
-        total: nextCorrect + wrongRef.current,
+        total: saved.total + 1,
+        progress: nextCorrect + wrongRef.current,
       });
-      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], true, nextScore);
+      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], true, nextScore, nextCorrect + wrongRef.current);
       triggerSync();
 
       const newMatched = new Set(matched);
@@ -163,9 +164,10 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
       saveTemaGameState(tema.id, 'memahami', {
         score: scoreRef.current,
         correct: correctRef.current,
-        total: correctRef.current + nextWrong,
+        total: saved.total + 1,
+        progress: correctRef.current + nextWrong,
       });
-      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], false, scoreRef.current);
+      recordGameResult(`tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0], false, scoreRef.current, correctRef.current + nextWrong);
       setTimeout(() => {
         setSelectedImage(null);
         setSelectedName(null);
@@ -180,8 +182,8 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
-    // Reset total di localStorage supaya next sesi mulai dari ronde 1 lagi
-    saveTemaGameState(tema.id, 'memahami', { score: scoreRef.current, correct: correctRef.current, total: 0 });
+    // Reset progress di localStorage supaya next sesi mulai dari ronde 1 lagi
+    saveTemaGameState(tema.id, 'memahami', { score: scoreRef.current, correct: correctRef.current, total: saved.total, progress: 0 });
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
