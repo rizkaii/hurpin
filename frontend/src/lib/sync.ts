@@ -213,14 +213,15 @@ export function recordGameResult(gameKey: GameKey, isCorrect: boolean, score: nu
 /**
  * Record that a game session ended (game over screen reached).
  * Increments the plays counter, and wins counter if the child won (≥1 bintang).
+ * earnedStars = bintang yang diraih sesi ini (0–10), dikirim sebagai best_score kandidat.
  * Fire-and-forget: silently no-ops if there's no active child session.
  */
-export function recordGameSessionOver(gameKey: GameKey, score: number, isWin: boolean): void {
+export function recordGameSessionOver(gameKey: GameKey, earnedStars: number, isWin: boolean): void {
   const token = getToken();
   const childId = getActiveChildId();
   if (!token || !childId) return;
 
-  recordGameSessionEnd(token, childId, gameKey, score, isWin).catch(() => {
+  recordGameSessionEnd(token, childId, gameKey, earnedStars, isWin).catch(() => {
     // Silent failure
   });
 }

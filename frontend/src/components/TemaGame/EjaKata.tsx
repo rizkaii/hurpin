@@ -8,6 +8,7 @@ import { Tema } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
 import { recordGameResult, triggerSync, recordGameSessionOver } from '@/lib/sync';
 import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
+import { getProgress, updateStars } from '@/lib/progress';
 
 interface EjaKataProps {
   tema: Tema;
@@ -25,7 +26,23 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface LetterTile { id: string; letter: string; used: boolean; }
 
-function calcStars(c: number, t: number) {
+/** Bintang reward (0–10) dari winrate satu sesi. <40% = 0 (tidak menang). */
+function calcStarsFromWinrate(correct: number, total: number): number {
+  if (total === 0) return 0;
+  const pct = (correct / total) * 100;
+  if (pct >= 100) return 10;
+  if (pct >= 95)  return 8;
+  if (pct >= 90)  return 7;
+  if (pct >= 80)  return 6;
+  if (pct >= 70)  return 5;
+  if (pct >= 60)  return 4;
+  if (pct >= 50)  return 3;
+  if (pct >= 45)  return 2;
+  if (pct >= 40)  return 1;
+  return 0;
+}
+
+function calcDisplay3Stars(c: number, t: number) {
   const acc = t > 0 ? c / t : 0;
   return acc >= 0.85 ? 3 : acc >= 0.65 ? 2 : acc >= 0.4 ? 1 : 0;
 }
@@ -42,34 +59,32 @@ const OWL_MESSAGES = {
 };
 
 export default function EjaKata({ tema, onBack }: EjaKataProps) {
-  // Repeat items 3× to make it longer
   const itemPool = [...tema.items, ...tema.items, ...tema.items].slice(0, tema.items.length * 3);
   const goalCount = itemPool.length;
+  const gameKey = `tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0];
 
+  // Selalu mulai dari kata pertama — tidak restore dari localStorage
   const [itemIdx, setItemIdx] = useState(0);
   const [tiles, setTiles] = useState<LetterTile[]>([]);
   const [slots, setSlots] = useState<(string | null)[]>([]);
   const [currentSlot, setCurrentSlot] = useState(0);
-  // Load skor tersimpan dari localStorage
-  const saved = loadTemaGameState(tema.id, 'membaca');
-  const savedIdx = Math.min(saved.progress, goalCount - 1);
-  const [score, setScore] = useState(saved.score);
-  const [done, setDone] = useState(saved.correct);
-  const [wrong, setWrong] = useState(0);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(0);    // kata berhasil dieja
+  const [wrong, setWrong] = useState(0);  // huruf salah ketuk
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'word-done' | null>(null);
-  const [gameOver, setGameOver] = useState(saved.progress >= goalCount);
+  const [gameOver, setGameOver] = useState(false);
   const [owlMsg, setOwlMsg] = useState('');
   const [owlBounce, setOwlBounce] = useState(false);
 
-  // Refs to capture latest values when gameOver fires (avoids stale closure)
-  const scoreRef = useRef(saved.score);
-  const doneRef = useRef(saved.correct);
+  const scoreRef = useRef(0);
+  const doneRef  = useRef(0);
+  const wrongRef = useRef(0);
 
   const item = itemPool[itemIdx % itemPool.length];
 
   useEffect(() => {
-    loadItem(itemPool[savedIdx % itemPool.length]);
-    setItemIdx(savedIdx);
+    loadItem(itemPool[0]);
+    setItemIdx(0);
     cancelSpeech();
     speakSentence('Susun huruf-huruf ini menjadi kata!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,29 +119,22 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
       const nextSlot = currentSlot + 1;
       setCurrentSlot(nextSlot);
       setTiles((p) => p.map((t) => t.id === tile.id ? { ...t, used: true } : t));
-      const nextScoreTile = score + 5;
-      setScore(nextScoreTile);
-      scoreRef.current = nextScoreTile;
+      const nextScore = scoreRef.current + 5;
+      scoreRef.current = nextScore;
+      setScore(nextScore);
       triggerOwlBounce();
 
       if (nextSlot >= word.length) {
         setFeedback('word-done');
-        const nextDone = done + 1;
-        setDone(nextDone);
+        const nextDone = doneRef.current + 1;
         doneRef.current = nextDone;
-        const nextScore = scoreRef.current + 15;
-        setScore(nextScore);
-        scoreRef.current = nextScore;
+        setDone(nextDone);
+        const finalScore = scoreRef.current + 15;
+        scoreRef.current = finalScore;
+        setScore(finalScore);
         playSuccessSound();
 
-        // Simpan ke localStorage
-        saveTemaGameState(tema.id, 'membaca', {
-          score: nextScore,
-          correct: nextDone,
-          total: saved.total + 1,
-          progress: itemIdx + 1,
-        });
-        recordGameResult(`tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0], true, nextScore, itemIdx + 1);
+        recordGameResult(gameKey, true, finalScore, itemIdx + 1);
         triggerSync();
         setOwlMsg(OWL_MESSAGES.wordDone(item.name));
         cancelSpeech();
@@ -145,12 +153,17 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
         setTimeout(() => setFeedback(null), 400);
       }
     } else {
-      setWrong((w) => w + 1);
+      const nextWrong = wrongRef.current + 1;
+      wrongRef.current = nextWrong;
+      setWrong(nextWrong);
       setFeedback('wrong');
       triggerOwlBounce();
       setOwlMsg(OWL_MESSAGES.wrong(word[currentSlot]));
       cancelSpeech();
       speakSentence(`Cari huruf ${word[currentSlot]}!`);
+
+      recordGameResult(gameKey, false, scoreRef.current, itemIdx);
+
       setTimeout(() => setFeedback(null), 900);
     }
   };
@@ -159,53 +172,61 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
     if (!gameOver) return;
     cancelSpeech();
     playSuccessSound();
-    // Reset progress di localStorage supaya next sesi mulai dari kata pertama lagi
-    saveTemaGameState(tema.id, 'membaca', { score: scoreRef.current, correct: doneRef.current, total: saved.total, progress: 0 });
-    // Catat sesi selesai: plays++ dan wins++ kalau dapat ≥1 bintang
-    const sessionStars = calcStars(doneRef.current, doneRef.current + wrong / 3);
-    recordGameSessionOver(`tema-${tema.id}-membaca` as Parameters<typeof recordGameSessionOver>[0], scoreRef.current, sessionStars >= 1);
+
+    // Total "pertanyaan" untuk EjaKata = kata (done) + huruf salah dibagi estimasi per kata
+    // Tapi lebih adil: done = kata berhasil, goalCount = total kata
+    const earnedStars = calcStarsFromWinrate(doneRef.current, goalCount);
+    const isWin       = earnedStars > 0;
+
+    // Baca best stars sebelumnya, lalu clear histori
+    const prevState     = loadTemaGameState(tema.id, 'membaca');
+    const prevBestStars = prevState.score;
+    saveTemaGameState(tema.id, 'membaca', { score: Math.max(earnedStars, prevBestStars), correct: 0, total: 0, progress: 0 });
+
+    if (earnedStars > prevBestStars) {
+      const prog = getProgress();
+      updateStars(prog.stars + (earnedStars - prevBestStars));
+    }
+
+    recordGameSessionOver(gameKey, earnedStars, isWin);
     triggerSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameOver]);
 
   if (gameOver) {
-    const stars = calcStars(done, done + wrong / 3);
+    const displayStars = calcDisplay3Stars(done, goalCount);
+    const earnedStars  = calcStarsFromWinrate(done, goalCount);
+    const winratePct   = Math.round((done / goalCount) * 100);
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-5 px-4 pb-12 sm:pb-16">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200 }}
-          className="bg-white rounded-3xl shadow-2xl border-4 border-green-300 p-6 text-center max-w-sm w-full"
-        >
-          <motion.div
-            animate={{ y: [0, -12, 0] }}
-            transition={{ repeat: 3, duration: 0.5 }}
-            className="flex justify-center mb-3"
-          >
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }}
+          className="bg-white rounded-3xl shadow-2xl border-4 border-green-300 p-6 text-center max-w-sm w-full">
+          <motion.div animate={{ y: [0, -12, 0] }} transition={{ repeat: 3, duration: 0.5 }}
+            className="flex justify-center mb-3">
             <Image src="/assets/owl/owl_draw_teach.png" alt="owl" width={100} height={100} className="object-contain" priority />
           </motion.div>
           <p className="font-extrabold text-2xl text-gray-800 mb-1">Selesai! 🎉</p>
-          <div className="flex justify-center gap-3 my-4">
+          <div className="flex justify-center gap-3 my-3">
             {[1, 2, 3].map((s) => (
-              <motion.span
-                key={s}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
+              <motion.span key={s} initial={{ scale: 0 }} animate={{ scale: 1 }}
                 transition={{ delay: s * 0.18, type: 'spring' }}
-                className={`text-5xl ${s <= stars ? '' : 'opacity-20 grayscale'}`}
-              >⭐</motion.span>
+                className={`text-5xl ${s <= displayStars ? '' : 'opacity-20 grayscale'}`}>⭐</motion.span>
             ))}
           </div>
-          <p className="font-extrabold text-3xl text-green-500 mb-1">
-            {score} <span className="text-lg text-gray-500">poin</span>
+          <p className="text-lg font-extrabold text-gray-700 mb-0.5">
+            {done} / {goalCount} kata · {winratePct}%
           </p>
-          <p className="text-sm text-gray-400 mb-5">{done} kata berhasil dieja!</p>
-          <button
-            onClick={onBack}
+          {earnedStars > 0 ? (
+            <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6, type: 'spring' }}
+              className="text-base font-extrabold text-yellow-500 mb-4">
+              +{earnedStars} ⭐ bintang didapat!
+            </motion.p>
+          ) : (
+            <p className="text-sm text-gray-400 mb-4">Winrate &lt;40% — coba lagi ya! 💪</p>
+          )}
+          <button onClick={onBack}
             className="w-full px-8 py-4 rounded-2xl text-white text-lg font-extrabold shadow-lg hover:scale-105 active:scale-95 transition-all"
-            style={{ background: 'linear-gradient(135deg,#4ade80,#16a34a)', boxShadow: '0 5px 0 #14532d' }}
-          >
+            style={{ background: 'linear-gradient(135deg,#4ade80,#16a34a)', boxShadow: '0 5px 0 #14532d' }}>
             Main Lagi!
           </button>
         </motion.div>
@@ -221,117 +242,79 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
           <span className="text-xs font-extrabold text-white/80 bg-white/20 rounded-full px-3 py-1">
             Kata {itemIdx + 1} / {goalCount}
           </span>
-          <motion.div
-            key={score}
-            initial={{ scale: 1.3 }}
-            animate={{ scale: 1 }}
+          <motion.div key={score} initial={{ scale: 1.3 }} animate={{ scale: 1 }}
             className="bg-yellow-400 text-white font-extrabold text-sm px-4 py-1.5 rounded-full shadow"
-            style={{ boxShadow: '0 3px 0 #d97706' }}
-          >
-            ⭐ {score}
+            style={{ boxShadow: '0 3px 0 #d97706' }}>
+            {itemIdx > 0 ? `${Math.round((done / itemIdx) * 100)}%` : '0%'}
           </motion.div>
         </div>
         <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
-          <motion.div
-            className="h-full bg-gradient-to-r from-green-400 to-emerald-400 rounded-full"
-            animate={{ width: `${((itemIdx + 1) / goalCount) * 100}%` }}
-            transition={{ duration: 0.5 }}
-          />
+          <motion.div className="h-full bg-gradient-to-r from-green-400 to-emerald-400 rounded-full"
+            animate={{ width: `${((itemIdx + 1) / goalCount) * 100}%` }} transition={{ duration: 0.5 }} />
         </div>
+        <p className="text-center text-[10px] text-white/70 font-bold">
+          {done} kata berhasil · {wrong} huruf salah
+        </p>
       </div>
 
       {/* Content */}
       <div className="flex-1 flex flex-col items-center justify-center gap-4 sm:gap-5 px-4 pb-10 sm:pb-14 overflow-y-auto">
-        {/* Owl + speech bubble */}
         <div className="flex items-end gap-2 self-start">
           <motion.div animate={owlBounce ? { y: [-8, 0] } : {}} transition={{ type: 'spring', stiffness: 400 }}>
-            <Image
-              src={feedback === 'word-done' ? '/assets/owl/owl_draw_teach.png' : '/assets/owl/owl_looking.png'}
-              alt="owl"
-              width={56}
-              height={56}
-              className="object-contain drop-shadow-md"
-              priority
-            />
+            <Image src={feedback === 'word-done' ? '/assets/owl/owl_draw_teach.png' : '/assets/owl/owl_looking.png'}
+              alt="owl" width={56} height={56} className="object-contain drop-shadow-md" priority />
           </motion.div>
           <AnimatePresence mode="wait">
-            <motion.div
-              key={owlMsg}
-              initial={{ opacity: 0, scale: 0.85, x: -8 }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
+            <motion.div key={owlMsg} initial={{ opacity: 0, scale: 0.85, x: -8 }} animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.85 }}
-              className="bg-white rounded-2xl rounded-bl-none px-3 py-2 shadow border-2 border-purple-100 max-w-[200px]"
-            >
+              className="bg-white rounded-2xl rounded-bl-none px-3 py-2 shadow border-2 border-purple-100 max-w-[200px]">
               <p className="text-xs font-bold text-gray-700 leading-snug">{owlMsg}</p>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Image + speaker */}
-        <motion.div
-          key={item.name}
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="flex flex-col items-center gap-2"
-        >
+        <motion.div key={item.name} initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+          className="flex flex-col items-center gap-2">
           <WordImage query={item.imageQuery} emoji={item.emoji} size="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-xl" />
-          <button
-            onClick={() => { cancelSpeech(); speakWord(item.name.toLowerCase()); }}
-            className="flex items-center gap-2 bg-green-50 border-2 border-green-200 px-4 py-1.5 rounded-full active:scale-95 transition-all hover:bg-green-100"
-          >
+          <button onClick={() => { cancelSpeech(); speakWord(item.name.toLowerCase()); }}
+            className="flex items-center gap-2 bg-green-50 border-2 border-green-200 px-4 py-1.5 rounded-full active:scale-95 transition-all hover:bg-green-100">
             <span>🔊</span>
             <span className="font-extrabold text-green-700 text-sm">Dengarkan</span>
           </button>
         </motion.div>
 
-        {/* Letter slots */}
         <div className="flex gap-2 flex-wrap justify-center">
           {slots.map((l, i) => (
-            <motion.div
-              key={i}
+            <motion.div key={i}
               className={`rounded-xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl border-2 transition-all ${
-                l
-                  ? 'bg-green-100 border-green-400 text-green-700'
-                  : i === currentSlot
-                  ? 'bg-white border-green-400 border-dashed animate-pulse'
-                  : 'bg-white/50 border-gray-300 border-dashed'
-              }`}
+                l ? 'bg-green-100 border-green-400 text-green-700'
+                : i === currentSlot ? 'bg-white border-green-400 border-dashed animate-pulse'
+                : 'bg-white/50 border-gray-300 border-dashed'}`}
               style={{ width: 50, height: 58, minWidth: 50 }}
-              animate={feedback === 'wrong' && i === currentSlot ? { x: [-4, 4, -4, 4, 0] } : {}}
-            >
+              animate={feedback === 'wrong' && i === currentSlot ? { x: [-4, 4, -4, 4, 0] } : {}}>
               {l ?? ''}
             </motion.div>
           ))}
         </div>
 
-        {/* Letter tiles */}
         <div className="flex gap-2 sm:gap-3 flex-wrap justify-center max-w-xs">
           {tiles.map((tile) => {
             if (tile.used) return <div key={tile.id} style={{ width: 50, height: 50 }} className="invisible" />;
             return (
-              <motion.button
-                key={tile.id}
-                onClick={() => handleTileTap(tile)}
+              <motion.button key={tile.id} onClick={() => handleTileTap(tile)}
                 className="rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white font-extrabold text-2xl sm:text-3xl shadow-lg active:scale-90"
                 style={{ width: 50, height: 50, minWidth: 50, boxShadow: '0 4px 0 #065f46' }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
+                whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
                 {tile.letter}
               </motion.button>
             );
           })}
         </div>
 
-        {/* Word done overlay */}
         <AnimatePresence>
           {feedback === 'word-done' && (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="bg-green-500 rounded-full px-8 py-3 shadow-xl"
-            >
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ opacity: 0 }}
+              className="bg-green-500 rounded-full px-8 py-3 shadow-xl">
               <p className="font-extrabold text-white text-lg">🎉 {item.name}!</p>
             </motion.div>
           )}

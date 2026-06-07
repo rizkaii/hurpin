@@ -243,7 +243,7 @@ export function recordGameSessionEnd(
   token: string,
   childId: string,
   gameKey: GameKey,
-  score: number,
+  earnedStars: number,
   isWin: boolean,
 ) {
   return request<{
@@ -251,12 +251,13 @@ export function recordGameSessionEnd(
     game_key: string;
     plays: number;
     wins: number;
+    best_score: number;
   }>(`/children/${childId}/progress/game-stat`, {
     method: 'POST',
     body: {
       game_key: gameKey,
       is_correct: false,
-      score,
+      score: earnedStars,        // best_score di backend = bintang terbaik
       session_progress: 0,
       is_session_end: true,
       is_win: isWin,
