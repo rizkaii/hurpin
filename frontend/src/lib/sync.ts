@@ -72,6 +72,43 @@ export async function restoreProgressFromServer(): Promise<boolean> {
     // never lose newer local data, but always recover server-side progress.
     const merged = mergeProgress(getProgress(), remote);
     saveProgress(merged);
+
+    // ── Restore menulis (tracing) index dari server ──
+    // Server menyimpan daftar huruf & angka yang sudah ditulis.
+    // Halaman menulis memakai hurpin_menulis_lower/upper/number yang menyimpan
+    // index soal terakhir. Kita hitung index dari jumlah yang sudah ditulis.
+    if (typeof window !== 'undefined') {
+      // Huruf kecil — a-z urut sesuai getAllLetters()
+      const tracedLetters = remote.letters_traced ?? [];
+      if (tracedLetters.length > 0) {
+        // Ambil max yang sudah tersimpan lokal (jangan mundur)
+        const localLower = (() => {
+          try { return parseInt(localStorage.getItem('hurpin_menulis_lower') ?? '0', 10) || 0; } catch { return 0; }
+        })();
+        const serverLower = tracedLetters.length; // index soal berikutnya = jumlah yg sudah selesai
+        const newLower = Math.max(localLower, serverLower);
+        if (newLower > 0) localStorage.setItem('hurpin_menulis_lower', newLower.toString());
+
+        // Huruf kapital — sama dengan lower (satu set a-z)
+        const localUpper = (() => {
+          try { return parseInt(localStorage.getItem('hurpin_menulis_upper') ?? '0', 10) || 0; } catch { return 0; }
+        })();
+        // Huruf kapital tidak disimpan terpisah di server, pakai lower sebagai estimasi
+        if (localUpper < newLower) localStorage.setItem('hurpin_menulis_upper', localUpper.toString());
+      }
+
+      // Angka 0-9
+      const tracedNumbers = remote.numbers_traced ?? [];
+      if (tracedNumbers.length > 0) {
+        const localNumber = (() => {
+          try { return parseInt(localStorage.getItem('hurpin_menulis_number') ?? '0', 10) || 0; } catch { return 0; }
+        })();
+        const serverNumber = tracedNumbers.length;
+        const newNumber = Math.max(localNumber, serverNumber);
+        if (newNumber > 0) localStorage.setItem('hurpin_menulis_number', newNumber.toString());
+      }
+    }
+
     restored = true;
   } catch {
     // No saved progress yet (404) or network error — keep local as-is.
