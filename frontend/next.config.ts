@@ -1,10 +1,29 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // "standalone" is a production-only output mode.
-  // In development it is ignored by Next.js but keeping it can cause
-  // confusion, so we gate it behind an env check.
-  ...(process.env.NODE_ENV === "production" && { output: "standalone" }),
+  ...(process.env.NODE_ENV === "production" && {
+    output: "standalone",
+  }),
+
+  // Allow Next.js Image Optimization to serve from external domains
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "loremflickr.com",
+      },
+    ],
+  },
+
+  // Hint to Turbopack/webpack to tree-shake large packages
+  experimental: {
+    optimizePackageImports: ["framer-motion"],
+  },
+
+  // Empty turbopack config — silences the "webpack config without turbopack"
+  // warning while still allowing Turbopack to run with its defaults
+  turbopack: {},
 };
 
-export default nextConfig;
+export default nextConfig;

@@ -87,8 +87,9 @@ export default function ChildrenPage() {
   }
 
   return (
-    <div className="relative z-10 h-screen px-4 pt-6 overflow-y-auto">
-      <div className="flex items-center justify-between mb-5">
+    <div className="relative z-10 w-full h-[100dvh] overflow-y-auto bg-white scrollbar-none">
+      <div className="mx-auto px-4 pt-6 pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh] max-w-lg md:max-w-3xl lg:max-w-5xl">
+        <div className="flex items-center justify-between mb-5">
         <Link
           href="/parent"
           className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-purple-200 text-purple-600 font-bold hover:bg-purple-50 transition-all"
@@ -104,7 +105,7 @@ export default function ChildrenPage() {
       )}
 
       {/* Children list */}
-      <div className="space-y-3 mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
         {children.length === 0 ? (
           <div className="bg-white/70 rounded-2xl p-6 text-center border-2 border-purple-100 shadow-md">
             <p className="text-gray-500 font-bold">Belum ada profil anak.</p>
@@ -218,6 +219,7 @@ export default function ChildrenPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -214,8 +214,8 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <div className="min-h-screen bg-white relative z-10 shadow-none">
-      <div className="max-w-lg mx-auto px-4 pt-5 pb-12 bg-gradient-to-b from-purple-50 to-white min-h-screen">
+    <div className="relative z-10 w-full h-[100dvh] overflow-y-auto bg-white scrollbar-none">
+      <div className="mx-auto px-4 pt-5 pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh] max-w-lg md:max-w-3xl lg:max-w-5xl">
 
         {/* ── Header nav ── */}
         <div className="flex items-center justify-between mb-5">
@@ -250,8 +250,8 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
 
-        {/* ── Stats grid 2×2 ── */}
-        <div className="grid grid-cols-2 gap-3 mb-5">
+        {/* ── Stats grid 2×2 -> md:4×1 ── */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           <StatCard value={`${lettersTracedCount}/26`} label="Huruf Ditulis"  color="border-green-200" />
           <StatCard value={`${numbersTracedCount}/10`} label="Angka Ditulis"  color="border-blue-200" />
           <StatCard
@@ -305,7 +305,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
             <h3 className="font-extrabold text-gray-800 text-sm">🏅 Pencapaian</h3>
             <span className="text-xs font-bold text-yellow-600 bg-yellow-50 rounded-full px-2 py-0.5">{earnedBadges.length}/{badges.length}</span>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 md:grid-cols-8 gap-2">
             {badges.map(b => (
               <div key={b.id} className={`flex flex-col items-center text-center p-2 rounded-xl transition-all ${b.earned ? 'bg-yellow-50 border border-yellow-200' : 'opacity-30 grayscale'}`}>
                 <span className="text-2xl">{b.emoji}</span>
@@ -319,7 +319,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
         {temaGroups.length > 0 && (
           <div className="mb-5">
             <h3 className="font-extrabold text-gray-800 text-sm mb-3 px-1">🌿 Permainan Tema</h3>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {temaGroups.map(g => <TemaCard key={g.id} temaId={g.id} stats={g.stats} />)}
             </div>
           </div>

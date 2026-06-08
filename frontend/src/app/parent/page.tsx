@@ -51,6 +51,7 @@ export default function ParentPage() {
     loadChildren(token);
   }, [router]);
 
+
   const loadChildren = async (token?: string) => {
     const t = token || getToken()!;
     try {
@@ -99,29 +100,27 @@ export default function ParentPage() {
   }
 
   return (
-    <div className="relative z-10 h-screen overflow-y-auto">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 pt-5 pb-3 sm:px-6">
-        <Link
-          href="/"
-          className="w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-purple-200 text-purple-600 font-bold hover:bg-purple-50 transition-all flex-shrink-0"
-        >
-          ←
-        </Link>
-        <div
-          className="flex-1 text-center py-2 rounded-2xl font-extrabold text-white text-base shadow-lg"
-          style={{ background: 'linear-gradient(90deg, #7C3AED, #A855F7)' }}
-        >
-          Portal Orang Tua
+    <div className="relative z-10 w-full h-[100dvh] overflow-y-auto bg-white scrollbar-none">
+      <div className="mx-auto pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh] max-w-lg md:max-w-3xl lg:max-w-5xl md:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 pt-6 pb-4 mb-2">
+          <Link
+            href="/"
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm border-2 border-purple-100 text-purple-600 font-bold hover:bg-purple-50 transition-all flex-shrink-0"
+          >
+            ←
+          </Link>
+          <div className="font-extrabold text-purple-900 text-lg">
+            Portal Orang Tua
+          </div>
+          <button
+            onClick={() => { logout(); router.push('/parent/login'); }}
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm border-2 border-red-100 text-red-500 font-bold hover:bg-red-50 transition-all flex-shrink-0"
+            title="Logout"
+          >
+            ⏻
+          </button>
         </div>
-        <button
-          onClick={() => { logout(); router.push('/parent/login'); }}
-          className="w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-gray-200 text-gray-500 font-bold hover:bg-red-50 hover:border-red-200 hover:text-red-500 transition-all flex-shrink-0"
-          title="Logout"
-        >
-          ⏻
-        </button>
-      </div>
 
       {/* Welcome banner */}
       <div className="mx-3 sm:mx-4 bg-gradient-to-r from-purple-600 to-purple-500 rounded-3xl px-5 py-4 mb-4 shadow-xl flex items-center justify-between">
@@ -171,7 +170,7 @@ export default function ParentPage() {
               <p className="text-sm text-gray-400 mt-1">Anak akan otomatis muncul di sini setelah mereka memasukkan nama + kode orang tua di halaman &quot;Hubungkan&quot;.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {children.map((child) => (
                 <div
                   key={child.id}
@@ -243,6 +242,7 @@ export default function ParentPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
