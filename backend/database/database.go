@@ -43,6 +43,16 @@ func Connect(cfg *config.Config) {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
+	// Configure connection pool for better throughput and reliability.
+	// These values are conservative for a development/small-scale deployment.
+	sqlDB, err := DB.DB()
+	if err != nil {
+		log.Fatalf("Failed to get underlying sql.DB: %v", err)
+	}
+	sqlDB.SetMaxOpenConns(25)              // max parallel connections
+	sqlDB.SetMaxIdleConns(10)              // keep idle connections warm
+	sqlDB.SetConnMaxLifetime(5 * time.Minute) // recycle stale connections
+
 	log.Println("Database connected successfully")
 }
 

@@ -15,12 +15,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Source files come in via bind-mount volume, not copied here.
-# This keeps the image small and allows hot reload from host.
+# Pre-create Next.js cache directories.
+# This prevents Turbopack from crashing with ENOENT on first start
+# when the named volume for .next is freshly mounted and empty.
+RUN mkdir -p /app/.next/dev/logs \
+ && mkdir -p /app/.next/cache \
+ && mkdir -p /app/.next/static
 
 EXPOSE 3000
 
-# IMPORTANT: Run with --no-turbopack (or --turbopack=false) to avoid
-# the Rust-based filesystem watcher that crashes on Windows bind mounts.
-# Webpack with polling (configured in next.config.ts) is used instead.
 CMD ["npm", "run", "dev"]

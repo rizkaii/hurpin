@@ -61,15 +61,17 @@ export default function HomePage() {
       </div>
 
       {/* ── Tombol Orang Tua kiri atas ── */}
-      <div className="absolute z-10 top-3 left-3 sm:top-4 sm:left-6">
-        <Link
-          href="/parent/login"
-          className="flex items-center gap-2 bg-white/90 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200 hover:bg-purple-50 transition-all"
-        >
-          <span className="text-sm">👨‍👩‍👧</span>
-          <span className="font-extrabold text-xs sm:text-sm text-gray-700 hidden sm:inline">Orang Tua</span>
-        </Link>
-      </div>
+      {!childSession && (
+        <div className="absolute z-10 top-3 left-3 sm:top-4 sm:left-6">
+          <Link
+            href="/parent/login"
+            className="flex items-center gap-2 bg-white/90 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200 hover:bg-purple-50 transition-all"
+          >
+            <span className="text-sm">👨‍👩‍👧</span>
+            <span className="font-extrabold text-xs sm:text-sm text-gray-700 hidden sm:inline">Orang Tua</span>
+          </Link>
+        </div>
+      )}
 
       {/* ── Hero section ── */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12">

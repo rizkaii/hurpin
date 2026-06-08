@@ -6,7 +6,9 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -o hurpin-server .
+# -ldflags="-s -w" strips debug symbols (shrinks the binary ~40%)
+# -trimpath removes local paths from stack traces for leaner images
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -trimpath -o hurpin-server .
 
 FROM alpine:3.19
 

@@ -101,7 +101,7 @@ export default function ParentPage() {
 
   return (
     <div className="relative z-10 w-full h-[100dvh] overflow-y-auto bg-white scrollbar-none">
-      <div className="max-w-lg mx-auto pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh]">
+      <div className="mx-auto pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh] max-w-lg md:max-w-3xl lg:max-w-5xl md:px-6 lg:px-8">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-6 pb-4 mb-2">
           <Link
@@ -170,7 +170,7 @@ export default function ParentPage() {
               <p className="text-sm text-gray-400 mt-1">Anak akan otomatis muncul di sini setelah mereka memasukkan nama + kode orang tua di halaman &quot;Hubungkan&quot;.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {children.map((child) => (
                 <div
                   key={child.id}

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { BubbleData } from '@/lib/bubbleGame';
 
@@ -38,12 +39,12 @@ export default function Bubble({ bubble, onPop }: BubbleProps) {
       whileHover={{ scale: 1.15 }}
       whileTap={{ scale: 0.85 }}
     >
-      {/* Bubble image */}
-      <img
+      {/* Bubble image — next/image for automatic WebP/AVIF and lazy loading */}
+      <Image
         src="/assets/games/buble.png"
         alt="bubble"
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+        fill
+        className="absolute inset-0 object-contain pointer-events-none"
       />
 
       {/* Number inside bubble */}
