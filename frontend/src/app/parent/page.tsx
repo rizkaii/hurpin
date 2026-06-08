@@ -51,6 +51,15 @@ export default function ParentPage() {
     loadChildren(token);
   }, [router]);
 
+  useEffect(() => {
+    document.documentElement.classList.add('allow-scroll');
+    document.body.classList.add('allow-scroll');
+    return () => {
+      document.documentElement.classList.remove('allow-scroll');
+      document.body.classList.remove('allow-scroll');
+    };
+  }, []);
+
   const loadChildren = async (token?: string) => {
     const t = token || getToken()!;
     try {
@@ -99,7 +108,7 @@ export default function ParentPage() {
   }
 
   return (
-    <div className="relative z-10 h-screen overflow-y-auto">
+    <div className="relative z-10 min-h-screen pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-5 pb-3 sm:px-6">
         <Link
