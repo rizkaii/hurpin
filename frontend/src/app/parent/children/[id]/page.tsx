@@ -80,7 +80,7 @@ const MODE_META: Record<string, { icon: string; label: string }> = {
 function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {
   const meta = TEMA_META[temaId];
   if (!meta) return null;
-  const modes = ['mengenali', 'memahami', 'membaca'];
+  const modes = ['mengenali', 'memahami', 'membaca', 'menulis'];
   const statMap = Object.fromEntries(stats.map(s => {
     const mode = s.game_key.replace(`tema-${temaId}-`, '');
     return [mode, s];

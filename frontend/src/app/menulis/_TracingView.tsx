@@ -86,42 +86,44 @@ export function TracingView({
       </div>
 
       {/* ── Main ── */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 gap-4 sm:gap-6 pb-3 sm:pb-5 overflow-hidden">
+      <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 gap-3 sm:gap-6 pb-2 sm:pb-4 min-h-0 overflow-hidden">
         {/* LEFT: Owl + speech bubble (desktop only) */}
-        <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
+        <div className="hidden lg:flex flex-col items-center gap-2 flex-shrink-0">
           <div
-            className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-            style={{ maxWidth: 180, fontFamily: '"Fredoka", sans-serif' }}
+            className={`relative bg-white rounded-2xl sm:rounded-3xl border-2 px-4 py-2 shadow-xl font-extrabold text-sm sm:text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
+            style={{ maxWidth: 160, fontFamily: '"Fredoka", sans-serif' }}
           >
             {speechMsg}
           </div>
           <Image
             src={owlSrc}
             alt="owl"
-            width={320}
-            height={320}
-            className="object-contain drop-shadow-2xl transition-all duration-300 w-[180px] h-[180px] lg:w-[320px] lg:h-[320px]"
-            style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
+            width={280}
+            height={280}
+            className="object-contain drop-shadow-xl transition-all duration-300 w-[140px] h-[140px] xl:w-[280px] xl:h-[280px]"
+            style={{ filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.2))' }}
             priority
           />
         </div>
 
         {/* CENTER: hint + canvas + mobile toolbar */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 w-full md:w-auto" style={{ maxWidth: '680px' }}>
+        <div className="flex flex-col items-center gap-1.5 sm:gap-3 w-full h-full max-h-full justify-center min-h-0 shrink" style={{ maxWidth: '640px' }}>
           <p
-            className="text-gray-600 font-bold text-sm sm:text-base tracking-wide"
+            className="text-gray-600 font-bold text-xs sm:text-base tracking-wide shrink-0"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
             Tulis huruf{' '}
-            <span className="font-extrabold text-purple-700 text-lg sm:text-xl">{currentGlyph}</span>{' '}
+            <span className="font-extrabold text-purple-700 text-sm sm:text-xl">{currentGlyph}</span>{' '}
             berikut!
           </p>
 
           <div
-            className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl relative w-full md:w-auto"
+            className="bg-white rounded-xl sm:rounded-3xl overflow-hidden relative shrink flex flex-col items-center justify-center w-full"
             style={{
-              border: '4px solid #fbbf24',
-              boxShadow: '0 8px 0 #d97706, 0 14px 36px rgba(0,0,0,0.18)',
+              border: '3px solid #fbbf24',
+              boxShadow: '0 4px 0 #d97706, 0 8px 16px rgba(0,0,0,0.1)',
+              maxWidth: 'calc((100dvh - 140px) * 1.33)',
+              maxHeight: 'calc(100dvh - 140px)',
               aspectRatio: '4/3',
             }}
           >
@@ -134,15 +136,17 @@ export function TracingView({
             />
           </div>
 
-          <TracingToolbar
-            drawState={drawState}
-            variant="mobile"
-            onClear={onClear}
-            onCheck={onCheck}
-            onNext={onNext}
-          />
+          <div className="shrink-0 w-full mt-1">
+            <TracingToolbar
+              drawState={drawState}
+              variant="mobile"
+              onClear={onClear}
+              onCheck={onCheck}
+              onNext={onNext}
+            />
+          </div>
 
-          <div className="md:hidden">
+          <div className="md:hidden shrink-0 mt-0.5">
             {drawState !== 'idle' && (
               <div
                 className={`font-extrabold px-5 py-2.5 rounded-2xl text-center border-2 text-sm ${

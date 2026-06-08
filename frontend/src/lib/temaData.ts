@@ -50,6 +50,14 @@ export const GAME_MODES: GameMode[] = [
     color: '#60a5fa',
     shadow: '#2563eb',
   },
+  {
+    id: 'menulis',
+    title: 'Menulis Kata',
+    desc: 'Tulis huruf pembentuk kata pada gambar',
+    icon: '✏️',
+    color: '#f59e0b',
+    shadow: '#b45309',
+  },
 ];
 
 export const TEMA_LIST: Tema[] = [
