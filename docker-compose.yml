@@ -11,7 +11,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -51,11 +51,12 @@ services:
     ports:
       - "3000:3000"
     environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
       NODE_ENV: development
       NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
       # Use polling-based file watching — required for Windows bind mounts
       # Turbopack is DISABLED (see Dockerfile.dev CMD and next.config.ts)
-      WATCHPACK_POLLING: "true"
       # Polling interval in ms — 1000ms balances HMR speed vs CPU usage
       WATCHPACK_POLLING_INTERVAL: "1000"
       # Limit Node.js memory to prevent runaway allocation during compilation

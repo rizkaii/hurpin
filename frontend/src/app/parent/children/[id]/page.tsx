@@ -214,8 +214,8 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <div className="min-h-screen bg-white relative z-10 shadow-none">
-      <div className="max-w-lg mx-auto px-4 pt-5 pb-12 bg-gradient-to-b from-purple-50 to-white min-h-screen">
+    <div className="relative z-10 w-full h-[100dvh] overflow-y-auto bg-white scrollbar-none">
+      <div className="max-w-lg mx-auto px-4 pt-5 pb-12 bg-gradient-to-b from-purple-50 to-white min-h-[100dvh]">
 
         {/* ── Header nav ── */}
         <div className="flex items-center justify-between mb-5">
