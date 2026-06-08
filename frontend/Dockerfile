@@ -7,7 +7,13 @@ RUN npm ci
 
 COPY . .
 
-ENV NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+# API URL is inlined into the client bundle at build time (NEXT_PUBLIC_*),
+# so it MUST be provided when building the production image, e.g.
+#   docker build --build-arg NEXT_PUBLIC_API_URL=https://api.hurpin.id/api/v1 .
+# The localhost default only exists so a bare `docker build` doesn't fail; it
+# is NOT suitable for a real deployment.
+ARG NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
 RUN npm run build
 

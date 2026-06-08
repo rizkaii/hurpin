@@ -13,6 +13,35 @@ Setelah jalan:
 - Backend API: http://localhost:8080
 - Health check: http://localhost:8080/health
 
+> Catatan: `docker-compose.yml` ditujukan untuk **development** (hot reload,
+> kredensial default). Untuk deploy ke produksi, lihat bagian
+> [Deployment Produksi](#deployment-produksi) di bawah.
+
+## Deployment Produksi
+
+Gunakan `docker-compose.prod.yml` yang sudah disiapkan:
+
+```bash
+cp .env.prod.example .env.prod
+# Edit .env.prod, isi semua secret (JWT_SECRET, password DB, domain, dll.)
+docker compose -f docker-compose.prod.yml --env-file .env.prod up --build -d
+```
+
+Perbedaan utama dari setup development:
+- Frontend di-build dengan `Dockerfile` produksi (Next.js standalone), dan
+  `NEXT_PUBLIC_API_URL` di-inject saat build sebagai build arg — ini **wajib**
+  diset ke URL API publik yang dilihat browser (mis. `https://api.hurpin.id/api/v1`),
+  bukan `localhost`.
+- Backend jalan dengan `APP_ENV=production`. Server akan **menolak start** bila
+  `JWT_SECRET` masih default/pendek, `CORS_ALLOWED_ORIGINS` kosong/wildcard,
+  atau `DB_SSLMODE=disable`.
+- Postgres tidak di-expose ke host; hanya backend yang mengaksesnya.
+- Backend punya healthcheck ke `/health`.
+
+> File ini tidak menangani TLS. Letakkan di belakang reverse proxy
+> (Caddy/nginx/Traefik) atau load balancer terkelola untuk HTTPS.
+
+
 ## Development (tanpa Docker)
 
 ### Frontend

@@ -4,8 +4,8 @@ import {
   useRef, useState, useEffect, useCallback,
   forwardRef, useImperativeHandle,
 } from 'react';
-import { Letter } from '@/lib/types';
 import { getStrokes, getStrokeColor } from '@/lib/strokes';
+import { Point } from '@/lib/pathValidation';
 
 export interface TracingCanvasHandle {
   clear: () => void;
@@ -13,17 +13,14 @@ export interface TracingCanvasHandle {
 }
 
 interface TracingCanvasProps {
-  letter: Letter;
+  letter: string;
   letterCase: 'lower' | 'upper';
   onComplete?: () => void;
   onError?: (msg: string) => void;
 }
 
 // ── Child-friendly thresholds ────────────────────────────────────────────────
-// Kids draw big and wobbly — we reward effort, not perfection
-const MIN_COVERAGE = 0.48;  // must cover ≥ 38% of the letter shape
-const MAX_OUTSIDE = 0.62;  // up to 62% of strokes can be outside (kids overshoot a lot)
-const MIN_PIXELS = 400;   // must draw at least this many pixels (can't just tap)
+const MIN_USER_POINTS = 15;    // minimum tracked points
 
 // ── Arrow drawing helper ─────────────────────────────────────────────────────
 function drawArrow(
@@ -62,7 +59,7 @@ function drawBubble(
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fillStyle = color; ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = `bold ${Math.round(r * 1.1)}px "Nunito",sans-serif`;
+  ctx.font = `bold ${Math.round(r * 1.1)}px "Fredoka",sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(num), cx, cy + 1);
   ctx.restore();
@@ -77,6 +74,8 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
     const [isDrawing, setIsDrawing] = useState(false);
     const [hasDrawn, setHasDrawn] = useState(false);
     const [attempts, setAttempts] = useState(0);
+    // Path-based validation refs
+    const userPointsRef = useRef<Point[]>([]);
 
     const glyph = letterCase === 'upper' ? letter.toUpperCase() : letter.toLowerCase();
 
@@ -86,7 +85,7 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
       oc.width = W; oc.height = H;
       const cx = oc.getContext('2d')!;
       const fontSize = letterCase === 'upper' ? Math.round(H * 0.68) : Math.round(H * 0.60);
-      cx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+      cx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
       cx.textAlign = 'center'; cx.textBaseline = 'middle';
       cx.fillStyle = '#000000';
       cx.fillText(glyph, W / 2, H * 0.50);
@@ -115,7 +114,7 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
 
       // ── Guide letter — visible but still soft ────────────────────────────
       const fontSize = letterCase === 'upper' ? Math.round(H * 0.68) : Math.round(H * 0.60);
-      ctx.font = `900 ${fontSize}px "Nunito","Arial Rounded MT Bold",sans-serif`;
+      ctx.font = `900 ${fontSize}px "Fredoka","Arial Rounded MT Bold",sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
       // Soft fill (kids can see where to write)
@@ -128,7 +127,7 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
       ctx.strokeText(glyph, W / 2, H * 0.50);
       ctx.setLineDash([]);
 
-      // ── Build offscreen for accurate pixel validation ────────────────────
+      // ── Build offscreen for pixel validation ──────────────────────────────
       buildOffscreen(W, H);
 
       // ── Stroke-direction arrows ──────────────────────────────────────────
@@ -150,7 +149,22 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
 
     // ── Expose clear / check ─────────────────────────────────────────────────
     useImperativeHandle(ref, () => ({
-      clear: () => { drawGuide(); setAttempts(0); },
+      clear: () => {
+        // Reset semua state validasi
+        userPointsRef.current = [];
+        setAttempts(0);
+        setHasDrawn(false);
+        setIsDrawing(false);
+        // Redraw guide (path points tetap sama karena glyph tidak berubah)
+        const canvas = canvasRef.current;
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        drawGuide();
+      },
       check: () => {
         if (!hasDrawn) { onError?.('Yuk, mulai menggambar dulu!'); return; }
         validate();
@@ -172,8 +186,9 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
       const ctx = c.getContext('2d'); if (!ctx) return;
       setIsDrawing(true); setHasDrawn(true);
       const p = getPos(e);
+      // Track user points for path validation (new stroke)
+      userPointsRef.current.push({ x: p.x, y: p.y });
       ctx.beginPath(); ctx.moveTo(p.x, p.y);
-      // Thick orange stroke — easy for kids to see their progress
       ctx.strokeStyle = '#f97316'; ctx.lineWidth = 20;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     };
@@ -183,94 +198,93 @@ const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
       const c = canvasRef.current; if (!c) return;
       const ctx = c.getContext('2d'); if (!ctx) return;
       const p = getPos(e);
+      // Track user points (sample every few pixels to avoid too many)
+      const lastPoint = userPointsRef.current[userPointsRef.current.length - 1];
+      if (!lastPoint || Math.abs(p.x - lastPoint.x) > 4 || Math.abs(p.y - lastPoint.y) > 4) {
+        userPointsRef.current.push({ x: p.x, y: p.y });
+      }
       ctx.lineTo(p.x, p.y); ctx.stroke();
     };
 
     const endDraw = () => setIsDrawing(false);
 
-    // ── Validation (child-friendly pixel comparison) ─────────────────────────
+    // ── Validation (hybrid: pixel area + user point precision) ───────────────
     const validate = () => {
       const canvas = canvasRef.current;
       const oc = offscreenRef.current;
       if (!canvas || !oc) { onError?.('Coba lagi ya!'); return; }
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+
+      const userPoints = userPointsRef.current;
+
+      if (userPoints.length < MIN_USER_POINTS) {
+        onError?.('Teruskan! Gambarlah lebih banyak lagi!');
+        return;
+      }
 
       const W = canvas.width, H = canvas.height;
-      const current = ctx.getImageData(0, 0, W, H).data;
 
-      // Get offscreen guide pixels
+      // Get offscreen guide pixels (solid black filled letter)
       const octx = oc.getContext('2d')!;
-      const guide = octx.getImageData(0, 0, W, H).data;
+      const guideData = octx.getImageData(0, 0, W, H).data;
 
-      let guideCount = 0;
-      let userCount = 0;
-      let overlapCount = 0;
+      // Get current canvas pixels (user drawing)
+      const ctx = canvas.getContext('2d')!;
+      const currentData = ctx.getImageData(0, 0, W, H).data;
 
-      for (let i = 0; i < current.length; i += 4) {
-        // Guide pixel = solid black letter on offscreen — alpha > 30
-        const isGuide = guide[i + 3] > 30;
+      // Count pixels: user strokes (orange) and which are inside the letter
+      let userPixelCount = 0;
+      let insideLetterCount = 0;
 
-        // User pixel = orange stroke — high R, moderate G, low B, visible alpha
-        const cR = current[i], cG = current[i + 1], cB = current[i + 2], cA = current[i + 3];
-        const isUser = cA > 100 && cR > 190 && cG > 70 && cG < 190 && cB < 60;
+      for (let i = 0; i < currentData.length; i += 4) {
+        const cR = currentData[i], cG = currentData[i + 1], cB = currentData[i + 2], cA = currentData[i + 3];
+        // Detect orange user stroke pixels
+        const isUserPixel = cA > 100 && cR > 180 && cG > 60 && cG < 200 && cB < 80;
 
-        if (isGuide) guideCount++;
-        if (isUser) {
-          userCount++;
-          if (isGuide) overlapCount++;
+        if (isUserPixel) {
+          userPixelCount++;
+          // Check if this pixel is inside the letter (guide has alpha > 30)
+          if (guideData[i + 3] > 30) {
+            insideLetterCount++;
+          }
         }
       }
 
-      // Must draw enough strokes (not just a dot)
-      if (userCount < MIN_PIXELS) {
-        const newAttempts = attempts + 1;
-        setAttempts(newAttempts);
-        // After 3 small attempts, give a hint
-        if (newAttempts >= 3) {
-          onError?.('Tariklah garis lebih panjang ya, ikuti hurufnya! 💪');
-        } else {
-          onError?.('Teruskan! Gambarlah lebih banyak lagi! ✏️');
-        }
+      // Must have drawn enough
+      if (userPixelCount < 500) {
+        onError?.('Teruskan! Gambarlah lebih banyak lagi! ✏️');
         return;
       }
 
-      if (guideCount === 0) { onComplete?.(); return; } // edge case
+      // Persentase gambar yang berada di dalam dan di luar huruf
+      const persenDalam = Math.round((insideLetterCount / userPixelCount) * 100);
+      const persenLuar = 100 - persenDalam;
 
-      const coverage = overlapCount / guideCount;
-      const outsideFrac = userCount > 0 ? (userCount - overlapCount) / userCount : 1;
-
-      // ── Give partial credit for effort — check which rule failed ─────────
-      if (coverage < MIN_COVERAGE && outsideFrac > MAX_OUTSIDE) {
-        const newAttempts = attempts + 1;
-        setAttempts(newAttempts);
-        if (newAttempts >= 2) {
-          // Be extra encouraging if trying hard
-          onError?.('Bagus sudah mencoba! Ikuti lebih dekat garisnya ya! 🌟');
-        } else {
-          onError?.(`Yuk coba lagi, ikuti garisnya! (${Math.round(coverage * 100)}% sesuai)`);
-        }
-        return;
-      }
-
-      if (coverage < MIN_COVERAGE) {
-        onError?.(`Hampir! Gambar lebih banyak bagian hurufnya ya! (${Math.round(coverage * 100)}%)`);
-        return;
-      }
-
-      if (outsideFrac > MAX_OUTSIDE) {
-        // Fairly lenient — if coverage is OK but too much outside, still pass for kids
-        // Only fail on this if WAY too much outside (> 80%)
-        if (outsideFrac > 0.82) {
-          onError?.('Yuk coba gambar lebih dekat ke hurufnya! Kamu pasti bisa! 😊');
-          return;
-        }
-        // Otherwise pass anyway — kids will be kids
+      // Aturan:
+      // - Minimal 77% di dalam huruf
+      // - Maksimal 23% di luar huruf
+      if (persenDalam >= 77 && persenLuar <= 23) {
         onComplete?.();
         return;
       }
 
-      onComplete?.();
+      // Failed
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+
+      // Setelah 4 percobaan, sedikit lebih longgar
+      if (newAttempts >= 4 && persenDalam >= 60 && persenLuar <= 40) {
+        onComplete?.();
+        return;
+      }
+
+      // Feedback dengan persentase
+      if (persenLuar > 50) {
+        onError?.(`Terlalu banyak keluar garis! ${persenLuar}% di luar huruf. Ikuti garisnya ya!`);
+      } else if (persenLuar > 23) {
+        onError?.(`Hampir! ${persenLuar}% masih di luar garis. Maksimal 23%, coba lebih rapi!`);
+      } else {
+        onError?.(`Gambar lebih lengkap ya! Baru ${persenDalam}% di dalam huruf.`);
+      }
     };
 
     return (

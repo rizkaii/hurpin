@@ -1,0 +1,88 @@
+# Production-leaning compose file.
+#
+# Unlike docker-compose.yml (which is tuned for local development with hot
+# reload and default credentials), this file:
+#   - builds the frontend with its PRODUCTION Dockerfile (next standalone)
+#   - injects the public API URL at build time via a build arg
+#   - reads all secrets from the environment / an .env file instead of
+#     hardcoding them
+#   - runs the backend in production mode with a healthcheck
+#
+# Usage:
+#   cp .env.prod.example .env.prod
+#   # edit .env.prod and fill in real secrets
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up --build -d
+#
+# NOTE: This file does not terminate TLS. Put it behind a reverse proxy
+# (Caddy, nginx, Traefik) or a managed load balancer that handles HTTPS.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hurpin-db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # Not published to the host by default — only the backend needs it.
+    expose:
+      - "5432"
+
+  backend:
+    build:
+      context: ./backend
+    container_name: hurpin-backend
+    environment:
+      PORT: "8080"
+      APP_ENV: production
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRY_HOURS: ${JWT_EXPIRY_HOURS:-72}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-60}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      AUTH_RATE_LIMIT_REQUESTS: ${AUTH_RATE_LIMIT_REQUESTS:-10}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Baked into the client bundle at build time — must be the public URL
+        # the browser will use to reach the backend, NOT an internal hostname.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    container_name: hurpin-frontend
+    environment:
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

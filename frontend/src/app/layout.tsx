@@ -1,16 +1,23 @@
 import type { Metadata } from 'next';
-import { Nunito } from 'next/font/google';
+import { Fredoka } from 'next/font/google';
 import './globals.css';
+import MusicPlayer from '@/components/MusicPlayer';
+import BackgroundVideo from '@/components/BackgroundVideo';
+import SyncProvider from '@/components/SyncProvider';
+import GlobalClickSound from '@/components/GlobalClickSound';
 
-const nunito = Nunito({
+const fredoka = Fredoka({
   subsets: ['latin'],
-  variable: '--font-nunito',
-  weight: ['400', '600', '700', '800'],
+  variable: '--font-fredoka',
+  weight: ['300', '400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
-  title: 'Hurpin - Belajar Huruf Interaktif',
+  title: 'Hurpin - Huruf pintar',
   description: 'Platform edukasi membaca interaktif untuk anak usia 4-7 tahun',
+  icons: {
+    icon: '/assets/favicon.png',
+  },
 };
 
 export const viewport = {
@@ -27,8 +34,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className={`${nunito.variable} font-nunito antialiased`}>
-        {children}
+      <body className={`${fredoka.variable} font-fredoka antialiased`}>
+        <BackgroundVideo />
+        <SyncProvider>
+          {children}
+        </SyncProvider>
+        <MusicPlayer />
+        <GlobalClickSound />
       </body>
     </html>
   );

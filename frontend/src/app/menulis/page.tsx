@@ -1,44 +1,147 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
+import { useRef, useState, useEffect } from 'react';
 import { getAllLetters } from '@/lib/letters';
-import { markLetterTraced } from '@/lib/progress';
+import { markLetterTraced, markNumberTraced, getProgress, toSyncPayload } from '@/lib/progress';
 import { speakLetter } from '@/lib/sound';
-import TracingCanvas, { TracingCanvasHandle } from '@/components/TracingCanvas';
+import { triggerSync } from '@/lib/sync';
+import { syncProgress } from '@/lib/api';
+import { getToken, getActiveChildId } from '@/lib/auth';
+import type { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { Letter } from '@/lib/types';
 
-type View = 'select' | 'draw';
-type LCase = 'lower' | 'upper';
-type State = 'idle' | 'error' | 'success';
+import { ModeSelect } from './_ModeSelect';
+import { CompletionView } from './_CompletionView';
+import { TracingView } from './_TracingView';
+import {
+  DrawState,
+  LCase,
+  View,
+  loadIndex,
+  numberList,
+  resetIndex,
+  saveIndex,
+} from './_storage';
 
+/**
+ * Top-level orchestrator for the writing flow. Owns the cross-view state
+ * (which mode, current index, draw status) and delegates rendering to one of
+ * three sub-components based on the active view.
+ */
 export default function MenulisPage() {
   const [view, setView] = useState<View>('select');
   const [letterCase, setLetterCase] = useState<LCase>('lower');
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [drawState, setDrawState] = useState<State>('idle');
+  const [drawState, setDrawState] = useState<DrawState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [showStar, setShowStar] = useState(false);
+  const [savedLower, setSavedLower] = useState(0);
+  const [savedUpper, setSavedUpper] = useState(0);
+  const [savedNumber, setSavedNumber] = useState(0);
 
   const canvasRef = useRef<TracingCanvasHandle>(null);
   const allLetters = getAllLetters();
-  const current = allLetters[currentIndex];
+
+  const isNumberMode = letterCase === 'number';
+  const totalItems = isNumberMode ? numberList.length : allLetters.length;
+  const currentGlyph = isNumberMode
+    ? numberList[currentIndex]
+    : (letterCase === 'upper'
+        ? allLetters[currentIndex]?.letter.toUpperCase()
+        : allLetters[currentIndex]?.letter);
+  const currentLetter = isNumberMode ? numberList[currentIndex] : allLetters[currentIndex]?.letter;
+
+  // Hydrate persisted indices on the client so SSR doesn't see localStorage.
+  // Also falls back to progress data (letters_traced count) if the menulis
+  // index key is missing — happens after a fresh Docker restart where
+  // SyncProvider restored hurpin_progress but the menulis-specific keys
+  // haven't been written yet.
+  useEffect(() => {
+    function resolveIndex(lc: LCase): number {
+      const direct = loadIndex(lc);
+      if (direct > 0) return direct;
+
+      // Fallback: derive from letters_traced / numbers_traced in hurpin_progress
+      if (typeof window === 'undefined') return 0;
+      try {
+        const raw = localStorage.getItem('hurpin_progress');
+        if (!raw) return 0;
+        const prog = JSON.parse(raw) as { lettersTraced?: string[]; numbersTraced?: string[] };
+        if (lc === 'number') {
+          return Math.min(prog.numbersTraced?.length ?? 0, 10);
+        }
+        // lower and upper share the same traced list
+        return Math.min(prog.lettersTraced?.length ?? 0, allLetters.length);
+      } catch {
+        return 0;
+      }
+    }
+
+    function applyResolved() {
+      const lower  = resolveIndex('lower');
+      const upper  = resolveIndex('upper');
+      const number = resolveIndex('number');
+
+      setSavedLower(lower);
+      setSavedUpper(upper);
+      setSavedNumber(number);
+
+      // Persist the resolved values so next renders are consistent
+      if (lower  > 0 && loadIndex('lower')  === 0) saveIndex('lower',  lower);
+      if (number > 0 && loadIndex('number') === 0) saveIndex('number', number);
+    }
+
+    // Run immediately (catches already-restored data)
+    applyResolved();
+
+    // Re-run after a short delay to catch SyncProvider's async restore
+    // (SyncProvider fetches from server in useEffect which may complete after us)
+    const timer = setTimeout(applyResolved, 1500);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Update the saved-index state for the active mode (mirrors localStorage). */
+  const refreshSavedIndex = (lc: LCase, idx: number) => {
+    if (lc === 'lower') setSavedLower(idx);
+    else if (lc === 'upper') setSavedUpper(idx);
+    else setSavedNumber(idx);
+  };
 
   // ── Handlers ──────────────────────────────────────────────────────────────
-  const startMode = (lc: LCase) => {
+  const handleSelectMode = (lc: LCase) => {
+    const savedIdx = loadIndex(lc);
     setLetterCase(lc);
-    setCurrentIndex(0);
+    setCurrentIndex(savedIdx);
     setDrawState('idle');
     setView('draw');
   };
 
   const handleSuccess = () => {
-    markLetterTraced(current.letter as Letter);
-    speakLetter(current.letter as Letter);
+    if (isNumberMode) {
+      markNumberTraced(currentLetter as string);
+    } else {
+      markLetterTraced(currentLetter as Letter);
+    }
+    speakLetter(currentGlyph);
     setDrawState('success');
     setShowStar(true);
     setTimeout(() => setShowStar(false), 1800);
+
+    // Push langsung ke server
+    const token = getToken();
+    const childId = getActiveChildId();
+    console.log('[Hurpin] handleSuccess - token:', token ? token.slice(0, 20) + '...' : 'NULL', '| childId:', childId);
+    if (token && childId) {
+      const prog = getProgress();
+      const payload = toSyncPayload(prog);
+      syncProgress(token, childId, payload)
+        .then(() => console.log('[Hurpin] Progress tersimpan:', payload.letters_traced, payload.numbers_traced))
+        .catch((err) => console.error('[Hurpin] Gagal simpan progress:', err));
+    } else {
+      console.warn('[Hurpin] Tidak ada token/childId, coba triggerSync');
+      triggerSync();
+    }
   };
 
   const handleError = (msg: string) => {
@@ -57,374 +160,75 @@ export default function MenulisPage() {
     canvasRef.current?.check();
   };
 
-  const goNext = () => {
-    const next = (currentIndex + 1) % allLetters.length;
-    setCurrentIndex(next);
-    setDrawState('idle');
-    setErrorMsg('');
-    canvasRef.current?.clear();
+  const handleNext = () => {
+    const next = currentIndex + 1;
+    if (next >= totalItems) {
+      resetIndex(letterCase);
+      refreshSavedIndex(letterCase, 0);
+      setView('complete');
+    } else {
+      setCurrentIndex(next);
+      saveIndex(letterCase, next);
+      refreshSavedIndex(letterCase, next);
+      setDrawState('idle');
+      setErrorMsg('');
+      canvasRef.current?.clear();
+    }
   };
 
-  const owlSrc = drawState === 'success'
-    ? '/assets/owl/owl_amazed.png'
-    : '/assets/owl/owl_draw_teach.png';
+  const handleBack = () => {
+    setView('select');
+    setDrawState('idle');
+  };
 
-  const speechMsg =
-    drawState === 'success' ? '🎉 Luar biasa!\nBagus sekali!' :
-      drawState === 'error' ? errorMsg :
-        'Ikuti arah\npanahnya ya!';
+  const handleRestartFromCompletion = () => {
+    resetIndex(letterCase);
+    refreshSavedIndex(letterCase, 0);
+    setCurrentIndex(0);
+    setDrawState('idle');
+    setView('draw');
+  };
 
-  const bubbleColor =
-    drawState === 'success' ? 'border-green-400 text-green-700' :
-      drawState === 'error' ? 'border-red-400 text-red-600' :
-        'border-purple-200 text-gray-700';
-
-  const displayGlyph = letterCase === 'upper'
-    ? current.letter.toUpperCase()
-    : current.letter.toLowerCase();
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // PANEL A — Case selection screen
-  // ════════════════════════════════════════════════════════════════════════════
+  // ── View routing ──────────────────────────────────────────────────────────
   if (view === 'select') {
     return (
-      <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-        <div className="absolute inset-0 z-0">
-          <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-            <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-          </video>
-        </div>
-
-        {/* Header */}
-        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
-          <Link
-            href="/"
-            className="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl text-white font-extrabold text-xl sm:text-2xl shadow-xl transition-all active:scale-90 hover:brightness-110"
-            style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
-          >
-            ←
-          </Link>
-
-          <div className="relative flex items-center justify-center">
-            <span className="absolute -top-3 -left-5 text-yellow-300 text-lg pointer-events-none">✦</span>
-            <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
-            <div
-              className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
-              style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
-            >
-              Belajar Menulis
-            </div>
-          </div>
-
-          <Image src="/assets/logo.png" alt="hurpin" width={90} height={36} className="object-contain hidden sm:block" />
-          <div className="sm:hidden w-11" />
-        </div>
-
-        {/* Owl + cards */}
-        <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-4 sm:gap-8 pb-6 sm:pb-8">
-          {/* Owl */}
-          <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
-            <div
-              className="bg-white/90 rounded-3xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-3 shadow-2xl font-extrabold text-gray-700 text-center text-sm sm:text-base"
-              style={{ fontFamily: '"Nunito", sans-serif' }}
-            >
-              Mau latihan<br />huruf apa?
-            </div>
-            <Image
-              src="/assets/owl/owl_draw_teach.png"
-              alt="owl"
-              width={220}
-              height={220}
-              className="object-contain drop-shadow-2xl w-[160px] h-[160px] sm:w-[220px] sm:h-[220px]"
-              style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
-              priority
-            />
-          </div>
-
-          {/* Two choice cards */}
-          <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0">
-            <p className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-lg"
-              style={{ fontFamily: '"Nunito", sans-serif' }}>
-              Pilih jenis huruf yang ingin dipelajari:
-            </p>
-
-            <div className="flex gap-4 sm:gap-5 justify-center">
-              {/* Lowercase */}
-              <button
-                onClick={() => startMode('lower')}
-                className="group bg-white hover:bg-yellow-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-yellow-300 transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3"
-                style={{ boxShadow: '0 8px 0 #d97706', minWidth: 140 }}
-              >
-                <span
-                  className="text-purple-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
-                  style={{ fontFamily: '"Nunito", sans-serif' }}
-                >
-                  a
-                </span>
-                <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kecil</span>
-                <span className="text-xs text-gray-500 font-semibold">a - z</span>
-                <div
-                  className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
-                  style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 3px 0 #4c1d95' }}
-                >
-                  Pilih!
-                </div>
-              </button>
-
-              {/* Uppercase */}
-              <button
-                onClick={() => startMode('upper')}
-                className="group bg-white hover:bg-blue-50 active:scale-95 rounded-3xl shadow-2xl border-4 border-blue-300 transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3"
-                style={{ boxShadow: '0 8px 0 #2563eb', minWidth: 140 }}
-              >
-                <span
-                  className="text-blue-700 font-extrabold leading-none select-none text-6xl sm:text-[80px]"
-                  style={{ fontFamily: '"Nunito", sans-serif' }}
-                >
-                  A
-                </span>
-                <span className="font-extrabold text-gray-700 text-sm sm:text-base">Huruf Kapital</span>
-                <span className="text-xs text-gray-500 font-semibold">A - Z</span>
-                <div
-                  className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
-                  style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', boxShadow: '0 3px 0 #1e3a8a' }}
-                >
-                  Pilih!
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ModeSelect
+        allLetters={allLetters}
+        savedLower={savedLower}
+        savedUpper={savedUpper}
+        savedNumber={savedNumber}
+        onSelect={handleSelectMode}
+      />
     );
   }
 
-  // ════════════════════════════════════════════════════════════════════════════
-  // PANEL B — Tracing screen
-  // ════════════════════════════════════════════════════════════════════════════
+  if (view === 'complete') {
+    return (
+      <CompletionView
+        letterCase={letterCase}
+        onRestart={handleRestartFromCompletion}
+        onBackToSelect={() => setView('select')}
+      />
+    );
+  }
+
   return (
-    <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
-      <div className="absolute inset-0 z-0">
-        <video autoPlay loop muted playsInline className="w-full h-full object-cover object-bottom">
-          <source src="/assets/vid/background_vid.mp4" type="video/mp4" />
-        </video>
-      </div>
-
-      {/* ── Header ── */}
-      <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-2 sm:pt-4 pb-1 sm:pb-2 flex-shrink-0">
-        <button
-          onClick={() => { setView('select'); setDrawState('idle'); }}
-          className="flex items-center justify-center rounded-2xl text-white font-extrabold text-lg sm:text-xl shadow-xl transition-all active:scale-90 hover:brightness-110 w-10 h-10 sm:w-[52px] sm:h-[52px]"
-          style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
-        >
-          ←
-        </button>
-
-        <div className="relative flex items-center justify-center">
-          <div
-            className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
-            style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Nunito", sans-serif' }}
-          >
-            Menulis: <span className="text-2xl sm:text-3xl">{displayGlyph}</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end gap-1">
-          <span className="text-xs font-extrabold text-white bg-purple-600/70 px-2.5 py-0.5 rounded-full">
-            {currentIndex + 1} / {allLetters.length}
-          </span>
-        </div>
-      </div>
-
-      {/* ── Main — responsive layout ── */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 gap-4 sm:gap-6 pb-3 sm:pb-5 overflow-hidden">
-
-        {/* LEFT: Owl — mengecil di medium, hilang di mobile kecil */}
-        <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
-          <div
-            className={`relative bg-white rounded-3xl border-2 px-5 py-3 shadow-2xl font-extrabold text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
-            style={{ maxWidth: 180, fontFamily: '"Nunito", sans-serif' }}
-          >
-            {speechMsg}
-          </div>
-          <Image
-            src={owlSrc}
-            alt="owl"
-            width={320}
-            height={320}
-            className="object-contain drop-shadow-2xl transition-all duration-300 w-[180px] h-[180px] lg:w-[320px] lg:h-[320px]"
-            style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
-            priority
-          />
-        </div>
-
-        {/* CENTER: Canvas — dominan, di tengah */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 w-full md:w-auto" style={{ maxWidth: '680px' }}>
-          {/* Hint text */}
-          <p
-            className="text-gray-600 font-bold text-sm sm:text-base tracking-wide"
-            style={{ fontFamily: '"Nunito", sans-serif' }}
-          >
-            Tulis huruf{' '}
-            <span className="font-extrabold text-purple-700 text-lg sm:text-xl">
-              {displayGlyph}
-            </span>{' '}
-            berikut!
-          </p>
-
-          {/* Canvas container — 4:3, responsive: full width di mobile, fixed height di desktop */}
-          <div
-            className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl relative w-full md:w-auto"
-            style={{
-              border: '4px solid #fbbf24',
-              boxShadow: '0 8px 0 #d97706, 0 14px 36px rgba(0,0,0,0.18)',
-              aspectRatio: '4/3',
-            }}
-          >
-            <TracingCanvas
-              ref={canvasRef}
-              letter={current.letter as Letter}
-              letterCase={letterCase}
-              onComplete={handleSuccess}
-              onError={handleError}
-            />
-          </div>
-
-          {/* Buttons — muncul di bawah canvas pada layar kecil (< md) */}
-          <div className="flex md:hidden gap-3 mt-2">
-            <button
-              onClick={handleClear}
-              className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl px-5 py-3"
-              style={{
-                background: 'linear-gradient(135deg,#92400e,#78350f)',
-                boxShadow: '0 5px 0 #451a03',
-                fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
-              }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
-              </svg>
-              Ulangi
-            </button>
-
-            <button
-              onClick={handleCheck}
-              disabled={drawState === 'success'}
-              className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl disabled:opacity-50 px-5 py-3"
-              style={{
-                background: 'linear-gradient(135deg,#166534,#15803d)',
-                boxShadow: '0 5px 0 #14532d',
-                fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
-              }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-              </svg>
-              Cek
-            </button>
-
-            {drawState === 'success' && (
-              <button
-                onClick={goNext}
-                className="flex items-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-xl px-5 py-3"
-                style={{
-                  background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
-                  boxShadow: '0 5px 0 #4c1d95',
-                  fontSize: 14,
-                  fontFamily: '"Nunito", sans-serif',
-                }}
-              >
-                <span className="text-lg">→</span>
-                Lanjut
-              </button>
-            )}
-          </div>
-
-          {/* Mobile: feedback notification */}
-          <div className="md:hidden">
-            {drawState !== 'idle' && (
-              <div
-                className={`font-extrabold px-5 py-2.5 rounded-2xl text-center border-2 text-sm ${
-                  drawState === 'success'
-                    ? 'bg-green-100 text-green-700 border-green-300'
-                    : 'bg-red-100 text-red-600 border-red-300'
-                }`}
-              >
-                {drawState === 'success' ? '🎉 Luar biasa! Bagus sekali!' : `❌ ${errorMsg}`}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT: Buttons — muncul di desktop (md+) */}
-        <div className="hidden md:flex flex-col gap-4 flex-shrink-0">
-          {/* Ulangi */}
-          <button
-            onClick={handleClear}
-            title="Hapus dan ulangi"
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg,#92400e,#78350f)',
-              boxShadow: '0 6px 0 #451a03',
-              width: 110, height: 110,
-              fontSize: 14,
-              fontFamily: '"Nunito", sans-serif',
-            }}
-          >
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
-              <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
-            </svg>
-            Ulangi
-          </button>
-
-          {/* Cek */}
-          <button
-            onClick={handleCheck}
-            disabled={drawState === 'success'}
-            title="Cek hasil tulisanmu"
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-2xl disabled:opacity-50"
-            style={{
-              background: 'linear-gradient(135deg,#166534,#15803d)',
-              boxShadow: '0 6px 0 #14532d',
-              width: 110, height: 110,
-              fontSize: 14,
-              fontFamily: '"Nunito", sans-serif',
-            }}
-          >
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
-              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-            </svg>
-            Cek
-          </button>
-
-          {/* Lanjut — hanya muncul setelah success */}
-          {drawState === 'success' && (
-            <button
-              onClick={goNext}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl text-white font-extrabold transition-all active:scale-95 hover:brightness-110 shadow-2xl"
-              style={{
-                background: 'linear-gradient(135deg,#7c3aed,#6d28d9)',
-                boxShadow: '0 6px 0 #4c1d95',
-                width: 110, height: 88,
-                fontSize: 14,
-                fontFamily: '"Nunito", sans-serif',
-              }}
-            >
-              <span className="text-2xl">→</span>
-              Lanjut
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Star overlay */}
-      {showStar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-          <div className="text-[7rem] sm:text-[9rem] drop-shadow-2xl" style={{ animation: 'pop 0.3s ease-out' }}>⭐</div>
-        </div>
-      )}
-    </div>
+    <TracingView
+      canvasRef={canvasRef}
+      letterCase={letterCase}
+      isNumberMode={isNumberMode}
+      currentGlyph={currentGlyph}
+      currentIndex={currentIndex}
+      totalItems={totalItems}
+      drawState={drawState}
+      errorMsg={errorMsg}
+      showStar={showStar}
+      onBack={handleBack}
+      onSuccess={handleSuccess}
+      onError={handleError}
+      onClear={handleClear}
+      onCheck={handleCheck}
+      onNext={handleNext}
+    />
   );
 }
