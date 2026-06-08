@@ -8,7 +8,7 @@
  * restoreProgressFromServer bisa me-restore best_score dari server ke sini.
  */
 
-export type TemaMode = 'mengenali' | 'memahami' | 'membaca';
+export type TemaMode = 'mengenali' | 'memahami' | 'membaca' | 'menulis';
 
 export interface TemaGameState {
   score: number;

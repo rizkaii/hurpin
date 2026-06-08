@@ -9,6 +9,7 @@ import TemaMenu from '@/components/TemaGame/TemaMenu';
 import TemaGame from '@/components/TemaGame/TemaGame';
 import CocokkanGambar from '@/components/TemaGame/CocokkanGambar';
 import EjaKata from '@/components/TemaGame/EjaKata';
+import MenulisKata from '@/components/TemaGame/MenulisKata';
 import { getChildSession, ChildSession } from '@/lib/auth';
 
 type View = 'select-tema' | 'tema-menu' | 'playing';
@@ -122,7 +123,7 @@ export default function PermainanPage() {
           {view === 'select-tema' && (
             <motion.div key="select-tema"
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-              className="flex flex-col items-center justify-center h-full gap-3 sm:gap-6 px-4 pb-10 sm:pb-12 overflow-y-auto w-full">
+              className="flex flex-col items-center justify-center h-full gap-2 px-4 pb-2 overflow-hidden w-full">
 
               <div className="flex items-center gap-2">
                 <Image src="/assets/owl/owl_looking.png" alt="owl" width={60} height={60}
@@ -140,7 +141,7 @@ export default function PermainanPage() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: idx * 0.08, type: 'spring', stiffness: 300 }}
-                    className={`group relative rounded-3xl p-3 sm:p-5 flex flex-col items-center gap-1 sm:gap-2 text-white font-extrabold border-4 ${tema.border} hover:scale-105 active:scale-95 transition-all shadow-xl bg-gradient-to-br ${tema.color}`}
+                    className={`group relative rounded-[20px] sm:rounded-3xl p-2 sm:p-5 flex flex-col items-center gap-0.5 sm:gap-2 text-white font-extrabold border-4 ${tema.border} hover:scale-105 active:scale-95 transition-all shadow-xl bg-gradient-to-br ${tema.color} shrink min-h-0`}
                     style={{ boxShadow: `0 5px 0 ${tema.shadow}` }}
                     whileHover={{ y: -4 }} whileTap={{ scale: 0.95 }}>
                     <div className="absolute inset-0 bg-white/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -166,7 +167,7 @@ export default function PermainanPage() {
           {view === 'tema-menu' && selectedTema && (
             <motion.div key="tema-menu"
               initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-              className="h-full overflow-y-auto pb-10 sm:pb-12 w-full">
+              className="h-full overflow-hidden w-full pb-2">
               <TemaMenu tema={selectedTema} onSelectGame={handleSelectGame} onBack={handleBackToSelect} />
             </motion.div>
           )}
@@ -184,6 +185,9 @@ export default function PermainanPage() {
               )}
               {selectedMode.id === 'membaca' && (
                 <EjaKata tema={selectedTema} onBack={handleBackFromGame} />
+              )}
+              {selectedMode.id === 'menulis' && (
+                <MenulisKata tema={selectedTema} onBack={handleBackFromGame} />
               )}
             </motion.div>
           )}

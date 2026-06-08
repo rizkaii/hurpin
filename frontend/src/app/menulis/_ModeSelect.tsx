@@ -41,10 +41,10 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
         <div className="sm:hidden w-11" />
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-4 sm:gap-8 pb-6 sm:pb-8">
-        <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
+      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-2 sm:gap-8 min-h-0 overflow-hidden">
+        <div className="flex flex-col items-center gap-0.5 sm:gap-3 flex-shrink min-h-0">
           <div
-            className="bg-white/90 rounded-3xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-3 shadow-2xl font-extrabold text-gray-700 text-center text-sm sm:text-base"
+            className="bg-white/90 rounded-2xl border-2 border-purple-200 px-3 sm:px-5 py-1 sm:py-3 shadow-xl font-extrabold text-gray-700 text-center text-[10px] sm:text-base shrink-0"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
             Mau latihan<br />huruf apa?
@@ -52,23 +52,23 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
           <Image
             src="/assets/owl/owl_draw_teach.png"
             alt="owl"
-            width={220}
-            height={220}
-            className="object-contain drop-shadow-2xl w-[160px] h-[160px] sm:w-[220px] sm:h-[220px]"
-            style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))' }}
+            width={200}
+            height={200}
+            className="object-contain drop-shadow-2xl w-[100px] h-[100px] sm:w-[180px] sm:h-[180px] lg:w-[220px] lg:h-[220px]"
+            style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))' }}
             priority
           />
         </div>
 
-        <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0">
+        <div className="flex flex-col gap-2 sm:gap-5 flex-shrink-0 w-full max-w-[340px] sm:max-w-none">
           <p
-            className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-lg"
+            className="text-center font-extrabold text-gray-800 text-[11px] sm:text-xl drop-shadow-sm"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
             Pilih jenis huruf yang ingin dipelajari:
           </p>
 
-          <div className="flex gap-4 sm:gap-5 justify-center flex-wrap">
+          <div className="grid grid-cols-3 sm:flex sm:flex-row gap-2 sm:gap-5 justify-center">
             <ModeCard
               kind="number"
               glyph="1"
@@ -153,24 +153,20 @@ function ModeCard({ kind, glyph, label, range, accent, savedIndex, continueLabel
   return (
     <button
       onClick={() => onSelect(kind)}
-      className={`group bg-white ${s.hover} active:scale-95 rounded-3xl shadow-2xl border-4 ${s.border} transition-all p-5 sm:p-8 flex flex-col items-center gap-2 sm:gap-3`}
-      style={{ boxShadow: s.cardShadow, minWidth: 140 }}
+      className={`group bg-white ${s.hover} active:scale-95 rounded-[20px] sm:rounded-3xl shadow-xl border-2 sm:border-4 ${s.border} transition-all p-2 sm:p-6 flex flex-col items-center justify-center gap-0.5 sm:gap-3 min-h-0 flex-1 sm:w-auto h-[100px] sm:h-auto min-w-0`}
+      style={{ boxShadow: s.cardShadow }}
     >
       <span
-        className={`${s.glyph} font-extrabold leading-none select-none text-6xl sm:text-[80px]`}
+        className={`${s.glyph} font-extrabold leading-none select-none text-[36px] sm:text-[80px] -mt-1 sm:mt-0 leading-none shrink-0`}
         style={{ fontFamily: '"Fredoka", sans-serif' }}
       >
         {glyph}
       </span>
-      <span className="font-extrabold text-gray-700 text-sm sm:text-base">{label}</span>
-      <span className="text-xs text-gray-500 font-semibold">{range}</span>
-      {continueLabel && (
-        <span className={`text-xs font-bold ${s.chip} px-2 py-0.5 rounded-full`}>
-          {continueLabel}
-        </span>
-      )}
+      <span className="font-extrabold text-gray-700 text-[10px] sm:text-base leading-tight text-center">{label}</span>
+      <span className="text-[8px] sm:text-xs text-gray-400 font-semibold hidden sm:inline">{range}</span>
+      
       <div
-        className="mt-1 px-4 sm:px-5 py-2 rounded-full text-white font-extrabold text-xs sm:text-sm"
+        className="w-full sm:w-auto px-2 sm:px-5 py-1.5 sm:py-2 rounded-lg sm:rounded-full text-white font-extrabold text-[10px] sm:text-sm mt-auto"
         style={s.button}
       >
         {savedIndex > 0 ? 'Lanjut!' : 'Pilih!'}
