@@ -59,9 +59,42 @@ function calcDisplay3Stars(correct: number, total: number): number {
   return acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.4 ? 1 : 0;
 }
 
+// Simpan/restore state sesi yang sedang berjalan agar tidak hilang saat keluar
+function sessionStorageKey(temaId: string) {
+  return `hurpin_tema_${temaId}_menulis_session`;
+}
+
+interface SessionSnapshot {
+  word: string;
+  answered: number;
+  correct: number;
+  score: number;
+}
+
+function saveSession(temaId: string, snap: SessionSnapshot) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(sessionStorageKey(temaId), JSON.stringify(snap));
+}
+
+function loadSession(temaId: string): SessionSnapshot | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(sessionStorageKey(temaId));
+    if (!raw) return null;
+    return JSON.parse(raw) as SessionSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+function clearSession(temaId: string) {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(sessionStorageKey(temaId));
+}
+
 export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
   const goalCount = 10; // Jumlah kata yang harus ditulis untuk selesai
-  const gameKey = `tema-${tema.id}-menulis` as Parameters<typeof recordGameResult>[0];
+  const gameKey = `tema-${tema.id}-menulis` as import('@/lib/api').GameKey;
 
   const [question, setQuestion] = useState<Question | null>(null);
   const [score, setScore] = useState(0);       // poin sesi ini
@@ -82,10 +115,31 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
   const correctRef  = useRef(0);
 
   useEffect(() => {
-    const q = generateQuestion(tema);
-    setQuestion(q);
-    cancelSpeech();
-    speakSentence('Ayo tulis huruf demi huruf dari benda ini!');
+    // Coba restore sesi yang tersimpan
+    const snap = loadSession(tema.id);
+    if (snap && snap.answered > 0 && snap.answered < goalCount) {
+      // Lanjutkan sesi sebelumnya
+      const item = tema.items.find((i) => i.name === snap.word);
+      const q: Question = item
+        ? { item, word: snap.word }
+        : generateQuestion(tema);
+      setQuestion(q);
+      setAnswered(snap.answered);
+      answeredRef.current = snap.answered;
+      setCorrect(snap.correct);
+      correctRef.current = snap.correct;
+      setScore(snap.score);
+      scoreRef.current = snap.score;
+      setCurrentLetterIdx(0);
+      cancelSpeech();
+      speakWord(q.word.toLowerCase());
+    } else {
+      // Mulai sesi baru
+      const q = generateQuestion(tema);
+      setQuestion(q);
+      cancelSpeech();
+      speakSentence('Ayo tulis huruf demi huruf dari benda ini!');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -105,17 +159,6 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
   function triggerOwlBounce() {
     setOwlBounce(true);
     setTimeout(() => setOwlBounce(false), 700);
-  }
-
-  function nextQuestion(exclude?: string) {
-    const q = generateQuestion(tema, exclude);
-    setQuestion(q);
-    setCurrentLetterIdx(0);
-    setWordErrors(0);
-    setFeedback(null);
-    setOwlMsg(OWL_MESSAGES.start);
-    cancelSpeech();
-    speakWord(q.word.toLowerCase());
   }
 
   const handleWordComplete = () => {
@@ -152,8 +195,26 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
     triggerOwlBounce();
 
     setTimeout(() => {
-      if (nextAnswered >= goalCount) setGameOver(true);
-      else nextQuestion(question!.word);
+      if (nextAnswered >= goalCount) {
+        clearSession(tema.id);
+        setGameOver(true);
+      } else {
+        const nextQ = generateQuestion(tema, question!.word);
+        // Simpan progress sesi sebelum pindah soal
+        saveSession(tema.id, {
+          word: nextQ.word,
+          answered: nextAnswered,
+          correct: correctRef.current,
+          score: scoreRef.current,
+        });
+        setQuestion(nextQ);
+        setCurrentLetterIdx(0);
+        setWordErrors(0);
+        setFeedback(null);
+        setOwlMsg(OWL_MESSAGES.start);
+        cancelSpeech();
+        speakWord(nextQ.word.toLowerCase());
+      }
     }, 1500);
   };
 
