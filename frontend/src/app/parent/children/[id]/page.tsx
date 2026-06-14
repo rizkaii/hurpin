@@ -75,6 +75,7 @@ const MODE_META: Record<string, { icon: string; label: string }> = {
   mengenali: { icon: '👀', label: 'Mengenali' },
   memahami:  { icon: '🤔', label: 'Memahami'  },
   membaca:   { icon: '📖', label: 'Membaca'   },
+  menulis:   { icon: '✏️', label: 'Menulis'   },
 };
 
 function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {

@@ -192,15 +192,19 @@ export type GameKey =
   | 'tema-buah-mengenali'
   | 'tema-buah-memahami'
   | 'tema-buah-membaca'
+  | 'tema-buah-menulis'
   | 'tema-tanaman-hias-mengenali'
   | 'tema-tanaman-hias-memahami'
   | 'tema-tanaman-hias-membaca'
+  | 'tema-tanaman-hias-menulis'
   | 'tema-tanaman-sayur-mengenali'
   | 'tema-tanaman-sayur-memahami'
   | 'tema-tanaman-sayur-membaca'
+  | 'tema-tanaman-sayur-menulis'
   | 'tema-tanaman-pohon-mengenali'
   | 'tema-tanaman-pohon-memahami'
-  | 'tema-tanaman-pohon-membaca';
+  | 'tema-tanaman-pohon-membaca'
+  | 'tema-tanaman-pohon-menulis';
 
 export interface GameStat {
   game_key: GameKey;

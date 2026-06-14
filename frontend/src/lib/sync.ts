@@ -13,19 +13,23 @@ const GAME_KEY_TO_STORAGE: Partial<Record<GameKey, string>> = {
   tebak: 'hurpin_tebak_game',
   gelembung: 'hurpin_bubble_game',
   kereta: 'hurpin_train_game',
-  // Tema games — 4 tema × 3 mode
+  // Tema games — 4 tema × 4 mode
   'tema-buah-mengenali':          'hurpin_tema_buah_mengenali',
   'tema-buah-memahami':           'hurpin_tema_buah_memahami',
   'tema-buah-membaca':            'hurpin_tema_buah_membaca',
+  'tema-buah-menulis':            'hurpin_tema_buah_menulis',
   'tema-tanaman-hias-mengenali':  'hurpin_tema_tanaman-hias_mengenali',
   'tema-tanaman-hias-memahami':   'hurpin_tema_tanaman-hias_memahami',
   'tema-tanaman-hias-membaca':    'hurpin_tema_tanaman-hias_membaca',
+  'tema-tanaman-hias-menulis':    'hurpin_tema_tanaman-hias_menulis',
   'tema-tanaman-sayur-mengenali': 'hurpin_tema_tanaman-sayur_mengenali',
   'tema-tanaman-sayur-memahami':  'hurpin_tema_tanaman-sayur_memahami',
   'tema-tanaman-sayur-membaca':   'hurpin_tema_tanaman-sayur_membaca',
+  'tema-tanaman-sayur-menulis':   'hurpin_tema_tanaman-sayur_menulis',
   'tema-tanaman-pohon-mengenali': 'hurpin_tema_tanaman-pohon_mengenali',
   'tema-tanaman-pohon-memahami':  'hurpin_tema_tanaman-pohon_memahami',
   'tema-tanaman-pohon-membaca':   'hurpin_tema_tanaman-pohon_membaca',
+  'tema-tanaman-pohon-menulis':   'hurpin_tema_tanaman-pohon_menulis',
 };
 
 /**
