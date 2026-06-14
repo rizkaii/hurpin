@@ -52,14 +52,53 @@ export default function MenulisPage() {
   const currentLetter = isNumberMode ? numberList[currentIndex] : allLetters[currentIndex]?.letter;
 
   // Hydrate persisted indices on the client so SSR doesn't see localStorage.
-  // The initial render shows 0 (matching the server) and is corrected once
-  // the client mounts. This is a legitimate use of setState-in-effect: we are
-  // syncing React state with an external system (localStorage).
+  // Also falls back to progress data (letters_traced count) if the menulis
+  // index key is missing — happens after a fresh Docker restart where
+  // SyncProvider restored hurpin_progress but the menulis-specific keys
+  // haven't been written yet.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing client-only localStorage to React state
-    setSavedLower(loadIndex('lower'));
-    setSavedUpper(loadIndex('upper'));
-    setSavedNumber(loadIndex('number'));
+    function resolveIndex(lc: LCase): number {
+      const direct = loadIndex(lc);
+      if (direct > 0) return direct;
+
+      // Fallback: derive from letters_traced / numbers_traced in hurpin_progress
+      if (typeof window === 'undefined') return 0;
+      try {
+        const raw = localStorage.getItem('hurpin_progress');
+        if (!raw) return 0;
+        const prog = JSON.parse(raw) as { lettersTraced?: string[]; numbersTraced?: string[] };
+        if (lc === 'number') {
+          return Math.min(prog.numbersTraced?.length ?? 0, 10);
+        }
+        // lower and upper share the same traced list
+        return Math.min(prog.lettersTraced?.length ?? 0, allLetters.length);
+      } catch {
+        return 0;
+      }
+    }
+
+    function applyResolved() {
+      const lower  = resolveIndex('lower');
+      const upper  = resolveIndex('upper');
+      const number = resolveIndex('number');
+
+      setSavedLower(lower);
+      setSavedUpper(upper);
+      setSavedNumber(number);
+
+      // Persist the resolved values so next renders are consistent
+      if (lower  > 0 && loadIndex('lower')  === 0) saveIndex('lower',  lower);
+      if (number > 0 && loadIndex('number') === 0) saveIndex('number', number);
+    }
+
+    // Run immediately (catches already-restored data)
+    applyResolved();
+
+    // Re-run after a short delay to catch SyncProvider's async restore
+    // (SyncProvider fetches from server in useEffect which may complete after us)
+    const timer = setTimeout(applyResolved, 1500);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /** Update the saved-index state for the active mode (mirrors localStorage). */
