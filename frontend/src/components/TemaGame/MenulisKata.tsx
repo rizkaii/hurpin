@@ -299,8 +299,8 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
         <div className="h-full flex flex-col lg:flex-row items-center justify-center px-4 pt-2 gap-4 md:gap-10 mx-auto max-w-6xl">
           
           {/* TOP/LEFT: Word and Image context */}
-        <div className="flex flex-col items-center gap-2 lg:gap-4 shrink-0 mt-0 lg:mt-0 lg:w-1/3">
-          <div className="hidden lg:flex items-end gap-2 shrink-0">
+          <div className="flex flex-col items-center gap-4 shrink-0 mt-2 lg:mt-0 lg:w-1/3">
+          <div className="flex items-end gap-2">
             <motion.div animate={owlBounce ? { y: [-10, 0] } : {}} transition={{ type: 'spring', stiffness: 400 }}>
               <Image src={feedback === 'wrong' ? '/assets/owl/owl_looking.png' : '/assets/owl/owl_draw_teach.png'} alt="owl" width={64} height={64} className="object-contain drop-shadow-md" priority />
             </motion.div>
@@ -311,18 +311,18 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
             </AnimatePresence>
           </div>
 
-          <div className="bg-white rounded-[1.5rem] lg:rounded-[2rem] shadow-xl p-2 lg:p-5 flex flex-row lg:flex-col items-center mx-auto gap-2 lg:gap-3 w-full max-w-[280px] sm:max-w-xs lg:w-64 relative overflow-hidden shrink-0 min-h-0 border-2 border-purple-100 lg:border-none">
-            <WordImage query={question.item.imageQuery} emoji={question.item.emoji} size="w-12 h-12 lg:w-32 lg:h-32 drop-shadow-lg shrink-0" />
-            <div className="flex gap-1 flex-wrap justify-center p-1.5 lg:p-2 bg-gray-50 rounded-xl w-full border lg:border-2 border-gray-100 shrink min-h-0">
+          <div className="bg-white rounded-[2rem] shadow-2xl p-4 sm:p-5 flex flex-col items-center gap-3 w-48 sm:w-56 md:w-64 relative overflow-hidden">
+            <WordImage query={question.item.imageQuery} emoji={question.item.emoji} size="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-lg" />
+            <div className="flex gap-1.5 flex-wrap justify-center p-2 bg-gray-50 rounded-xl w-full border-2 border-gray-100">
               {question.word.split('').map((char, index) => {
                 const isCurrent = index === currentLetterIdx;
                 const isDone = index < currentLetterIdx;
                 const isSpace = !char.match(/[a-zA-Z0-9]/);
                 
-                if (isSpace) return <span key={index} className="w-1.5 lg:w-2">{char}</span>;
+                if (isSpace) return <span key={index} className="w-2">{char}</span>;
 
                 return (
-                  <div key={index} className={`w-5 h-6 lg:w-8 lg:h-10 rounded text-center flex items-center justify-center font-extrabold text-[15px] lg:text-2xl transition-all border-b-[3px] lg:border-b-4
+                  <div key={index} className={`w-6 h-8 sm:w-8 sm:h-10 rounded-lg flex items-center justify-center font-extrabold text-lg sm:text-2xl transition-all border-b-4
                     ${isCurrent ? 'bg-yellow-100 border-yellow-400 text-yellow-700 scale-110 shadow-sm' 
                       : isDone ? 'bg-green-100 border-green-400 text-green-700' 
                       : 'bg-white border-gray-200 text-gray-300'}`}
@@ -336,13 +336,8 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
         </div>
 
         {/* BOTTOM/RIGHT: Tracing Canvas */}
-        <div className="flex flex-col items-center w-full max-w-[320px] lg:max-w-lg lg:w-2/3 shrink min-h-0">
-          <div className="w-full bg-white rounded-2xl lg:rounded-3xl shadow-xl border-[3px] lg:border-4 border-yellow-200 overflow-hidden relative shrink min-h-0 flex items-center justify-center" 
-               style={{
-                 maxWidth: 'calc((100dvh - 160px) * 1.33)',
-                 maxHeight: 'calc(100dvh - 160px)',
-                 aspectRatio: '4/3'
-               }}>
+        <div className="flex flex-col items-center w-full max-w-md lg:max-w-lg lg:w-2/3">
+          <div className="w-full bg-white rounded-3xl shadow-xl border-4 border-yellow-200 overflow-hidden relative" style={{aspectRatio: '540/400'}}>
             {skipDraw ? (
               <div className="w-full h-full flex items-center justify-center">
                 <div className="animate-spin w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full" />
@@ -367,18 +362,18 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
             </AnimatePresence>
           </div>
 
-          <div className="flex gap-2 lg:gap-3 w-full mt-2 lg:mt-4 shrink-0">
+          <div className="flex gap-3 w-full mt-4">
             <button
               onClick={() => canvasRef.current?.clear()}
               disabled={!!feedback || skipDraw}
-              className="flex-1 py-1.5 lg:py-3 bg-gray-100 text-gray-600 rounded-xl lg:rounded-2xl font-extrabold text-sm lg:text-base hover:bg-gray-200 transition-all border-b-2 lg:border-b-4 border-gray-300 disabled:opacity-50"
+              className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-2xl font-extrabold hover:bg-gray-200 transition-all border-b-4 border-gray-300 disabled:opacity-50"
             >
               Hapus
             </button>
             <button
               onClick={() => canvasRef.current?.check()}
               disabled={!!feedback || skipDraw}
-              className="flex-2 w-[60%] py-1.5 lg:py-3 bg-yellow-400 text-white rounded-xl lg:rounded-2xl font-extrabold text-sm lg:text-base hover:bg-yellow-500 transition-all border-b-2 lg:border-b-4 border-yellow-600 shadow-md flex items-center justify-center gap-1 lg:gap-2 disabled:opacity-50"
+              className="flex-2 w-[60%] py-3 bg-yellow-400 text-white rounded-2xl font-extrabold hover:bg-yellow-500 transition-all border-b-4 border-yellow-600 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
             >
               Cek Tulisan ✍️
             </button>
