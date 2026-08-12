@@ -67,8 +67,8 @@ function StatCard({ value, label, color }: { value: string; label: string; color
 const TEMA_META: Record<string, { icon: string; label: string; color: string; border: string }> = {
   buah:           { icon: '🍎', label: 'Buah-buahan',  color: 'bg-red-50',    border: 'border-red-200'    },
   'tanaman-hias': { icon: '🌸', label: 'Tanaman Hias', color: 'bg-pink-50',   border: 'border-pink-200'   },
-  'tanaman-sayur':{ icon: '🥦', label: 'Sayur-sayuran',color: 'bg-green-50',  border: 'border-green-200'  },
-  'tanaman-pohon':{ icon: '🌳', label: 'Pohon-pohonan',color: 'bg-amber-50',  border: 'border-amber-200'  },
+  'tanaman-sayur':{ icon: '🥦', label: 'Tanaman Sayur',color: 'bg-green-50',  border: 'border-green-200'  },
+  'tanaman-pohon':{ icon: '🌿', label: 'Tanaman Obat', color: 'bg-amber-50',  border: 'border-amber-200'  },
 };
 
 const MODE_META: Record<string, { icon: string; label: string }> = {

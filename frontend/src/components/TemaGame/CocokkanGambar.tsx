@@ -210,41 +210,41 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
     const earnedStars   = calcStarsFromWinrate(correct, totalAnswered);
     const winratePct    = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0;
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-5 px-4 pb-12 sm:pb-16">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 sm:gap-5 px-3 sm:px-4 pb-8 sm:pb-12 lg:pb-16 overflow-y-auto">
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 200 }}
-          className="bg-white rounded-3xl shadow-2xl border-4 border-blue-300 p-6 text-center max-w-sm w-full"
+          className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border-3 sm:border-4 border-blue-300 p-4 sm:p-6 text-center max-w-[320px] sm:max-w-sm w-full"
         >
           <motion.div
             animate={{ y: [0, -12, 0] }}
             transition={{ repeat: 3, duration: 0.5 }}
-            className="flex justify-center mb-3"
+            className="flex justify-center mb-2 sm:mb-3"
           >
-            <Image src="/assets/owl/owl_draw_teach.png" alt="owl" width={100} height={100} className="object-contain" priority />
+            <Image src="/assets/owl/owl_draw_teach.png" alt="owl" width={100} height={100} className="w-20 h-20 sm:w-24 sm:h-24 object-contain" priority />
           </motion.div>
-          <p className="font-extrabold text-2xl text-gray-800 mb-1">Selesai! 🎉</p>
-          <div className="flex justify-center gap-3 my-3">
+          <p className="font-extrabold text-xl sm:text-2xl text-gray-800 mb-1">Selesai! 🎉</p>
+          <div className="flex justify-center gap-2 sm:gap-3 my-2 sm:my-3">
             {[1, 2, 3].map((s) => (
               <motion.span key={s} initial={{ scale: 0 }} animate={{ scale: 1 }}
                 transition={{ delay: s * 0.18, type: 'spring' }}
-                className={`text-5xl ${s <= displayStars ? '' : 'opacity-20 grayscale'}`}>⭐</motion.span>
+                className={`text-3xl sm:text-5xl ${s <= displayStars ? '' : 'opacity-20 grayscale'}`}>⭐</motion.span>
             ))}
           </div>
-          <p className="text-lg font-extrabold text-gray-700 mb-0.5">
+          <p className="text-base sm:text-lg font-extrabold text-gray-700 mb-0.5">
             {correct} / {totalAnswered} benar · {winratePct}%
           </p>
           {earnedStars > 0 ? (
             <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6, type: 'spring' }}
-              className="text-base font-extrabold text-yellow-500 mb-4">
+              className="text-sm sm:text-base font-extrabold text-yellow-500 mb-3 sm:mb-4">
               +{earnedStars} ⭐ bintang didapat!
             </motion.p>
           ) : (
-            <p className="text-sm text-gray-400 mb-4">Winrate &lt;40% — coba lagi ya! 💪</p>
+            <p className="text-xs sm:text-sm text-gray-400 mb-3 sm:mb-4">Winrate &lt;40% — coba lagi ya! 💪</p>
           )}
           <button onClick={onBack}
-            className="w-full px-8 py-4 rounded-2xl text-white text-lg font-extrabold shadow-lg hover:scale-105 active:scale-95 transition-all"
+            className="w-full px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-base sm:text-lg font-extrabold shadow-lg hover:scale-105 active:scale-95 transition-all"
             style={{ background: 'linear-gradient(135deg,#60a5fa,#2563eb)', boxShadow: '0 5px 0 #1e3a8a' }}>
             Main Lagi!
           </button>
@@ -254,82 +254,82 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   }
 
   return (
-    <div className="w-full h-full flex flex-col">
+    <div className="w-full h-full flex flex-col overflow-hidden">
       {/* HUD */}
-      <div className="flex-shrink-0 px-4 pt-2 pb-1.5 flex flex-col gap-1">
+      <div className="flex-shrink-0 px-3 sm:px-4 pt-2 pb-1.5 flex flex-col gap-1">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold text-white/80 bg-white/20 rounded-full px-3 py-1">
+          <span className="text-[10px] sm:text-xs font-extrabold text-white/80 bg-white/20 rounded-full px-2.5 sm:px-3 py-1">
             Ronde {round + 1} / {totalRounds}
           </span>
           <motion.div key={score} initial={{ scale: 1.3 }} animate={{ scale: 1 }}
-            className="bg-yellow-400 text-white font-extrabold text-sm px-4 py-1.5 rounded-full shadow"
+            className="bg-yellow-400 text-white font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-1 sm:py-1.5 rounded-full shadow"
             style={{ boxShadow: '0 3px 0 #d97706' }}>
             {(correct + wrong) > 0 ? `${Math.round((correct / (correct + wrong)) * 100)}%` : '0%'}
           </motion.div>
         </div>
-        <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
+        <div className="w-full h-2.5 sm:h-3 bg-white/30 rounded-full overflow-hidden">
           <motion.div className="h-full bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full"
             animate={{ width: `${((round * images.length + matched.size) / (totalRounds * 3)) * 100}%` }}
             transition={{ duration: 0.5 }} />
         </div>
-        <p className="text-center text-[10px] text-white/70 font-bold">
+        <p className="text-center text-[9px] sm:text-[10px] text-white/70 font-bold">
           {correct + wrong} dijawab · {correct} benar
         </p>
       </div>
 
       {/* Owl row */}
-      <div className="flex items-end gap-2 px-4 pb-2 shrink-0">
+      <div className="flex items-end gap-1.5 sm:gap-2 px-3 sm:px-4 pb-1.5 sm:pb-2 shrink-0">
         <motion.div animate={owlBounce ? { y: [-8, 0] } : {}} transition={{ type: 'spring', stiffness: 400 }}>
           <Image src={lastMatchOk === true ? '/assets/owl/owl_draw_teach.png' : '/assets/owl/owl_looking.png'}
-            alt="owl" width={52} height={52} className="object-contain drop-shadow-md" priority />
+            alt="owl" width={52} height={52} className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 object-contain drop-shadow-md" priority />
         </motion.div>
         <AnimatePresence mode="wait">
           <motion.div key={owlMsg} initial={{ opacity: 0, scale: 0.8, x: -8 }} animate={{ opacity: 1, scale: 1, x: 0 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            className="bg-white rounded-2xl rounded-bl-none px-3 py-1.5 shadow border-2 border-purple-100 max-w-[200px]">
-            <p className="text-xs font-bold text-gray-700 leading-snug">{owlMsg}</p>
+            className="bg-white rounded-2xl rounded-bl-none px-2.5 sm:px-3 py-1 sm:py-1.5 shadow border-2 border-purple-100 max-w-[160px] sm:max-w-[200px]">
+            <p className="text-[10px] sm:text-xs font-bold text-gray-700 leading-snug">{owlMsg}</p>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Game area */}
-      <div className="flex-1 flex items-center justify-center gap-4 sm:gap-10 px-3 sm:px-6 pb-10 sm:pb-14 overflow-y-auto">
-        <div className="flex flex-col gap-3 sm:gap-5">
+      {/* Game area - responsive untuk portrait dan landscape */}
+      <div className="flex-1 flex items-center justify-center gap-2 sm:gap-4 lg:gap-10 px-2 sm:px-3 md:px-6 pb-6 sm:pb-10 lg:pb-14 overflow-y-auto min-h-0">
+        <div className="flex flex-col gap-2 sm:gap-3 lg:gap-5">
           {images.map((item) => {
             const isMatched = matched.has(item.name);
             const isSelected = selectedImage?.name === item.name;
             const isWrong = wrongPair?.startsWith(item.name);
             return (
               <motion.button key={item.name} onClick={() => handleImageTap(item)} disabled={isMatched}
-                className={`rounded-2xl overflow-hidden border-4 transition-all bg-white shadow-lg ${
+                className={`rounded-xl sm:rounded-2xl overflow-hidden border-3 sm:border-4 transition-all bg-white shadow-lg ${
                   isMatched ? 'border-green-400 opacity-50 scale-95'
                   : isWrong ? 'border-red-400'
                   : isSelected ? 'border-blue-500 shadow-xl'
                   : 'border-white/60 hover:border-white hover:scale-105'}`}
                 style={{ boxShadow: isSelected ? '0 0 20px #60a5fa60' : undefined }}
                 whileHover={!isMatched ? { scale: 1.05 } : {}} whileTap={!isMatched ? { scale: 0.95 } : {}}>
-                <WordImage query={item.imageQuery} emoji={item.emoji} size="w-[68px] h-[68px] sm:w-24 sm:h-24" />
+                <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24" />
               </motion.button>
             );
           })}
         </div>
 
-        <div className="flex flex-col items-center justify-around py-4 gap-4 sm:gap-8 shrink-0">
-          {[0, 1, 2].map((i) => <span key={i} className="text-white/40 text-sm">→</span>)}
+        <div className="flex flex-col items-center justify-around py-2 sm:py-4 gap-2 sm:gap-4 lg:gap-8 shrink-0">
+          {[0, 1, 2].map((i) => <span key={i} className="text-white/40 text-xs sm:text-sm">→</span>)}
         </div>
 
-        <div className="flex flex-col gap-3 sm:gap-5">
+        <div className="flex flex-col gap-2 sm:gap-3 lg:gap-5">
           {names.map((name) => {
             const isMatched = matched.has(name);
             const isSelected = selectedName === name;
             const isWrong = wrongPair?.endsWith(name);
             return (
               <motion.button key={name} onClick={() => handleNameTap(name)} disabled={isMatched}
-                className="px-3 py-3 sm:px-5 sm:py-4 rounded-2xl font-extrabold text-white text-sm sm:text-base shadow-lg transition-all leading-tight"
+                className="px-2.5 sm:px-3 lg:px-5 py-2.5 sm:py-3 lg:py-4 rounded-xl sm:rounded-2xl font-extrabold text-white text-xs sm:text-sm lg:text-base shadow-lg transition-all leading-tight"
                 style={{
                   background: isMatched ? '#22c55e' : isWrong ? '#ef4444' : isSelected ? '#2563eb' : '#60a5fa',
-                  boxShadow: isMatched ? '0 4px 0 #15803d' : isWrong ? '0 4px 0 #b91c1c' : isSelected ? '0 4px 0 #1d4ed8' : '0 4px 0 #2563eb',
-                  minWidth: 72, maxWidth: 110, opacity: isMatched ? 0.5 : 1,
+                  boxShadow: isMatched ? '0 3px 0 #15803d' : isWrong ? '0 3px 0 #b91c1c' : isSelected ? '0 3px 0 #1d4ed8' : '0 3px 0 #2563eb',
+                  minWidth: 64, maxWidth: 100, opacity: isMatched ? 0.5 : 1,
                 }}
                 whileHover={!isMatched ? { scale: 1.05, y: -2 } : {}} whileTap={!isMatched ? { scale: 0.95 } : {}}>
                 {isMatched ? '✓ ' : ''}{name}

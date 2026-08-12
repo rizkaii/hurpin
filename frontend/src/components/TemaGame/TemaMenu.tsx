@@ -62,7 +62,13 @@ export default function TemaMenu({ tema, onSelectGame, onBack }: TemaMenuProps) 
                     ⭐ {bestScore}
                   </div>
                 )}
-                <span className="text-3xl sm:text-4xl mb-0.5 shrink-0">{mode.icon}</span>
+                <Image 
+                  src={mode.icon} 
+                  alt={mode.title}
+                  width={64}
+                  height={64}
+                  className="w-12 h-12 sm:w-16 sm:h-16 object-contain mb-0.5 shrink-0"
+                />
                 <p className="text-[10px] sm:text-xs leading-tight px-1 shrink-0">{mode.title}</p>
               </motion.button>
             );

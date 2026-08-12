@@ -25,6 +25,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: 'cover', // Penting untuk iOS dengan notch
 };
 
 export default function RootLayout({

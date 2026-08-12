@@ -1,39 +1,48 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 
 interface WordImageProps {
   query: string;
   emoji: string;
+  itemName?: string; // nama item untuk mapping ke file lokal
   size?: string;
   className?: string;
 }
 
 /**
- * Menampilkan gambar dari URL berdasarkan query.
+ * Menampilkan gambar dari aset lokal berdasarkan nama item.
  * Fallback ke emoji jika gagal load.
- * Menggunakan loremflickr.com untuk gambar relevan.
  */
-export default function WordImage({ query, emoji, size = 'w-24 h-24', className = '' }: WordImageProps) {
+export default function WordImage({ query, emoji, itemName, size = 'w-24 h-24', className = '' }: WordImageProps) {
   const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const imageUrl = `https://loremflickr.com/200/200/${encodeURIComponent(query)}`;
+  
+  // Normalize nama file (lowercase, spasi tetap ada sesuai nama file)
+  const getImagePath = (name: string): string => {
+    // Nama file lowercase sesuai dengan yang ada di folder
+    const normalizedName = name.toLowerCase();
+    return `/assets/permainan/${normalizedName}.png`;
+  };
+
+  const imagePath = itemName ? getImagePath(itemName) : null;
 
   return (
     <div className={`${size} rounded-2xl overflow-hidden border-2 border-amber-200 shadow-inner relative bg-amber-50 flex items-center justify-center ${className}`}>
-      {/* Emoji sebagai fallback / placeholder saat loading */}
-      {(!loaded || failed) && (
+      {/* Emoji sebagai fallback jika tidak ada gambar atau gagal load */}
+      {(!imagePath || failed) && (
         <span className="text-5xl">{emoji}</span>
       )}
-      {/* Gambar dari URL */}
-      {!failed && (
-        <img
-          src={imageUrl}
-          alt={query}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity ${loaded ? 'opacity-100' : 'opacity-0'}`}
-          onLoad={() => setLoaded(true)}
+      {/* Gambar dari aset lokal */}
+      {imagePath && !failed && (
+        <Image
+          src={imagePath}
+          alt={itemName || query}
+          fill
+          className="object-contain p-1"
           onError={() => setFailed(true)}
-          loading="lazy"
+          sizes="200px"
+          priority
         />
       )}
     </div>

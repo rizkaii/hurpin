@@ -38,14 +38,14 @@ var validGameKeys = map[string]string{
 	"tema-tanaman-hias-memahami":  "Tanaman Hias: Memahami Huruf",
 	"tema-tanaman-hias-membaca":   "Tanaman Hias: Membaca Huruf",
 	"tema-tanaman-hias-menulis":   "Tanaman Hias: Menulis Kata",
-	"tema-tanaman-sayur-mengenali": "Sayur-sayuran: Mengenali Huruf",
-	"tema-tanaman-sayur-memahami":  "Sayur-sayuran: Memahami Huruf",
-	"tema-tanaman-sayur-membaca":   "Sayur-sayuran: Membaca Huruf",
-	"tema-tanaman-sayur-menulis":   "Sayur-sayuran: Menulis Kata",
-	"tema-tanaman-pohon-mengenali": "Pohon-pohonan: Mengenali Huruf",
-	"tema-tanaman-pohon-memahami":  "Pohon-pohonan: Memahami Huruf",
-	"tema-tanaman-pohon-membaca":   "Pohon-pohonan: Membaca Huruf",
-	"tema-tanaman-pohon-menulis":   "Pohon-pohonan: Menulis Kata",
+	"tema-tanaman-sayur-mengenali": "Tanaman Sayur: Mengenali Huruf",
+	"tema-tanaman-sayur-memahami":  "Tanaman Sayur: Memahami Huruf",
+	"tema-tanaman-sayur-membaca":   "Tanaman Sayur: Membaca Huruf",
+	"tema-tanaman-sayur-menulis":   "Tanaman Sayur: Menulis Kata",
+	"tema-tanaman-pohon-mengenali": "Tanaman Obat: Mengenali Huruf",
+	"tema-tanaman-pohon-memahami":  "Tanaman Obat: Memahami Huruf",
+	"tema-tanaman-pohon-membaca":   "Tanaman Obat: Membaca Huruf",
+	"tema-tanaman-pohon-menulis":   "Tanaman Obat: Menulis Kata",
 }
 
 // gameOrder is the canonical ordering used when returning game stats so the

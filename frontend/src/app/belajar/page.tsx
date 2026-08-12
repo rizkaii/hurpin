@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReadingGame from '@/components/ReadingGame/ReadingGame';
 
 type View = 'menu' | 'playing';
 
 const LEVELS = [
-  { id: 1, title: 'Kata Pendek', desc: '2 suku kata', icon: '🌱', color: '#10b981', shadow: '#059669', words: 5 },
-  { id: 2, title: 'Kata Sedang', desc: '2-3 suku kata', icon: '🌿', color: '#0891b2', shadow: '#0e7490', words: 5 },
-  { id: 3, title: 'Kata Panjang', desc: '3+ suku kata', icon: '🌳', color: '#7c3aed', shadow: '#5b21b6', words: 5 },
+  { id: 1, title: 'Kata Pendek', desc: '2 suku kata', icon: '/assets/icon/kata_pendek.png', color: '#10b981', shadow: '#059669', words: 5 },
+  { id: 2, title: 'Kata Sedang', desc: '2-3 suku kata', icon: '/assets/icon/kata_sedang.png', color: '#0891b2', shadow: '#0e7490', words: 5 },
+  { id: 3, title: 'Kata Panjang', desc: '3+ suku kata', icon: '/assets/icon/kata_panjang.png', color: '#7c3aed', shadow: '#5b21b6', words: 5 },
 ];
 
 export default function BelajarPage() {
@@ -45,10 +46,11 @@ export default function BelajarPage() {
           <span className="absolute -top-3 -left-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <span className="absolute -top-3 -right-5 text-yellow-300 text-lg pointer-events-none">✦</span>
           <div
-            className="px-5 sm:px-8 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-xl shadow-xl"
+            className="px-5 sm:px-8 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-xl shadow-xl flex items-center gap-2"
             style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', boxShadow: '0 6px 0 #5b21b6' }}
           >
-            🗺️ Petualangan Belajar
+            <Image src="/assets/icon/journey_icon.png" alt="journey" width={24} height={24} className="w-5 h-5 sm:w-6 sm:h-6" />
+            Petualangan Belajar
           </div>
         </div>
 
@@ -67,10 +69,13 @@ export default function BelajarPage() {
               className="flex flex-col items-center justify-start sm:justify-center h-full gap-4 sm:gap-8 px-4 pb-4 overflow-y-auto"
             >
               {/* Intro text */}
-              <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-purple-200 px-6 py-4 text-center max-w-sm">
-                <p className="font-extrabold text-purple-700 text-lg sm:text-xl mb-1">
-                  📖 Merangkai Suku Kata
-                </p>
+              <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-purple-200 px-6 py-4 text-center max-w-sm flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <Image src="/assets/icon/reading_learn.png" alt="reading" width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8" />
+                  <p className="font-extrabold text-purple-700 text-lg sm:text-xl">
+                    Merangkai Suku Kata
+                  </p>
+                </div>
                 <p className="text-sm text-gray-600">
                   Belajar membaca dari huruf → suku kata → kata!
                 </p>
@@ -90,7 +95,7 @@ export default function BelajarPage() {
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    <span className="text-4xl sm:text-5xl">{lv.icon}</span>
+                    <Image src={lv.icon} alt={lv.title} width={96} height={96} className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-contain" />
                     <div className="text-center">
                       <p className="text-base sm:text-lg">{lv.title}</p>
                       <p className="text-xs sm:text-sm opacity-80">{lv.desc}</p>
