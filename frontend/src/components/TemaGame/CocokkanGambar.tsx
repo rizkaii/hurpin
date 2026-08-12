@@ -308,7 +308,7 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
                   : 'border-white/60 hover:border-white hover:scale-105'}`}
                 style={{ boxShadow: isSelected ? '0 0 20px #60a5fa60' : undefined }}
                 whileHover={!isMatched ? { scale: 1.05 } : {}} whileTap={!isMatched ? { scale: 0.95 } : {}}>
-                <WordImage query={item.imageQuery} emoji={item.emoji} size="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24" />
+                <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24" />
               </motion.button>
             );
           })}

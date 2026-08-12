@@ -48,7 +48,7 @@ export default function PermainanPage() {
   // Header title & back logic
   const headerTitle = view === 'select-tema' ? '🎮 Permainan'
     : view === 'tema-menu' ? selectedTema?.title
-    : `${selectedMode?.icon} ${selectedMode?.title}`;
+    : selectedMode?.title;
 
   const handleBack = view === 'select-tema' ? undefined
     : view === 'tema-menu' ? handleBackToSelect
@@ -80,8 +80,11 @@ export default function PermainanPage() {
         )}
 
         <div className="relative flex items-center justify-center">
-          <div className="px-4 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-white text-sm sm:text-lg shadow-xl max-w-[200px] sm:max-w-none text-center"
+          <div className="px-4 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-white text-sm sm:text-lg shadow-xl max-w-[200px] sm:max-w-none text-center flex items-center gap-2 justify-center"
             style={{ background: 'linear-gradient(135deg,#22c55e,#16a34a)', boxShadow: '0 5px 0 #14532d' }}>
+            {view === 'playing' && selectedMode && (
+              <Image src={selectedMode.icon} alt={selectedMode.title} width={24} height={24} className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
+            )}
             {headerTitle}
           </div>
         </div>

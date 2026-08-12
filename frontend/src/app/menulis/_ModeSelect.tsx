@@ -41,34 +41,35 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
         <div className="sm:hidden w-11" />
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 gap-1 sm:gap-1 min-h-0 overflow-hidden">
-        <div className="flex flex-col items-center gap-0.5 sm:gap-1 flex-shrink min-h-0">
-          <div
-            className="bg-white/90 rounded-2xl border-2 border-purple-200 px-3 sm:px-4 py-1 sm:py-1.5 shadow-xl font-extrabold text-gray-700 text-center text-[10px] sm:text-sm shrink-0"
-            style={{ fontFamily: '"Fredoka", sans-serif' }}
-          >
-            Mau latihan<br />huruf apa?
+      <div className="relative z-10 flex-1 flex flex-col sm:flex-row items-center justify-center px-4 sm:px-6 min-h-0 overflow-hidden">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-8">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 flex-shrink-0">
+            <div
+              className="bg-white/90 rounded-2xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-2.5 shadow-xl font-extrabold text-gray-700 text-center text-xs sm:text-base shrink-0"
+              style={{ fontFamily: '"Fredoka", sans-serif' }}
+            >
+              Mau latihan<br />huruf apa?
+            </div>
+            <Image
+              src="/assets/owl/owl_draw_teach.png"
+              alt="owl"
+              width={280}
+              height={280}
+              className="object-contain drop-shadow-2xl w-[180px] h-[180px] sm:w-[240px] sm:h-[240px] lg:w-[280px] lg:h-[280px]"
+              style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))' }}
+              priority
+            />
           </div>
-          <Image
-            src="/assets/owl/owl_draw_teach.png"
-            alt="owl"
-            width={200}
-            height={200}
-            className="object-contain drop-shadow-2xl w-[100px] h-[100px] sm:w-[140px] sm:h-[140px] lg:w-[160px] lg:h-[160px]"
-            style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))' }}
-            priority
-          />
-        </div>
 
-        <div className="flex flex-col gap-2 sm:gap-4 flex-shrink-0 w-full max-w-[320px] sm:max-w-none">
+          <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0 w-full max-w-[360px] sm:max-w-none sm:-ml-4 lg:-ml-19">
           <p
-            className="text-center font-extrabold text-gray-800 text-[11px] sm:text-lg drop-shadow-sm px-2"
+            className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-sm px-2"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
             Pilih jenis huruf yang ingin dipelajari:
           </p>
 
-          <div className="flex flex-row gap-2 sm:gap-4 justify-center px-2 sm:px-0">
+          <div className="flex flex-row gap-3 sm:gap-5 lg:gap-6 justify-center px-0 sm:px-0">
             <ModeCard
               kind="number"
               glyph="1"
@@ -103,6 +104,7 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
               onSelect={onSelect}
             />
           </div>
+        </div>
         </div>
       </div>
     </div>

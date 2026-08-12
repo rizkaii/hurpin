@@ -373,6 +373,7 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
               <WordImage
                 query={question.item.imageQuery}
                 emoji={question.item.emoji}
+                itemName={question.item.name}
                 size="w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 drop-shadow-lg"
               />
               <button

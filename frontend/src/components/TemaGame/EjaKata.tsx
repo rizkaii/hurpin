@@ -275,7 +275,7 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
 
         <motion.div key={item.name} initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           className="flex flex-col items-center gap-1.5 sm:gap-2">
-          <WordImage query={item.imageQuery} emoji={item.emoji} size="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 drop-shadow-xl" />
+          <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 drop-shadow-xl" />
           <button onClick={() => { cancelSpeech(); speakWord(item.name.toLowerCase()); }}
             className="flex items-center gap-1.5 sm:gap-2 bg-green-50 border-2 border-green-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full active:scale-95 transition-all hover:bg-green-100">
             <span className="text-base sm:text-lg">🔊</span>
