@@ -49,7 +49,7 @@ services:
       DB_USER:                   ${DB_USER}
       DB_PASSWORD:               ${DB_PASSWORD}
       DB_NAME:                   ${DB_NAME}
-      DB_SSLMODE:                ${DB_SSLMODE:-require}
+      DB_SSLMODE:                ${DB_SSLMODE:-disable}
       JWT_SECRET:                ${JWT_SECRET}
       JWT_EXPIRY_HOURS:          ${JWT_EXPIRY_HOURS:-72}
       CORS_ALLOWED_ORIGINS:      https://${DOMAIN_NAME}
@@ -114,6 +114,8 @@ services:
 volumes:
   pgdata:
   certbot_certs:
+    external: true
+    name: hurpin_certbot_certs
   certbot_www:
 
 networks:
