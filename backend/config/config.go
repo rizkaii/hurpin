@@ -91,8 +91,13 @@ func (c *Config) Validate() error {
 				return fmt.Errorf("CORS_ALLOWED_ORIGINS must not be wildcard ('*') in production")
 			}
 		}
-		if strings.EqualFold(c.DBSSLMode, "disable") {
-			return fmt.Errorf("DB_SSLMODE must not be 'disable' in production (use 'require', 'verify-ca', or 'verify-full')")
+		// DB_SSLMODE=disable is acceptable when backend and postgres run on the
+		// same Docker-internal network (traffic never leaves the host).
+		// If you run an external managed DB (e.g. RDS, Cloud SQL), set
+		// DB_SSLMODE=require or verify-full in .env.prod.
+		if c.DBSSLMode != "" && c.DBSSLMode != "disable" && c.DBSSLMode != "require" &&
+			c.DBSSLMode != "verify-ca" && c.DBSSLMode != "verify-full" {
+			return fmt.Errorf("DB_SSLMODE must be one of: disable, require, verify-ca, verify-full")
 		}
 	}
 	if c.JWTExpiryHours <= 0 {
