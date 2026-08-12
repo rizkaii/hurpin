@@ -127,7 +127,7 @@ sleep 3
 
 info "Requesting certificate for ${DOMAIN_NAME}…"
 if docker run --rm \
-    -v "certbot_certs:/etc/letsencrypt" \
+    -v "hurpin_certbot_certs:/etc/letsencrypt" \
     -v "$(pwd)/certbot_www:/var/www/certbot" \
     certbot/certbot certonly \
         --webroot \
