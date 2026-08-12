@@ -115,12 +115,13 @@ info "Starting a temporary Nginx on port 80 for the ACME challenge…"
 mkdir -p certbot_www
 
 # Bring up a minimal nginx just for the challenge
+# We map certbot_www to /usr/share/nginx/html because that's Nginx's default root.
+# Certbot will create .well-known/acme-challenge/ inside it.
 docker run --rm -d \
     --name hurpin-certbot-tmp \
     -p 80:80 \
-    -v "$(pwd)/certbot_www:/var/www/certbot" \
-    nginx:1.27-alpine \
-    sh -c 'mkdir -p /var/www/certbot && nginx -g "daemon off;"' 2>/dev/null || true
+    -v "$(pwd)/certbot_www:/usr/share/nginx/html" \
+    nginx:1.27-alpine 2>/dev/null || true
 
 sleep 3
 
