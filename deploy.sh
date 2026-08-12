@@ -147,6 +147,19 @@ fi
 # Stop temporary nginx
 docker stop hurpin-certbot-tmp 2>/dev/null || true
 
+# Ensure cert files exist in the volume (self-signed fallback if certbot failed)
+# This prevents Nginx from crashing on startup when real certs aren't available.
+CERT_DIR="/var/lib/docker/volumes/hurpin_certbot_certs/_data/live/${DOMAIN_NAME}"
+if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
+    warn "No SSL cert found — generating temporary self-signed certificate…"
+    mkdir -p "${CERT_DIR}"
+    openssl req -x509 -nodes -days 30 -newkey rsa:2048 \
+        -keyout "${CERT_DIR}/privkey.pem" \
+        -out "${CERT_DIR}/fullchain.pem" \
+        -subj "/CN=${DOMAIN_NAME}" 2>/dev/null
+    info "Self-signed cert created. Run 'bash deploy.sh' again after fixing DNS to get a real cert."
+fi
+
 # ── Build & start containers ──────────────────────────────────────────────────
 echo -e "\n${BOLD}━━━ Building & Starting Containers ━━━${NC}"
 info "docker compose -f docker-compose.prod.yml --env-file ${ENV_FILE} up --build -d"
@@ -166,7 +179,7 @@ docker inspect --format='{{.State.Health.Status}}' hurpin-backend 2>/dev/null | 
 
 # ── Auto-renewal cron ─────────────────────────────────────────────────────────
 info "Installing Certbot auto-renewal cron (runs at 00:00 and 12:00 UTC daily)…"
-CRON_JOB="0 0,12 * * * docker run --rm -v certbot_certs:/etc/letsencrypt -v $(pwd)/certbot_www:/var/www/certbot certbot/certbot renew --quiet && docker exec hurpin-nginx nginx -s reload"
+CRON_JOB="0 0,12 * * * docker run --rm -v hurpin_certbot_certs:/etc/letsencrypt -v $(pwd)/certbot_www:/var/www/certbot certbot/certbot renew --quiet && docker exec hurpin-nginx nginx -s reload"
 ( crontab -l 2>/dev/null | grep -v 'certbot/certbot renew'; echo "$CRON_JOB" ) | crontab -
 success "Cron job installed."
 
