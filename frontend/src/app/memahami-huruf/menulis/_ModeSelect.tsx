@@ -19,7 +19,7 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
         <Link
-          href="/"
+          href="/memahami-huruf"
           className="w-11 h-11 sm:w-13 sm:h-13 flex items-center justify-center rounded-2xl text-white font-extrabold text-xl sm:text-2xl shadow-xl transition-all active:scale-90 hover:brightness-110"
           style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', boxShadow: '0 5px 0 #4c1d95' }}
         >
@@ -33,7 +33,7 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
             className="px-6 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-lg sm:text-2xl shadow-xl"
             style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Fredoka", sans-serif' }}
           >
-            Belajar Menulis
+            belajar menulis
           </div>
         </div>
 
@@ -48,7 +48,7 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
               className="bg-white/90 rounded-2xl border-2 border-purple-200 px-4 sm:px-5 py-2 sm:py-2.5 shadow-xl font-extrabold text-gray-700 text-center text-xs sm:text-base shrink-0"
               style={{ fontFamily: '"Fredoka", sans-serif' }}
             >
-              Mau latihan<br />huruf apa?
+              mau latihan<br />huruf apa?
             </div>
             <Image
               src="/assets/owl/owl_draw_teach.png"
@@ -66,41 +66,41 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
             className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-sm px-2"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
-            Pilih jenis huruf yang ingin dipelajari:
+            pilih jenis huruf yang ingin dipelajari:
           </p>
 
           <div className="flex flex-row gap-3 sm:gap-5 lg:gap-6 justify-center px-0 sm:px-0">
             <ModeCard
               kind="number"
               glyph="1"
-              label="Angka"
+              label="angka"
               range="0 - 9"
               accent="green"
               savedIndex={savedNumber}
               total={numberList.length}
-              continueLabel={savedNumber > 0 ? `Lanjut angka ${numberList[savedNumber] ?? '0'} (${savedNumber + 1}/${numberList.length})` : null}
+              continueLabel={savedNumber > 0 ? `lanjut angka ${numberList[savedNumber] ?? '0'} (${savedNumber + 1}/${numberList.length})` : null}
               onSelect={onSelect}
             />
             <ModeCard
               kind="lower"
               glyph="a"
-              label="Huruf Kecil"
+              label="huruf kecil"
               range="a - z"
               accent="yellow"
               savedIndex={savedLower}
               total={allLetters.length}
-              continueLabel={savedLower > 0 ? `Lanjut huruf ${allLetters[savedLower]?.letter ?? 'a'} (${savedLower + 1}/${allLetters.length})` : null}
+              continueLabel={savedLower > 0 ? `lanjut huruf ${allLetters[savedLower]?.letter ?? 'a'} (${savedLower + 1}/${allLetters.length})` : null}
               onSelect={onSelect}
             />
             <ModeCard
               kind="upper"
               glyph="A"
-              label="Huruf Kapital"
+              label="huruf kapital"
               range="A - Z"
               accent="blue"
               savedIndex={savedUpper}
               total={allLetters.length}
-              continueLabel={savedUpper > 0 ? `Lanjut huruf ${allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} (${savedUpper + 1}/${allLetters.length})` : null}
+              continueLabel={savedUpper > 0 ? `lanjut huruf ${allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} (${savedUpper + 1}/${allLetters.length})` : null}
               onSelect={onSelect}
             />
           </div>
@@ -173,7 +173,7 @@ function ModeCard({ kind, glyph, label, range, accent, savedIndex, continueLabel
         className="w-full px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-white font-extrabold text-[8px] sm:text-xs transition-transform group-hover:scale-105"
         style={s.button}
       >
-        {savedIndex > 0 ? 'Lanjut!' : 'Pilih!'}
+        {savedIndex > 0 ? 'lanjut!' : 'pilih!'}
       </div>
     </button>
   );

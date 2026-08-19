@@ -57,7 +57,9 @@ const OWL_MESSAGES = {
 };
 
 export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
-  const totalRounds = 4;
+  const goalCount = 10; // Total pasangan yang harus dicocokkan
+  const itemsPerRound = 2; // Jumlah item per ronde
+  const totalRounds = Math.ceil(goalCount / itemsPerRound); // 5 ronde
   const gameKey = `tema-${tema.id}-memahami` as Parameters<typeof recordGameResult>[0];
 
   // Selalu mulai dari 0 — tidak restore dari localStorage
@@ -80,6 +82,7 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   const [owlMsg, setOwlMsg] = useState(OWL_MESSAGES.start);
   const [owlBounce, setOwlBounce] = useState(false);
   const [lastMatchOk, setLastMatchOk] = useState<boolean | null>(null);
+  const [usedItems, setUsedItems] = useState<Set<string>>(new Set()); // Track item yang sudah digunakan
 
   useEffect(() => {
     loadRound(0);
@@ -94,8 +97,13 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   }
 
   function loadRound(r: number) {
-    const shuffled = shuffle(tema.items);
-    const picked = shuffled.slice(0, Math.min(3, tema.items.length));
+    // Ambil item yang belum digunakan
+    const availableItems = tema.items.filter(item => !usedItems.has(item.name));
+    
+    // Ambil 2 item random untuk ronde ini
+    const shuffled = shuffle(availableItems);
+    const picked = shuffled.slice(0, Math.min(itemsPerRound, availableItems.length));
+    
     setImages(shuffle(picked));
     setNames(shuffle(picked.map((i) => i.name)));
     setMatched(new Set());
@@ -103,13 +111,18 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
     setSelectedName(null);
     setWrongPair(null);
     setLastMatchOk(null);
-    setOwlMsg(OWL_MESSAGES.start);
+    setOwlMsg(r === 0 ? OWL_MESSAGES.start : OWL_MESSAGES.roundDone);
+    
+    // Update used items
+    const newUsed = new Set(usedItems);
+    picked.forEach(item => newUsed.add(item.name));
+    setUsedItems(newUsed);
   }
 
   const handleImageTap = (item: TemaItem) => {
     if (matched.has(item.name) || wrongPair) return;
     cancelSpeech();
-    speakWord(item.name.toLowerCase());
+    speakWord(item.name); // sudah lowercase dari data
     setSelectedImage(item);
     if (selectedName) checkMatch(item, selectedName);
   };
@@ -117,7 +130,7 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
   const handleNameTap = (name: string) => {
     if (matched.has(name) || wrongPair) return;
     cancelSpeech();
-    speakWord(name.toLowerCase());
+    speakWord(name); // sudah lowercase dari data
     setSelectedName(name);
     if (selectedImage) checkMatch(selectedImage, name);
   };
@@ -144,11 +157,14 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
       setSelectedImage(null);
       setSelectedName(null);
 
+      // Check jika ronde selesai (semua item di ronde ini sudah dicocokkan)
       if (newMatched.size >= images.length) {
         const nextRound = round + 1;
         if (nextRound >= totalRounds) {
+          // Game selesai
           setTimeout(() => setGameOver(true), 700);
         } else {
+          // Lanjut ke ronde berikutnya
           setOwlMsg(OWL_MESSAGES.roundDone);
           cancelSpeech();
           setTimeout(() => {
@@ -269,11 +285,11 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
         </div>
         <div className="w-full h-2.5 sm:h-3 bg-white/30 rounded-full overflow-hidden">
           <motion.div className="h-full bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full"
-            animate={{ width: `${((round * images.length + matched.size) / (totalRounds * 3)) * 100}%` }}
+            animate={{ width: `${(usedItems.size / goalCount) * 100}%` }}
             transition={{ duration: 0.5 }} />
         </div>
         <p className="text-center text-[9px] sm:text-[10px] text-white/70 font-bold">
-          {correct + wrong} dijawab · {correct} benar
+          {usedItems.size} / {goalCount} · {correct} benar
         </p>
       </div>
 
@@ -308,7 +324,12 @@ export default function CocokkanGambar({ tema, onBack }: CocokkanGambarProps) {
                   : 'border-white/60 hover:border-white hover:scale-105'}`}
                 style={{ boxShadow: isSelected ? '0 0 20px #60a5fa60' : undefined }}
                 whileHover={!isMatched ? { scale: 1.05 } : {}} whileTap={!isMatched ? { scale: 0.95 } : {}}>
-                <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24" />
+                <div className="flex flex-col items-center gap-1 p-2">
+                  <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24" />
+                  <span className="text-[9px] sm:text-[10px] font-bold text-gray-700">
+                    {item.name}
+                  </span>
+                </div>
               </motion.button>
             );
           })}

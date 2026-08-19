@@ -31,14 +31,14 @@ export function TracingToolbar({ drawState, variant, onClear, onCheck, onNext }:
     boxShadow: shadow,
     width: 110,
     height,
-    fontSize: 14,
+    fontSize: 16,
     fontFamily: '"Fredoka", sans-serif',
   });
 
   const mobileButtonStyle = (gradient: string, shadow: string): React.CSSProperties => ({
     background: gradient,
     boxShadow: shadow,
-    fontSize: 14,
+    fontSize: 16,
     fontFamily: '"Fredoka", sans-serif',
   });
 
@@ -46,7 +46,7 @@ export function TracingToolbar({ drawState, variant, onClear, onCheck, onNext }:
     <div className={isDesktop ? 'hidden md:flex flex-col gap-4 flex-shrink-0' : 'flex md:hidden gap-3 mt-2'}>
       <button
         onClick={onClear}
-        title="Hapus dan ulangi"
+        title="hapus dan ulangi"
         className={baseClass}
         style={isDesktop
           ? desktopButtonStyle('linear-gradient(135deg,#92400e,#78350f)', '0 6px 0 #451a03')
@@ -54,13 +54,13 @@ export function TracingToolbar({ drawState, variant, onClear, onCheck, onNext }:
         }
       >
         {sharedSvg('M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z')}
-        Ulangi
+        ulangi
       </button>
 
       <button
         onClick={onCheck}
         disabled={drawState === 'success'}
-        title="Cek hasil tulisanmu"
+        title="cek hasil tulisanmu"
         className={`${baseClass} disabled:opacity-50`}
         style={isDesktop
           ? desktopButtonStyle('linear-gradient(135deg,#166534,#15803d)', '0 6px 0 #14532d')
@@ -68,7 +68,7 @@ export function TracingToolbar({ drawState, variant, onClear, onCheck, onNext }:
         }
       >
         {sharedSvg('M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z')}
-        Cek
+        cek
       </button>
 
       {drawState === 'success' && (
@@ -81,7 +81,7 @@ export function TracingToolbar({ drawState, variant, onClear, onCheck, onNext }:
           }
         >
           <span className={isDesktop ? 'text-2xl' : 'text-lg'}>→</span>
-          Lanjut
+          lanjut
         </button>
       )}
     </div>

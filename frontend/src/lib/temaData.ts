@@ -4,6 +4,7 @@ export interface TemaItem {
   name: string;
   emoji: string;
   imageQuery: string;
+  category: string; // Jenis benda, contoh: "Buah", "Sayur", "Tanaman Hias"
 }
 
 export interface Tema {
@@ -69,11 +70,16 @@ export const TEMA_LIST: Tema[] = [
     shadow: '#be185d',
     border: 'border-red-200',
     items: [
-      { name: 'Apel', emoji: '🍎', imageQuery: 'apel merah buah' },
-      { name: 'Pisang', emoji: '🍌', imageQuery: 'pisang kuning buah' },
-      { name: 'Semangka', emoji: '🍉', imageQuery: 'semangka buah' },
-      { name: 'Jeruk', emoji: '🍊', imageQuery: 'jeruk oranye buah' },
-      { name: 'Leci', emoji: '🫐', imageQuery: 'leci buah merah' },
+      { name: 'apel', emoji: '🍎', imageQuery: 'apel merah buah', category: 'buah' },
+      { name: 'pisang', emoji: '🍌', imageQuery: 'pisang kuning buah', category: 'buah' },
+      { name: 'semangka', emoji: '🍉', imageQuery: 'semangka buah', category: 'buah' },
+      { name: 'jeruk', emoji: '🍊', imageQuery: 'jeruk oranye buah', category: 'buah' },
+      { name: 'leci', emoji: '🫐', imageQuery: 'leci buah merah', category: 'buah' },
+      { name: 'anggur', emoji: '🍇', imageQuery: 'anggur buah ungu', category: 'buah' },
+      { name: 'mangga', emoji: '🥭', imageQuery: 'mangga buah kuning', category: 'buah' },
+      { name: 'strawberi', emoji: '🍓', imageQuery: 'strawberi buah merah', category: 'buah' },
+      { name: 'nanas', emoji: '🍍', imageQuery: 'nanas buah kuning', category: 'buah' },
+      { name: 'melon', emoji: '🍈', imageQuery: 'melon buah hijau', category: 'buah' },
     ],
   },
   {
@@ -84,11 +90,16 @@ export const TEMA_LIST: Tema[] = [
     shadow: '#a21caf',
     border: 'border-pink-200',
     items: [
-      { name: 'Mawar', emoji: '🌹', imageQuery: 'bunga mawar merah' },
-      { name: 'Dahlia', emoji: '🌺', imageQuery: 'bunga dahlia' },
-      { name: 'Anggrek', emoji: '🪷', imageQuery: 'bunga anggrek' },
-      { name: 'Melati', emoji: '🌼', imageQuery: 'bunga melati putih' },
-      { name: 'Bonsai', emoji: '🪴', imageQuery: 'tanaman bonsai' },
+      { name: 'mawar', emoji: '🌹', imageQuery: 'bunga mawar merah', category: 'bunga' },
+      { name: 'dahlia', emoji: '🌺', imageQuery: 'bunga dahlia', category: 'bunga' },
+      { name: 'anggrek', emoji: '🪷', imageQuery: 'bunga anggrek', category: 'bunga' },
+      { name: 'melati', emoji: '🌼', imageQuery: 'bunga melati putih', category: 'bunga' },
+      { name: 'bonsai', emoji: '🪴', imageQuery: 'tanaman bonsai', category: 'tanaman hias' },
+      { name: 'kamboja', emoji: '🌸', imageQuery: 'bunga kamboja', category: 'bunga' },
+      { name: 'teratai', emoji: '🪷', imageQuery: 'bunga teratai air', category: 'bunga' },
+      { name: 'tulip', emoji: '🌷', imageQuery: 'bunga tulip', category: 'bunga' },
+      { name: 'kaktus', emoji: '🌵', imageQuery: 'kaktus tanaman', category: 'tanaman hias' },
+      { name: 'lily', emoji: '🌻', imageQuery: 'bunga lily', category: 'bunga' },
     ],
   },
   {
@@ -99,11 +110,16 @@ export const TEMA_LIST: Tema[] = [
     shadow: '#065f46',
     border: 'border-green-200',
     items: [
-      { name: 'Bayam', emoji: '🌿', imageQuery: 'sayur bayam hijau' },
-      { name: 'Kangkung', emoji: '🥬', imageQuery: 'sayur kangkung hijau' },
-      { name: 'Tomat', emoji: '🍅', imageQuery: 'tomat sayur merah' },
-      { name: 'Wortel', emoji: '🥕', imageQuery: 'wortel sayur oranye' },
-      { name: 'Brokoli', emoji: '🥦', imageQuery: 'brokoli sayur hijau' },
+      { name: 'bayam', emoji: '🌿', imageQuery: 'sayur bayam hijau', category: 'sayur' },
+      { name: 'kangkung', emoji: '🥬', imageQuery: 'sayur kangkung hijau', category: 'sayur' },
+      { name: 'tomat', emoji: '🍅', imageQuery: 'tomat sayur merah', category: 'sayur' },
+      { name: 'wortel', emoji: '🥕', imageQuery: 'wortel sayur oranye', category: 'sayur' },
+      { name: 'brokoli', emoji: '🥦', imageQuery: 'brokoli sayur hijau', category: 'sayur' },
+      { name: 'terong', emoji: '🍆', imageQuery: 'terong sayur ungu', category: 'sayur' },
+      { name: 'jagung', emoji: '🌽', imageQuery: 'jagung sayur kuning', category: 'sayur' },
+      { name: 'kubis', emoji: '🥬', imageQuery: 'kubis sayur hijau', category: 'sayur' },
+      { name: 'labu', emoji: '🎃', imageQuery: 'labu sayur oranye', category: 'sayur' },
+      { name: 'paprika', emoji: '🫑', imageQuery: 'paprika sayur hijau', category: 'sayur' },
     ],
   },
   {
@@ -114,11 +130,16 @@ export const TEMA_LIST: Tema[] = [
     shadow: '#78350f',
     border: 'border-amber-200',
     items: [
-      { name: 'Jahe', emoji: '🫚', imageQuery: 'jahe tanaman obat' },
-      { name: 'Kunyit', emoji: '🟡', imageQuery: 'kunyit tanaman obat' },
-      { name: 'Kencur', emoji: '🟤', imageQuery: 'kencur tanaman obat' },
-      { name: 'Lidah buaya', emoji: '🪴', imageQuery: 'lidah buaya tanaman' },
-      { name: 'Lengkuas', emoji: '🌿', imageQuery: 'lengkuas tanaman obat' },
+      { name: 'jahe', emoji: '🫚', imageQuery: 'jahe tanaman obat', category: 'tanaman obat' },
+      { name: 'kunyit', emoji: '🟡', imageQuery: 'kunyit tanaman obat', category: 'tanaman obat' },
+      { name: 'kencur', emoji: '🟤', imageQuery: 'kencur tanaman obat', category: 'tanaman obat' },
+      { name: 'lidah buaya', emoji: '🪴', imageQuery: 'lidah buaya tanaman', category: 'tanaman obat' },
+      { name: 'lengkuas', emoji: '🌿', imageQuery: 'lengkuas tanaman obat', category: 'tanaman obat' },
+      { name: 'sirih', emoji: '🌿', imageQuery: 'daun sirih tanaman', category: 'tanaman obat' },
+      { name: 'temulawak', emoji: '🟡', imageQuery: 'temulawak tanaman obat', category: 'tanaman obat' },
+      { name: 'kumis kucing', emoji: '🌱', imageQuery: 'kumis kucing tanaman', category: 'tanaman obat' },
+      { name: 'sambiloto', emoji: '🌿', imageQuery: 'sambiloto tanaman obat', category: 'tanaman obat' },
+      { name: 'mengkudu', emoji: '🟢', imageQuery: 'mengkudu buah obat', category: 'tanaman obat' },
     ],
   },
 ];

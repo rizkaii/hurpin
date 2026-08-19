@@ -158,7 +158,7 @@ export default function PermainanPage() {
                     />
                     <p className="text-sm sm:text-base text-center leading-tight">{tema.title}</p>
                     <div className="bg-white/20 rounded-full px-2 py-0.5 text-[10px]">
-                      {tema.items.length} jenis · 3 game
+                      {tema.items.length} jenis · 4 game
                     </div>
                   </motion.button>
                 ))}

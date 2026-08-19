@@ -1,5 +1,32 @@
 # Perubahan UI — Sesuai Desain Mockup
 
+## Perubahan Terbaru: Restrukturisasi Menu Memahami Huruf
+
+### 📅 Update Terbaru
+**Tanggal**: 16 Agustus 2026
+
+**Perubahan Menu Struktur:**
+- ✅ Menu "Belajar Menulis" di halaman utama diubah menjadi **"Memahami Huruf"**
+- ✅ Di dalam "Memahami Huruf" sekarang ada 2 sub-menu:
+  - **Belajar Menulis** - Fitur tracing huruf yang sudah ada (dipindahkan)
+  - **Belajar Membaca** - Fitur baru untuk belajar membaca huruf vokal dan konsonan
+
+**Struktur Route Baru:**
+```
+/memahami-huruf              ← Halaman menu utama
+  ├── /menulis               ← Belajar menulis huruf (fitur lama, dipindahkan)
+  └── /membaca               ← Belajar membaca huruf (fitur baru)
+      ├── Huruf Vokal        ← A, I, U, E, O
+      └── Huruf Konsonan     ← B, C, D, F, G, ...
+```
+
+**File yang Diubah:**
+- `frontend/src/app/page.tsx` - Update menu card dari "Belajar Menulis" ke "Memahami Huruf"
+- `frontend/src/app/memahami-huruf/page.tsx` - Halaman menu baru
+- `frontend/src/app/memahami-huruf/menulis/*` - Semua file menulis dipindahkan kesini
+- `frontend/src/app/memahami-huruf/membaca/page.tsx` - Fitur belajar membaca baru
+- `frontend/src/app/menulis/` - Folder lama dihapus
+
 ## Yang Diubah
 
 ### 1. **Layout — Fixed Frame, No Scrolling**

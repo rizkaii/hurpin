@@ -59,8 +59,7 @@ const OWL_MESSAGES = {
 };
 
 export default function EjaKata({ tema, onBack }: EjaKataProps) {
-  const itemPool = [...tema.items, ...tema.items, ...tema.items].slice(0, tema.items.length * 3);
-  const goalCount = itemPool.length;
+  const goalCount = 10; // Total kata yang harus dieja
   const gameKey = `tema-${tema.id}-membaca` as Parameters<typeof recordGameResult>[0];
 
   // Selalu mulai dari kata pertama — tidak restore dari localStorage
@@ -80,10 +79,10 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
   const doneRef  = useRef(0);
   const wrongRef = useRef(0);
 
-  const item = itemPool[itemIdx % itemPool.length];
+  const item = tema.items[itemIdx % tema.items.length];
 
   useEffect(() => {
-    loadItem(itemPool[0]);
+    loadItem(tema.items[0]);
     setItemIdx(0);
     cancelSpeech();
     speakSentence('Susun huruf-huruf ini menjadi kata!');
@@ -91,14 +90,14 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
   }, []);
 
   function loadItem(i: typeof item) {
-    const word = i.name.toUpperCase();
+    const word = i.name; // sudah lowercase dari data
     setTiles(shuffle(word.split('').map((l, idx) => ({ id: `${l}-${idx}`, letter: l, used: false }))));
     setSlots(new Array(word.length).fill(null));
     setCurrentSlot(0);
     setFeedback(null);
     setOwlMsg(OWL_MESSAGES.start(word[0]));
     cancelSpeech();
-    speakWord(i.name.toLowerCase());
+    speakWord(i.name);
   }
 
   function triggerOwlBounce() {
@@ -108,7 +107,7 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
 
   const handleTileTap = (tile: LetterTile) => {
     if (tile.used || feedback === 'word-done') return;
-    const word = item.name.toUpperCase();
+    const word = item.name; // sudah lowercase dari data
     cancelSpeech();
     speakLetter(tile.letter);
 
@@ -276,7 +275,10 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
         <motion.div key={item.name} initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           className="flex flex-col items-center gap-1.5 sm:gap-2">
           <WordImage query={item.imageQuery} emoji={item.emoji} itemName={item.name} size="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 drop-shadow-xl" />
-          <button onClick={() => { cancelSpeech(); speakWord(item.name.toLowerCase()); }}
+          <span className="text-xs sm:text-sm font-bold text-gray-700 px-3 py-1 bg-gray-100/80 rounded-full">
+            {item.name}
+          </span>
+          <button onClick={() => { cancelSpeech(); speakWord(item.name); }}
             className="flex items-center gap-1.5 sm:gap-2 bg-green-50 border-2 border-green-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full active:scale-95 transition-all hover:bg-green-100">
             <span className="text-base sm:text-lg">🔊</span>
             <span className="font-extrabold text-green-700 text-xs sm:text-sm">Dengarkan</span>

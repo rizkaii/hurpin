@@ -10,9 +10,9 @@ interface CompletionViewProps {
 }
 
 const caseLabels: Record<LCase, string> = {
-  upper: 'Huruf Kapital',
-  lower: 'Huruf Kecil',
-  number: 'Angka',
+  upper: 'huruf kapital',
+  lower: 'huruf kecil',
+  number: 'angka',
 };
 
 /** Celebration screen shown after the child completes all glyphs in a mode. */
@@ -39,9 +39,9 @@ export function CompletionView({ letterCase, onRestart, onBackToSelect }: Comple
           className="bg-white/95 rounded-3xl border-4 border-yellow-300 px-8 py-6 shadow-2xl text-center"
           style={{ maxWidth: 420, fontFamily: '"Fredoka", sans-serif' }}
         >
-          <h2 className="text-2xl font-extrabold text-purple-700 mb-2">Hebat Sekali! 🌟</h2>
+          <h2 className="text-2xl font-extrabold text-purple-700 mb-2">hebat sekali! 🌟</h2>
           <p className="text-gray-700 font-bold text-base">
-            Kamu sudah menyelesaikan semua {caseLabels[letterCase]}!
+            kamu sudah menyelesaikan semua {caseLabels[letterCase]}!
           </p>
         </div>
 
@@ -55,7 +55,7 @@ export function CompletionView({ letterCase, onRestart, onBackToSelect }: Comple
               fontFamily: '"Fredoka", sans-serif',
             }}
           >
-            🔄 Ulangi dari Awal
+            🔄 ulangi dari awal
           </button>
 
           <button
@@ -67,7 +67,7 @@ export function CompletionView({ letterCase, onRestart, onBackToSelect }: Comple
               fontFamily: '"Fredoka", sans-serif',
             }}
           >
-            ← Kembali
+            ← kembali
           </button>
         </div>
       </div>

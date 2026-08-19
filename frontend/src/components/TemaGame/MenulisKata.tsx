@@ -36,7 +36,7 @@ function pickRandom<T>(arr: T[]): T {
 function generateQuestion(tema: Tema, exclude?: string): Question {
   const pool = tema.items.filter((i) => i.name !== exclude);
   const item = pool[Math.floor(Math.random() * pool.length)];
-  return { item, word: item.name };
+  return { item, word: item.name }; // sudah lowercase dari data
 }
 
 function calcStarsFromWinrate(correct: number, total: number): number {
@@ -132,7 +132,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
       scoreRef.current = snap.score;
       setCurrentLetterIdx(0);
       cancelSpeech();
-      speakWord(q.word.toLowerCase());
+      speakWord(q.word); // sudah lowercase
     } else {
       // Mulai sesi baru
       const q = generateQuestion(tema);
@@ -185,7 +185,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
     
     // Suarakan kata lengkap
     cancelSpeech();
-    speakWord(question!.word.toLowerCase());
+    speakWord(question!.word); // sudah lowercase
 
     const msg =
         nextAnswered === Math.floor(goalCount / 2)
@@ -213,7 +213,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
         setFeedback(null);
         setOwlMsg(OWL_MESSAGES.start);
         cancelSpeech();
-        speakWord(nextQ.word.toLowerCase());
+        speakWord(nextQ.word); // sudah lowercase
       }
     }, 1500);
   };
@@ -426,7 +426,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
               ) : (
                 <TracingCanvas
                   ref={canvasRef}
-                  letter={currentLetterRaw.toLowerCase()}
+                  letter={currentLetterRaw} // sudah lowercase
                   letterCase="lower"
                   onComplete={handleLetterComplete}
                   onError={handleLetterError}

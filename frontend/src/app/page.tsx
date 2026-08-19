@@ -94,7 +94,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8">
             {[
               { label: 'Petualangan', icon: '/assets/icon/journey_icon.png', href: '/belajar', color: 'from-pink-400 to-pink-500', border: 'border-pink-200' },
-              { label: 'Belajar Menulis', icon: '/assets/icon/draw.png', href: '/menulis', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200' },
+              { label: 'Memahami Huruf', icon: '/assets/icon/memahami_huruf.png', href: '/memahami-huruf', color: 'from-yellow-400 to-orange-400', border: 'border-yellow-200' },
               { label: 'Permainan', icon: '/assets/icon/games.png', href: '/permainan', color: 'from-green-400 to-emerald-500', border: 'border-green-200' },
               { label: 'Tentang', icon: '/assets/icon/about.png', href: '/tentang', color: 'from-sky-400 to-blue-500', border: 'border-sky-200' },
             ].map((item) => (

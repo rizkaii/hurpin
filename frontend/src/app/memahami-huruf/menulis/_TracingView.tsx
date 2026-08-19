@@ -48,9 +48,9 @@ export function TracingView({
     : '/assets/owl/owl_draw_teach.png';
 
   const speechMsg =
-    drawState === 'success' ? '🎉 Luar biasa!\nBagus sekali!' :
+    drawState === 'success' ? '🎉 luar biasa!\nbagus sekali!' :
       drawState === 'error' ? errorMsg :
-        'Ikuti arah\npanahnya ya!';
+        'ayo mulai\nmenulis!';
 
   const bubbleColor =
     drawState === 'success' ? 'border-green-400 text-green-700' :
@@ -71,15 +71,15 @@ export function TracingView({
 
         <div className="relative flex items-center justify-center">
           <div
-            className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-base sm:text-2xl shadow-xl"
+            className="px-5 sm:px-10 py-2 sm:py-3 rounded-2xl font-extrabold text-white text-xl sm:text-3xl shadow-xl"
             style={{ background: 'linear-gradient(135deg,#fbbf24,#f59e0b)', boxShadow: '0 6px 0 #92400e', fontFamily: '"Fredoka", sans-serif' }}
           >
-            Menulis: <span className="text-2xl sm:text-3xl">{currentGlyph}</span>
+            menulis: <span className="text-3xl sm:text-5xl">{currentGlyph}</span>
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1">
-          <span className="text-xs font-extrabold text-white bg-purple-600/70 px-2.5 py-0.5 rounded-full">
+          <span className="text-sm sm:text-base font-extrabold text-white bg-purple-600/70 px-2.5 py-0.5 rounded-full">
             {currentIndex + 1} / {totalItems}
           </span>
         </div>
@@ -90,7 +90,7 @@ export function TracingView({
         {/* LEFT: Owl + speech bubble (desktop only) */}
         <div className="hidden lg:flex flex-col items-center gap-2 flex-shrink-0">
           <div
-            className={`relative bg-white rounded-2xl sm:rounded-3xl border-2 px-4 py-2 shadow-xl font-extrabold text-sm sm:text-base leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
+            className={`relative bg-white rounded-2xl sm:rounded-3xl border-2 px-4 py-2 shadow-xl font-extrabold text-lg sm:text-xl leading-snug text-center whitespace-pre-line transition-all ${bubbleColor}`}
             style={{ maxWidth: 160, fontFamily: '"Fredoka", sans-serif' }}
           >
             {speechMsg}
@@ -109,11 +109,11 @@ export function TracingView({
         {/* CENTER: hint + canvas + mobile toolbar */}
         <div className="flex flex-col items-center gap-1.5 sm:gap-3 w-full h-full max-h-full justify-center min-h-0 shrink" style={{ maxWidth: '640px' }}>
           <p
-            className="text-gray-600 font-bold text-xs sm:text-base tracking-wide shrink-0"
+            className="text-gray-600 font-bold text-xl sm:text-3xl tracking-wide shrink-0"
             style={{ fontFamily: '"Fredoka", sans-serif' }}
           >
-            Tulis huruf{' '}
-            <span className="font-extrabold text-purple-700 text-sm sm:text-xl">{currentGlyph}</span>{' '}
+            tulis huruf{' '}
+            <span className="font-extrabold text-purple-700 text-3xl sm:text-5xl">{currentGlyph}</span>{' '}
             berikut!
           </p>
 
@@ -149,13 +149,13 @@ export function TracingView({
           <div className="md:hidden shrink-0 mt-0.5">
             {drawState !== 'idle' && (
               <div
-                className={`font-extrabold px-5 py-2.5 rounded-2xl text-center border-2 text-sm ${
+                className={`font-extrabold px-5 py-2.5 rounded-2xl text-center border-2 text-lg ${
                   drawState === 'success'
                     ? 'bg-green-100 text-green-700 border-green-300'
                     : 'bg-red-100 text-red-600 border-red-300'
                 }`}
               >
-                {drawState === 'success' ? '🎉 Luar biasa! Bagus sekali!' : `❌ ${errorMsg}`}
+                {drawState === 'success' ? '🎉 luar biasa! bagus sekali!' : `❌ ${errorMsg}`}
               </div>
             )}
           </div>
