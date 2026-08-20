@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getAllLetters } from '@/lib/letters';
+import { getAllLetters, type LetterData } from '@/lib/letters';
 import { speakLetter } from '@/lib/sound';
 
 type View = 'menu' | 'learning';
+type LetterDataWithExample = LetterData & { example?: string };
 
 export default function MembacaPage() {
   const [view, setView] = useState<View>('menu');
@@ -15,7 +16,7 @@ export default function MembacaPage() {
   const [showLetterPicker, setShowLetterPicker] = useState(false);
 
   const allLetters = getAllLetters();
-  const currentLetter = allLetters[currentIndex];
+  const currentLetter = allLetters[currentIndex] as LetterDataWithExample;
 
   useEffect(() => {
     if (view === 'learning' && currentLetter) {
@@ -307,7 +308,7 @@ export default function MembacaPage() {
               🔊 Dengar Suara
             </button>
 
-            {/* Example word */}
+            {/* Example word - only shown if example field exists in data */}
             {currentLetter?.example && (
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-1">Contoh kata:</p>
@@ -343,3 +344,4 @@ export default function MembacaPage() {
     </div>
   );
 }
+

@@ -1,6 +1,8 @@
 import { Letter, LetterCategory, LetterData, QuizQuestion } from './types';
 import assetsConfig from '@/config/assets.json';
 
+export type { LetterData } from './types';
+
 const VOWELS: Letter[] = ['a', 'i', 'u', 'e', 'o'];
 
 export function getLetterCategory(letter: Letter): LetterCategory {
@@ -42,14 +44,12 @@ export function generateQuizQuestion(targetLetter: Letter): QuizQuestion {
   const allLetters = getAllLetters();
   const target = getLetterData(targetLetter);
 
-  // Get 2 random wrong options (total 3 options to match reference design)
   const wrongOptions = allLetters
     .filter((l) => l.letter !== targetLetter)
     .sort(() => Math.random() - 0.5)
     .slice(0, 2)
     .map((l) => l.letter);
 
-  // Combine and shuffle options
   const options = [...wrongOptions, targetLetter].sort(() => Math.random() - 0.5);
 
   return {
