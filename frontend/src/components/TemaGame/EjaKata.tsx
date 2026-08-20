@@ -143,7 +143,7 @@ export default function EjaKata({ tema, onBack }: EjaKataProps) {
             setGameOver(true);
           } else {
             setItemIdx(next);
-            loadItem(itemPool[next % itemPool.length]);
+            loadItem(tema.items[next % tema.items.length]);
           }
         }, 2000);
       } else {
