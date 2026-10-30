@@ -1,22 +1,34 @@
-FROM golang:1.22-alpine AS builder
+# syntax=docker/dockerfile:1
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-COPY go.mod go.sum ./
-RUN go mod download
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --prefer-offline
 
 COPY . .
-# -ldflags="-s -w" strips debug symbols (shrinks the binary ~40%)
-# -trimpath removes local paths from stack traces for leaner images
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -trimpath -o hurpin-server .
 
-FROM alpine:3.19
+# API URL is inlined into the client bundle at build time (NEXT_PUBLIC_*),
+# so it MUST be provided when building the production image, e.g.
+#   docker build --build-arg NEXT_PUBLIC_API_URL=https://api.hurpin.id/api/v1 .
+# The localhost default only exists so a bare `docker build` doesn't fail; it
+# is NOT suitable for a real deployment.
+ARG NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
-RUN apk --no-cache add ca-certificates
+RUN npm run build
+
+FROM node:22-alpine AS runner
 
 WORKDIR /app
-COPY --from=builder /app/hurpin-server .
 
-EXPOSE 8080
+ENV NODE_ENV=production
 
-CMD ["./hurpin-server"]
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]

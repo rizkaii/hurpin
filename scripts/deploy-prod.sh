@@ -19,7 +19,8 @@ if [ ! -f ".env.prod" ]; then
 fi
 
 echo "=== [3/5] Rebuilding and restarting containers ==="
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --remove-orphans
+DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
+  docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --remove-orphans
 
 echo "=== [4/5] Verifying health checks ==="
 MAX_WAIT=90
