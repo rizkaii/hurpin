@@ -47,8 +47,8 @@ export default function MenulisPage() {
   const currentGlyph = isNumberMode
     ? numberList[currentIndex]
     : (letterCase === 'upper'
-        ? allLetters[currentIndex]?.letter.toUpperCase()
-        : allLetters[currentIndex]?.letter);
+      ? allLetters[currentIndex]?.letter.toUpperCase()
+      : allLetters[currentIndex]?.letter);
   const currentLetter = isNumberMode ? numberList[currentIndex] : allLetters[currentIndex]?.letter;
 
   // Hydrate persisted indices on the client so SSR doesn't see localStorage.
@@ -78,8 +78,8 @@ export default function MenulisPage() {
     }
 
     function applyResolved() {
-      const lower  = resolveIndex('lower');
-      const upper  = resolveIndex('upper');
+      const lower = resolveIndex('lower');
+      const upper = resolveIndex('upper');
       const number = resolveIndex('number');
 
       setSavedLower(lower);
@@ -87,7 +87,7 @@ export default function MenulisPage() {
       setSavedNumber(number);
 
       // Persist the resolved values so next renders are consistent
-      if (lower  > 0 && loadIndex('lower')  === 0) saveIndex('lower',  lower);
+      if (lower > 0 && loadIndex('lower') === 0) saveIndex('lower', lower);
       if (number > 0 && loadIndex('number') === 0) saveIndex('number', number);
     }
 
@@ -98,7 +98,7 @@ export default function MenulisPage() {
     // (SyncProvider fetches from server in useEffect which may complete after us)
     const timer = setTimeout(applyResolved, 1500);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /** Update the saved-index state for the active mode (mirrors localStorage). */

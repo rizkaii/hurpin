@@ -62,49 +62,49 @@ export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, on
           </div>
 
           <div className="flex flex-col gap-3 sm:gap-5 flex-shrink-0 w-full max-w-[360px] sm:max-w-none sm:-ml-4 lg:-ml-19">
-          <p
-            className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-sm px-2"
-            style={{ fontFamily: '"Fredoka", sans-serif' }}
-          >
-            pilih jenis huruf yang ingin dipelajari:
-          </p>
+            <p
+              className="text-center font-extrabold text-gray-800 text-sm sm:text-xl drop-shadow-sm px-2"
+              style={{ fontFamily: '"Fredoka", sans-serif' }}
+            >
+              pilih jenis huruf yang ingin dipelajari:
+            </p>
 
-          <div className="flex flex-row gap-3 sm:gap-5 lg:gap-6 justify-center px-0 sm:px-0">
-            <ModeCard
-              kind="number"
-              glyph="1"
-              label="angka"
-              range="0 - 9"
-              accent="green"
-              savedIndex={savedNumber}
-              total={numberList.length}
-              continueLabel={savedNumber > 0 ? `lanjut angka ${numberList[savedNumber] ?? '0'} (${savedNumber + 1}/${numberList.length})` : null}
-              onSelect={onSelect}
-            />
-            <ModeCard
-              kind="lower"
-              glyph="a"
-              label="huruf kecil"
-              range="a - z"
-              accent="yellow"
-              savedIndex={savedLower}
-              total={allLetters.length}
-              continueLabel={savedLower > 0 ? `lanjut huruf ${allLetters[savedLower]?.letter ?? 'a'} (${savedLower + 1}/${allLetters.length})` : null}
-              onSelect={onSelect}
-            />
-            <ModeCard
-              kind="upper"
-              glyph="A"
-              label="huruf kapital"
-              range="A - Z"
-              accent="blue"
-              savedIndex={savedUpper}
-              total={allLetters.length}
-              continueLabel={savedUpper > 0 ? `lanjut huruf ${allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} (${savedUpper + 1}/${allLetters.length})` : null}
-              onSelect={onSelect}
-            />
+            <div className="flex flex-row gap-3 sm:gap-5 lg:gap-6 justify-center px-0 sm:px-0">
+              <ModeCard
+                kind="number"
+                glyph="1"
+                label="angka"
+                range="0 - 9"
+                accent="green"
+                savedIndex={savedNumber}
+                total={numberList.length}
+                continueLabel={savedNumber > 0 ? `lanjut angka ${numberList[savedNumber] ?? '0'} (${savedNumber + 1}/${numberList.length})` : null}
+                onSelect={onSelect}
+              />
+              <ModeCard
+                kind="lower"
+                glyph="a"
+                label="huruf kecil"
+                range="a - z"
+                accent="yellow"
+                savedIndex={savedLower}
+                total={allLetters.length}
+                continueLabel={savedLower > 0 ? `lanjut huruf ${allLetters[savedLower]?.letter ?? 'a'} (${savedLower + 1}/${allLetters.length})` : null}
+                onSelect={onSelect}
+              />
+              <ModeCard
+                kind="upper"
+                glyph="A"
+                label="huruf kapital"
+                range="A - Z"
+                accent="blue"
+                savedIndex={savedUpper}
+                total={allLetters.length}
+                continueLabel={savedUpper > 0 ? `lanjut huruf ${allLetters[savedUpper]?.letter.toUpperCase() ?? 'A'} (${savedUpper + 1}/${allLetters.length})` : null}
+                onSelect={onSelect}
+              />
+            </div>
           </div>
-        </div>
         </div>
       </div>
     </div>
@@ -150,7 +150,7 @@ const accentStyles = {
   },
 } as const;
 
-function ModeCard({ kind, glyph, label, range, accent, savedIndex, continueLabel, onSelect }: ModeCardProps) {
+function ModeCard({ kind, glyph, label, range, accent, savedIndex, onSelect }: ModeCardProps) {
   const s = accentStyles[accent];
   return (
     <button
@@ -168,7 +168,7 @@ function ModeCard({ kind, glyph, label, range, accent, savedIndex, continueLabel
         <span className="font-extrabold text-gray-700 text-[9px] sm:text-sm lg:text-base leading-tight text-center mt-0.5 sm:mt-1">{label}</span>
         <span className="text-[7px] sm:text-[10px] text-gray-500 font-semibold hidden sm:inline">{range}</span>
       </div>
-      
+
       <div
         className="w-full px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-white font-extrabold text-[8px] sm:text-xs transition-transform group-hover:scale-105"
         style={s.button}

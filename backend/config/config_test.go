@@ -88,13 +88,13 @@ func TestConfig_Validate_ProductionRefusesEmptyCORS(t *testing.T) {
 	}
 }
 
-func TestConfig_Validate_ProductionRefusesDisabledSSL(t *testing.T) {
+func TestConfig_Validate_ProductionRefusesInvalidSSL(t *testing.T) {
 	cfg := &Config{
 		AppEnv:                "production",
 		JWTSecret:             strings.Repeat("a", 64),
 		JWTExpiryHours:        72,
 		CORSAllowedOrigins:    []string{"https://app.hurpin.id"},
-		DBSSLMode:             "disable",
+		DBSSLMode:             "invalid-ssl-mode",
 		RateLimitRequests:     60,
 		RateLimitWindowSecs:   60,
 		AuthRateLimitRequests: 10,

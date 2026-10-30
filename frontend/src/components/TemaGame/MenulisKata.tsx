@@ -43,14 +43,14 @@ function calcStarsFromWinrate(correct: number, total: number): number {
   if (total === 0) return 0;
   const pct = (correct / total) * 100;
   if (pct >= 100) return 10;
-  if (pct >= 95)  return 8;
-  if (pct >= 90)  return 7;
-  if (pct >= 80)  return 6;
-  if (pct >= 70)  return 5;
-  if (pct >= 60)  return 4;
-  if (pct >= 50)  return 3;
-  if (pct >= 45)  return 2;
-  if (pct >= 40)  return 1;
+  if (pct >= 95) return 8;
+  if (pct >= 90) return 7;
+  if (pct >= 80) return 6;
+  if (pct >= 70) return 5;
+  if (pct >= 60) return 4;
+  if (pct >= 50) return 3;
+  if (pct >= 45) return 2;
+  if (pct >= 40) return 1;
   return 0;
 }
 
@@ -110,9 +110,9 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
   const [owlBounce, setOwlBounce] = useState(false);
 
   const canvasRef = useRef<TracingCanvasHandle>(null);
-  const scoreRef    = useRef(0);
+  const scoreRef = useRef(0);
   const answeredRef = useRef(0);
-  const correctRef  = useRef(0);
+  const correctRef = useRef(0);
 
   useEffect(() => {
     // Coba restore sesi yang tersimpan
@@ -154,6 +154,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
         handleWordComplete();
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLetterIdx, question, gameOver]);
 
   function triggerOwlBounce() {
@@ -182,15 +183,15 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
 
     playSuccessSound();
     setFeedback('correct');
-    
+
     // Suarakan kata lengkap
     cancelSpeech();
     speakWord(question!.word); // sudah lowercase
 
     const msg =
-        nextAnswered === Math.floor(goalCount / 2)
-          ? OWL_MESSAGES.halfway
-          : OWL_MESSAGES.wordComplete;
+      nextAnswered === Math.floor(goalCount / 2)
+        ? OWL_MESSAGES.halfway
+        : OWL_MESSAGES.wordComplete;
     setOwlMsg(msg);
     triggerOwlBounce();
 
@@ -229,7 +230,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
       setFeedback('correct');
       setOwlMsg(pickRandom(OWL_MESSAGES.correct));
       triggerOwlBounce();
-      
+
       setTimeout(() => {
         setFeedback(null);
         setCurrentLetterIdx(currentLetterIdx + 1);
@@ -257,12 +258,12 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
     cancelSpeech();
     playSuccessSound();
 
-    const finalCorrect  = correctRef.current;
+    const finalCorrect = correctRef.current;
     const finalAnswered = answeredRef.current;
-    const earnedStars   = calcStarsFromWinrate(finalCorrect, finalAnswered);
-    const isWin         = earnedStars > 0;
+    const earnedStars = calcStarsFromWinrate(finalCorrect, finalAnswered);
+    const isWin = earnedStars > 0;
 
-    const prevState     = loadTemaGameState(tema.id, 'menulis');
+    const prevState = loadTemaGameState(tema.id, 'menulis');
     const prevBestStars = prevState.score;
 
     saveTemaGameState(tema.id, 'menulis', { score: Math.max(earnedStars, prevBestStars), correct: 0, total: 0, progress: 0 });
@@ -282,8 +283,8 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
   // ── Game over ──
   if (gameOver) {
     const displayStars = calcDisplay3Stars(correct, answered);
-    const earnedStars  = calcStarsFromWinrate(correct, answered);
-    const winratePct   = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+    const earnedStars = calcStarsFromWinrate(correct, answered);
+    const winratePct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-5 px-4 pb-12 sm:pb-16">
         <motion.div
@@ -358,26 +359,26 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
       {/* Game area */}
       <div className="flex-1 w-full overflow-y-auto overflow-x-hidden pb-2 sm:pb-4">
         <div className="h-full flex flex-col lg:flex-row items-center justify-center px-2 sm:px-4 pt-1 sm:pt-2 gap-2 sm:gap-4 lg:gap-10 mx-auto max-w-6xl">
-          
+
           {/* TOP/LEFT: Word and Image context */}
           <div className="flex flex-col items-center gap-2 sm:gap-4 shrink-0 w-full lg:w-1/3">
             <div className="flex items-end gap-1 sm:gap-2">
               <motion.div animate={owlBounce ? { y: [-10, 0] } : {}} transition={{ type: 'spring', stiffness: 400 }}>
-                <Image 
-                  src={feedback === 'wrong' ? '/assets/owl/owl_looking.png' : '/assets/owl/owl_draw_teach.png'} 
-                  alt="owl" 
-                  width={64} 
-                  height={64} 
-                  className="w-12 h-12 sm:w-16 sm:h-16 object-contain drop-shadow-md" 
-                  priority 
+                <Image
+                  src={feedback === 'wrong' ? '/assets/owl/owl_looking.png' : '/assets/owl/owl_draw_teach.png'}
+                  alt="owl"
+                  width={64}
+                  height={64}
+                  className="w-12 h-12 sm:w-16 sm:h-16 object-contain drop-shadow-md"
+                  priority
                 />
               </motion.div>
               <AnimatePresence mode="wait">
-                <motion.div 
-                  key={owlMsg} 
-                  initial={{ opacity: 0, scale: 0.8, x: -10 }} 
-                  animate={{ opacity: 1, scale: 1, x: 0 }} 
-                  exit={{ opacity: 0, scale: 0.8 }} 
+                <motion.div
+                  key={owlMsg}
+                  initial={{ opacity: 0, scale: 0.8, x: -10 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
                   className="bg-white rounded-2xl rounded-bl-none px-2 sm:px-3 py-1.5 sm:py-2 shadow-lg border-2 border-purple-100 max-w-[140px] sm:max-w-[160px]"
                 >
                   <p className="text-[10px] sm:text-xs font-bold text-gray-700 leading-snug">{owlMsg}</p>
@@ -386,27 +387,27 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
             </div>
 
             <div className="bg-white rounded-2xl sm:rounded-[2rem] shadow-2xl p-3 sm:p-4 lg:p-5 flex flex-col items-center gap-2 sm:gap-3 w-full max-w-[200px] sm:max-w-[240px] lg:max-w-[280px] relative overflow-hidden">
-              <WordImage 
-                query={question.item.imageQuery} 
-                emoji={question.item.emoji} 
-                itemName={question.item.name} 
-                size="w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 drop-shadow-lg" 
+              <WordImage
+                query={question.item.imageQuery}
+                emoji={question.item.emoji}
+                itemName={question.item.name}
+                size="w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 drop-shadow-lg"
               />
               <div className="flex gap-1 sm:gap-1.5 flex-wrap justify-center p-1.5 sm:p-2 bg-gray-50 rounded-xl w-full border-2 border-gray-100">
                 {question.word.split('').map((char, index) => {
                   const isCurrent = index === currentLetterIdx;
                   const isDone = index < currentLetterIdx;
                   const isSpace = !char.match(/[a-zA-Z0-9]/);
-                  
+
                   if (isSpace) return <span key={index} className="w-1 sm:w-2">{char}</span>;
 
                   return (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className={`w-5 h-7 sm:w-7 sm:h-9 lg:w-8 lg:h-10 rounded-lg flex items-center justify-center font-extrabold text-base sm:text-xl lg:text-2xl transition-all border-b-4
-                        ${isCurrent ? 'bg-yellow-100 border-yellow-400 text-yellow-700 scale-110 shadow-sm' 
-                          : isDone ? 'bg-green-100 border-green-400 text-green-700' 
-                          : 'bg-white border-gray-200 text-gray-300'}`}
+                        ${isCurrent ? 'bg-yellow-100 border-yellow-400 text-yellow-700 scale-110 shadow-sm'
+                          : isDone ? 'bg-green-100 border-green-400 text-green-700'
+                            : 'bg-white border-gray-200 text-gray-300'}`}
                     >
                       {isCurrent ? '_' : char}
                     </div>
@@ -418,7 +419,7 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
 
           {/* BOTTOM/RIGHT: Tracing Canvas */}
           <div className="flex flex-col items-center w-full max-w-[340px] sm:max-w-md lg:max-w-lg lg:w-2/3">
-            <div className="w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border-4 border-yellow-200 overflow-hidden relative" style={{aspectRatio: '540/400'}}>
+            <div className="w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border-4 border-yellow-200 overflow-hidden relative" style={{ aspectRatio: '540/400' }}>
               {skipDraw ? (
                 <div className="w-full h-full flex items-center justify-center">
                   <div className="animate-spin w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full" />
@@ -432,14 +433,14 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
                   onError={handleLetterError}
                 />
               )}
-              
+
               {/* Overlay Feedback */}
               <AnimatePresence>
                 {feedback === 'correct' && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0 }} 
-                    animate={{ opacity: 1, scale: 1 }} 
-                    exit={{ opacity: 0, scale: 1.5 }} 
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.5 }}
                     className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-sm pointer-events-none"
                   >
                     <span className="text-6xl sm:text-8xl drop-shadow-xl">🌟</span>
@@ -468,6 +469,6 @@ export default function MenulisKata({ tema, onBack }: MenulisKataProps) {
           </div>
         </div>
       </div>
-  </div>
+    </div>
   );
 }
