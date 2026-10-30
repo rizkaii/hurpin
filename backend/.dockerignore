@@ -1,9 +1,8 @@
-node_modules
-.next
+.env
+.env.*
+!.env.example
 .git
-*.md
-.env*
 .vscode
 .github
-*.log
-npm-debug.log*
+*.md
+coverage.out
