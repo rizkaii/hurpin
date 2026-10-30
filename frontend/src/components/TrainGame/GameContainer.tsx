@@ -65,6 +65,7 @@ export default function TrainGameContainer() {
   useEffect(() => {
     setReady(true);
     newRound(saved.level);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newRound]);
 
   const handleBlockTap = (index: number) => {
@@ -187,9 +188,8 @@ export default function TrainGameContainer() {
         animate={{ scale: 1, opacity: 1 }}
         className="flex flex-col items-center gap-2"
       >
-        <div className={`w-24 h-24 sm:w-32 sm:h-32 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl shadow-xl border-4 ${
-          gameState === 'correct' ? 'border-green-400 bg-green-50' : 'border-amber-300 bg-amber-50'
-        }`}>
+        <div className={`w-24 h-24 sm:w-32 sm:h-32 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl shadow-xl border-4 ${gameState === 'correct' ? 'border-green-400 bg-green-50' : 'border-amber-300 bg-amber-50'
+          }`}>
           {currentWord.emoji}
         </div>
         <p className="text-sm sm:text-base font-bold text-gray-600">{currentWord.hint}</p>
@@ -203,13 +203,12 @@ export default function TrainGameContainer() {
             onClick={() => handleCarriageTap(i)}
             onDrop={(e) => handleDrop(e as unknown as React.DragEvent, i)}
             onDragOver={handleDragOver}
-            className={`w-20 h-16 sm:w-28 sm:h-20 rounded-2xl flex items-center justify-center font-extrabold text-xl sm:text-2xl transition-all ${
-              syllable
+            className={`w-20 h-16 sm:w-28 sm:h-20 rounded-2xl flex items-center justify-center font-extrabold text-xl sm:text-2xl transition-all ${syllable
                 ? 'bg-green-100 border-green-400 text-green-700'
                 : selectedBlock !== null
                   ? 'bg-amber-50 border-amber-400 border-dashed'
                   : 'bg-white border-gray-300 border-dashed'
-            } ${gameState === 'wrong' && !syllable ? 'animate-shake' : ''}`}
+              } ${gameState === 'wrong' && !syllable ? 'animate-shake' : ''}`}
             style={{ borderWidth: 3 }}
             whileTap={{ scale: 0.9 }}
           >
@@ -231,11 +230,10 @@ export default function TrainGameContainer() {
               onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent, i)}
               onDragEnd={() => setSelectedBlock(null)}
               onClick={() => handleBlockTap(i)}
-              className={`px-6 py-4 sm:px-8 sm:py-5 rounded-2xl font-extrabold text-xl sm:text-2xl transition-all cursor-grab active:cursor-grabbing ${
-                isSelected
+              className={`px-6 py-4 sm:px-8 sm:py-5 rounded-2xl font-extrabold text-xl sm:text-2xl transition-all cursor-grab active:cursor-grabbing ${isSelected
                   ? 'bg-purple-500 text-white scale-105 ring-4 ring-purple-300 shadow-xl'
                   : 'bg-white text-purple-700 border-2 border-purple-200 shadow-lg hover:bg-purple-50 active:scale-95'
-              }`}
+                }`}
               style={isSelected ? { boxShadow: '0 5px 0 #6b21a8' } : { boxShadow: '0 5px 0 #e9d5ff' }}
               whileTap={{ scale: 0.9 }}
             >
