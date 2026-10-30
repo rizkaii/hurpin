@@ -48,9 +48,9 @@ var validGameKeys = map[string]string{
 	"tema-tanaman-pohon-menulis":   "Tanaman Obat: Menulis Kata",
 }
 
-// gameOrder is the canonical ordering used when returning game stats so the
+// GameOrder is the canonical ordering used when returning game stats so the
 // frontend can render them deterministically.
-var gameOrder = []string{
+var GameOrder = []string{
 	"lengkapi", "tebak", "gelembung", "kereta",
 	"tema-buah-mengenali", "tema-buah-memahami", "tema-buah-membaca", "tema-buah-menulis",
 	"tema-tanaman-hias-mengenali", "tema-tanaman-hias-memahami", "tema-tanaman-hias-membaca", "tema-tanaman-hias-menulis",

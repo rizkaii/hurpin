@@ -116,8 +116,8 @@ func (h *ProgressHandler) GetGameStats(c *fiber.Ctx) error {
 		byKey[s.GameKey] = s
 	}
 
-	data := make([]fiber.Map, 0, len(gameOrder))
-	for _, key := range gameOrder {
+	data := make([]fiber.Map, 0, len(GameOrder))
+	for _, key := range GameOrder {
 		entry := fiber.Map{
 			"game_key":         key,
 			"label":            validGameKeys[key],

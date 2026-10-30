@@ -297,8 +297,8 @@ func TestProgress_GameStats_AllGamesAlwaysPresent(t *testing.T) {
 		t.Fatalf("expected 200, got %d", status)
 	}
 	data, _ := body["data"].([]any)
-	if len(data) != 4 {
-		t.Errorf("expected 4 entries (one per game), got %d", len(data))
+	if len(data) != len(handlers.GameOrder) {
+		t.Errorf("expected %d entries (one per game), got %d", len(handlers.GameOrder), len(data))
 	}
 	// Verify the played game has score 50.
 	for _, item := range data {
