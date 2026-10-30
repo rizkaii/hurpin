@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { speakSentence } from '@/lib/sound';
-import { getRandomCerita, resetCerita, CeritaData, CeritaQuestion } from '@/lib/adventure/bacaCerita';
+import { getRandomCerita, resetCerita, CeritaData } from '@/lib/adventure/bacaCerita';
 
 interface BacaCeritaProps {
   levelId: number;

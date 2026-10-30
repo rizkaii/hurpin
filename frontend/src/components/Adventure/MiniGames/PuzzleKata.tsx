@@ -24,7 +24,7 @@ function getConfig(levelId: number) {
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
 
@@ -133,11 +133,10 @@ export default function PuzzleKata({ levelId, onComplete, onBack }: PuzzleKataPr
         <div className="flex gap-2 flex-wrap justify-center">
           {slots.map((letter, i) => (
             <motion.div key={i}
-              className={`w-12 h-14 sm:w-14 sm:h-16 rounded-xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl border-2 transition-all ${
-                letter ? 'bg-green-100 border-green-400 text-green-700'
+              className={`w-12 h-14 sm:w-14 sm:h-16 rounded-xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl border-2 transition-all ${letter ? 'bg-green-100 border-green-400 text-green-700'
                   : i === currentSlot ? 'bg-white border-amber-400 border-dashed animate-pulse'
-                  : 'bg-white/60 border-gray-300 border-dashed'
-              }`}
+                    : 'bg-white/60 border-gray-300 border-dashed'
+                }`}
               animate={feedback === 'wrong' && i === currentSlot ? { x: [-4, 4, -4, 4, 0] } : {}}
               transition={{ duration: 0.3 }}>
               {letter ?? ''}
@@ -147,7 +146,7 @@ export default function PuzzleKata({ levelId, onComplete, onBack }: PuzzleKataPr
 
         {/* Instruction */}
         <p className="text-xs text-gray-500 font-bold">
-          Ketuk huruf <span className="text-amber-600 font-extrabold text-sm">"{word.word[currentSlot]}"</span> untuk slot ke-{currentSlot + 1}
+          Ketuk huruf <span className="text-amber-600 font-extrabold text-sm">&ldquo;{word.word[currentSlot]}&rdquo;</span> untuk slot ke-{currentSlot + 1}
         </p>
 
         {/* Letter tiles */}

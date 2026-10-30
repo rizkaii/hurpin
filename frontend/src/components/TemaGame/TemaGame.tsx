@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { speakSentence, speakWord, cancelSpeech, playSuccessSound } from '@/lib/sound';
 import Image from 'next/image';
-import { Tema, TemaItem, getWrongOptions } from '@/lib/temaData';
+import { Tema, TemaItem } from '@/lib/temaData';
 import WordImage from '@/components/WordImage';
 import { recordGameResult, triggerSync, recordGameSessionOver } from '@/lib/sync';
 import { loadTemaGameState, saveTemaGameState } from '@/lib/temaGameStorage';
@@ -44,14 +44,14 @@ function calcStarsFromWinrate(correct: number, total: number): number {
   if (total === 0) return 0;
   const pct = (correct / total) * 100;
   if (pct >= 100) return 10;
-  if (pct >= 95)  return 8;
-  if (pct >= 90)  return 7;
-  if (pct >= 80)  return 6;
-  if (pct >= 70)  return 5;
-  if (pct >= 60)  return 4;
-  if (pct >= 50)  return 3;
-  if (pct >= 45)  return 2;
-  if (pct >= 40)  return 1;
+  if (pct >= 95) return 8;
+  if (pct >= 90) return 7;
+  if (pct >= 80) return 6;
+  if (pct >= 70) return 5;
+  if (pct >= 60) return 4;
+  if (pct >= 50) return 3;
+  if (pct >= 45) return 2;
+  if (pct >= 40) return 1;
   return 0;
 }
 
@@ -80,9 +80,9 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
   const [owlBounce, setOwlBounce] = useState(false);
 
   // Refs untuk capture nilai terbaru di closure async
-  const scoreRef    = useRef(0);
+  const scoreRef = useRef(0);
   const answeredRef = useRef(0);
-  const correctRef  = useRef(0);
+  const correctRef = useRef(0);
 
   useEffect(() => {
     // Generate soal pertama dari item yang belum digunakan
@@ -96,7 +96,7 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
         .sort(() => Math.random() - 0.5)
         .slice(0, 3);
       const options = [correctLetter, ...wrongLetters].sort(() => Math.random() - 0.5);
-      
+
       setQuestion({ item, options });
       setUsedItems(prev => new Set(prev).add(item.name));
       cancelSpeech();
@@ -113,13 +113,13 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
   function nextQuestion() {
     // Ambil item yang belum digunakan
     const availableItems = tema.items.filter(item => !usedItems.has(item.name));
-    
+
     if (availableItems.length === 0) {
       // Semua item sudah digunakan, game over
       setGameOver(true);
       return;
     }
-    
+
     // Pilih random dari item yang tersisa
     const item = availableItems[Math.floor(Math.random() * availableItems.length)];
     const correctLetter = item.name.charAt(0); // sudah lowercase dari data
@@ -129,7 +129,7 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
     const options = [correctLetter, ...wrongLetters].sort(() => Math.random() - 0.5);
-    
+
     setQuestion({ item, options });
     setUsedItems(prev => new Set(prev).add(item.name));
     setSelected(null);
@@ -166,8 +166,8 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
         nextAnswered === Math.floor(goalCount / 2)
           ? OWL_MESSAGES.halfway
           : nextAnswered >= goalCount - 2
-          ? OWL_MESSAGES.almost
-          : pickRandom(OWL_MESSAGES.correct);
+            ? OWL_MESSAGES.almost
+            : pickRandom(OWL_MESSAGES.correct);
       setOwlMsg(msg);
       triggerOwlBounce();
       cancelSpeech();
@@ -197,13 +197,13 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
     cancelSpeech();
     playSuccessSound();
 
-    const finalCorrect  = correctRef.current;
+    const finalCorrect = correctRef.current;
     const finalAnswered = answeredRef.current;
-    const earnedStars   = calcStarsFromWinrate(finalCorrect, finalAnswered);
-    const isWin         = earnedStars > 0;
+    const earnedStars = calcStarsFromWinrate(finalCorrect, finalAnswered);
+    const isWin = earnedStars > 0;
 
     // Baca best stars sebelumnya dari localStorage sebelum di-clear
-    const prevState     = loadTemaGameState(tema.id, 'mengenali');
+    const prevState = loadTemaGameState(tema.id, 'mengenali');
     const prevBestStars = prevState.score; // field score kita pakai untuk simpan best stars
 
     // Hapus histori sesi ini — sesi berikutnya mulai fresh
@@ -225,8 +225,8 @@ export default function TemaGame({ tema, onBack }: TemaGameProps) {
   // ── Game over ──
   if (gameOver) {
     const displayStars = calcDisplay3Stars(correct, answered);
-    const earnedStars  = calcStarsFromWinrate(correct, answered);
-    const winratePct   = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+    const earnedStars = calcStarsFromWinrate(correct, answered);
+    const winratePct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-3 sm:gap-5 px-3 sm:px-4 pb-8 sm:pb-12 lg:pb-16 overflow-y-auto">
         <motion.div

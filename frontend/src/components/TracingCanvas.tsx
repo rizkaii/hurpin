@@ -19,7 +19,7 @@ interface TracingCanvasProps {
 
 // ══════════════════════════════════════════════════════════════════════════════
 const TracingCanvas = forwardRef<TracingCanvasHandle, TracingCanvasProps>(
-  ({ letter, letterCase, onComplete, onError }, ref) => {
+  ({ onComplete, onError }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [isDrawing, setIsDrawing] = useState(false);
     const [hasDrawn, setHasDrawn] = useState(false);

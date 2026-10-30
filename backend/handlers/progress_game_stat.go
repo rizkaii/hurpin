@@ -57,15 +57,16 @@ func (h *ProgressHandler) RecordGameStat(c *fiber.Ctx) error {
 		}
 	}
 
+	// Best score selalu monotonically meningkat jika score baru lebih tinggi
+	if req.Score > stat.BestScore {
+		stat.BestScore = req.Score
+	}
+
 	if req.IsSessionEnd {
-		// Akhir sesi: increment plays/wins, update best_score (bintang terbaik), reset session_progress
+		// Akhir sesi: increment plays/wins, reset session_progress
 		stat.Plays++
 		if req.IsWin {
 			stat.Wins++
-		}
-		// Score di request = earnedStars sesi ini; best_score menyimpan bintang terbaik
-		if req.Score > stat.BestScore {
-			stat.BestScore = req.Score
 		}
 		stat.SessionProgress = 0
 	} else {

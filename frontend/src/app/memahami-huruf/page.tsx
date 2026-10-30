@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 
 export default function MemahamiHurufPage() {
   return (
@@ -42,7 +41,7 @@ export default function MemahamiHurufPage() {
       {/* Main content */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 pb-8">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-10 w-full max-w-4xl">
-          
+
           {/* Owl mascot */}
           <div className="flex-shrink-0 pointer-events-none">
             <Image

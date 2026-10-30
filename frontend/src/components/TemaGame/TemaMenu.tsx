@@ -8,10 +8,10 @@ import { loadTemaGameState, TemaMode } from '@/lib/temaGameStorage';
 interface TemaMenuProps {
   tema: Tema;
   onSelectGame: (mode: GameMode) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }
 
-export default function TemaMenu({ tema, onSelectGame, onBack }: TemaMenuProps) {
+export default function TemaMenu({ tema, onSelectGame }: TemaMenuProps) {
   const modeMap: Record<string, TemaMode> = {
     mengenali: 'mengenali',
     memahami: 'memahami',
@@ -62,8 +62,8 @@ export default function TemaMenu({ tema, onSelectGame, onBack }: TemaMenuProps) 
                     ⭐ {bestScore}
                   </div>
                 )}
-                <Image 
-                  src={mode.icon} 
+                <Image
+                  src={mode.icon}
                   alt={mode.title}
                   width={64}
                   height={64}

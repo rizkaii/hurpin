@@ -8,26 +8,13 @@ import { getChild, getQuizHistory, getGameStats, Child, QuizHistoryEntry, GameSt
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
-function formatDuration(seconds: number): string {
-  // Cap at 24 hours per day max — anything above 8 hours/day is suspicious
-  // Clamp to max 30 days worth to guard against corrupt data
-  const MAX_REASONABLE = 30 * 8 * 3600; // 30 days × 8h
-  const clamped = Math.min(seconds, MAX_REASONABLE);
-  if (clamped >= 3600) {
-    const h = Math.floor(clamped / 3600);
-    const m = Math.floor((clamped % 3600) / 60);
-    return `${h}j ${m}m`;
-  }
-  if (clamped >= 60) return `${Math.floor(clamped / 60)} menit`;
-  return `${clamped} detik`;
-}
 
 function calcLevel(stars: number): { level: number; title: string; emoji: string; next: number } {
-  if (stars >= 100) return { level: 5, title: 'Ahli',       emoji: '🏆', next: 100 };
-  if (stars >= 60)  return { level: 4, title: 'Mahir',      emoji: '💎', next: 100 };
-  if (stars >= 30)  return { level: 3, title: 'Berkembang', emoji: '🌟', next: 60  };
-  if (stars >= 10)  return { level: 2, title: 'Pemula',     emoji: '🌱', next: 30  };
-  return              { level: 1, title: 'Baru Mulai',  emoji: '🐣', next: 10  };
+  if (stars >= 100) return { level: 5, title: 'Ahli', emoji: '🏆', next: 100 };
+  if (stars >= 60) return { level: 4, title: 'Mahir', emoji: '💎', next: 100 };
+  if (stars >= 30) return { level: 3, title: 'Berkembang', emoji: '🌟', next: 60 };
+  if (stars >= 10) return { level: 2, title: 'Pemula', emoji: '🌱', next: 30 };
+  return { level: 1, title: 'Baru Mulai', emoji: '🐣', next: 10 };
 }
 
 interface Badge { id: string; emoji: string; label: string; desc: string; earned: boolean; }
@@ -42,14 +29,14 @@ function calcBadges(
 ): Badge[] {
   const accuracy = quizTotal > 0 ? quizCorrect / quizTotal : 0;
   return [
-    { id: 'first-trace',   emoji: '✏️', label: 'Nulis Pertama', desc: 'Tulis 1 huruf',            earned: lettersTraced >= 1   },
-    { id: 'writer5',       emoji: '📝', label: 'Rajin Nulis',   desc: 'Tulis 5 huruf',             earned: lettersTraced >= 5   },
-    { id: 'alphabet',      emoji: '📚', label: 'Kuasai Alfabet',desc: 'Tulis semua huruf (26)',     earned: lettersTraced >= 26  },
-    { id: 'star10',        emoji: '⭐', label: '10 Bintang',    desc: 'Kumpulkan 10 bintang',       earned: stars >= 10          },
-    { id: 'star50',        emoji: '🌟', label: '50 Bintang',    desc: 'Kumpulkan 50 bintang',       earned: stars >= 50          },
-    { id: 'gamer',         emoji: '🎮', label: 'Gamer Cilik',   desc: 'Main 5 game berbeda',        earned: gamePlayed >= 5      },
-    { id: 'hour',          emoji: '⏰', label: '1 Jam Belajar', desc: 'Belajar total 1 jam',        earned: totalDuration >= 3600},
-    { id: 'quiz-ace',      emoji: '🎯', label: 'Jago Kuis',     desc: 'Akurasi kuis ≥ 80%',         earned: quizTotal >= 5 && accuracy >= 0.8 },
+    { id: 'first-trace', emoji: '✏️', label: 'Nulis Pertama', desc: 'Tulis 1 huruf', earned: lettersTraced >= 1 },
+    { id: 'writer5', emoji: '📝', label: 'Rajin Nulis', desc: 'Tulis 5 huruf', earned: lettersTraced >= 5 },
+    { id: 'alphabet', emoji: '📚', label: 'Kuasai Alfabet', desc: 'Tulis semua huruf (26)', earned: lettersTraced >= 26 },
+    { id: 'star10', emoji: '⭐', label: '10 Bintang', desc: 'Kumpulkan 10 bintang', earned: stars >= 10 },
+    { id: 'star50', emoji: '🌟', label: '50 Bintang', desc: 'Kumpulkan 50 bintang', earned: stars >= 50 },
+    { id: 'gamer', emoji: '🎮', label: 'Gamer Cilik', desc: 'Main 5 game berbeda', earned: gamePlayed >= 5 },
+    { id: 'hour', emoji: '⏰', label: '1 Jam Belajar', desc: 'Belajar total 1 jam', earned: totalDuration >= 3600 },
+    { id: 'quiz-ace', emoji: '🎯', label: 'Jago Kuis', desc: 'Akurasi kuis ≥ 80%', earned: quizTotal >= 5 && accuracy >= 0.8 },
   ];
 }
 
@@ -65,17 +52,17 @@ function StatCard({ value, label, color }: { value: string; label: string; color
 }
 
 const TEMA_META: Record<string, { icon: string; label: string; color: string; border: string }> = {
-  buah:           { icon: '🍎', label: 'Buah-buahan',  color: 'bg-red-50',    border: 'border-red-200'    },
-  'tanaman-hias': { icon: '🌸', label: 'Tanaman Hias', color: 'bg-pink-50',   border: 'border-pink-200'   },
-  'tanaman-sayur':{ icon: '🥦', label: 'Tanaman Sayur',color: 'bg-green-50',  border: 'border-green-200'  },
-  'tanaman-pohon':{ icon: '🌿', label: 'Tanaman Obat', color: 'bg-amber-50',  border: 'border-amber-200'  },
+  buah: { icon: '🍎', label: 'Buah-buahan', color: 'bg-red-50', border: 'border-red-200' },
+  'tanaman-hias': { icon: '🌸', label: 'Tanaman Hias', color: 'bg-pink-50', border: 'border-pink-200' },
+  'tanaman-sayur': { icon: '🥦', label: 'Tanaman Sayur', color: 'bg-green-50', border: 'border-green-200' },
+  'tanaman-pohon': { icon: '🌿', label: 'Tanaman Obat', color: 'bg-amber-50', border: 'border-amber-200' },
 };
 
 const MODE_META: Record<string, { icon: string; label: string }> = {
   mengenali: { icon: '👀', label: 'Mengenali' },
-  memahami:  { icon: '🤔', label: 'Memahami'  },
-  membaca:   { icon: '📖', label: 'Membaca'   },
-  menulis:   { icon: '✏️', label: 'Menulis'   },
+  memahami: { icon: '🤔', label: 'Memahami' },
+  membaca: { icon: '📖', label: 'Membaca' },
+  menulis: { icon: '✏️', label: 'Menulis' },
 };
 
 function TemaCard({ temaId, stats }: { temaId: string; stats: GameStat[] }) {
@@ -158,8 +145,8 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
     if (!isLoggedIn()) { router.push('/parent/login'); return; }
     const token = getToken()!;
     getChild(token, id).then(setChild).catch(e => setError(e instanceof Error ? e.message : 'Gagal')).finally(() => setLoading(false));
-    getQuizHistory(token, id, 1, QUIZ_LIMIT).then(r => { setQuizHistory(r.data); setQuizHistoryTotal(r.total); }).catch(() => {});
-    getGameStats(token, id).then(r => setGameStats(r.data)).catch(() => {});
+    getQuizHistory(token, id, 1, QUIZ_LIMIT).then(r => { setQuizHistory(r.data); setQuizHistoryTotal(r.total); }).catch(() => { });
+    getGameStats(token, id).then(r => setGameStats(r.data)).catch(() => { });
   }, [id, router]);
 
   if (loading) return (
@@ -180,13 +167,13 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
   if (!child) return null;
 
   const progress = child.progress;
-  const lettersTraced  = progress?.letters_traced ?? [];
-  const numbersTraced  = (progress as { numbers_traced?: string[] } & typeof progress)?.numbers_traced ?? [];
-  const quizCorrect    = progress?.quiz_correct ?? 0;
-  const quizTotal      = progress?.quiz_total ?? 0;
-  const totalStars     = progress?.stars ?? 0;
-  const lastActiveAt   = progress?.last_active_at;
-  const totalDuration  = progress?.total_duration ?? 0;
+  const lettersTraced = progress?.letters_traced ?? [];
+  const numbersTraced = (progress as { numbers_traced?: string[] } & typeof progress)?.numbers_traced ?? [];
+  const quizCorrect = progress?.quiz_correct ?? 0;
+  const quizTotal = progress?.quiz_total ?? 0;
+  const totalStars = progress?.stars ?? 0;
+  const lastActiveAt = progress?.last_active_at;
+  const totalDuration = progress?.total_duration ?? 0;
   const lettersTracedCount = lettersTraced.length;
   const numbersTracedCount = numbersTraced.length;
 
@@ -253,10 +240,10 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
 
         {/* ── Stats grid 2×2 -> md:4×1 ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-          <StatCard value={`${lettersTracedCount}/26`} label="Huruf Ditulis"  color="border-green-200" />
-          <StatCard value={`${numbersTracedCount}/10`} label="Angka Ditulis"  color="border-blue-200" />
+          <StatCard value={`${lettersTracedCount}/26`} label="Huruf Ditulis" color="border-green-200" />
+          <StatCard value={`${numbersTracedCount}/10`} label="Angka Ditulis" color="border-blue-200" />
           <StatCard
-            value={quizTotal >= 5 ? `${Math.round(quizCorrect/quizTotal*100)}%` : quizTotal > 0 ? `${quizCorrect}/${quizTotal}` : '—'}
+            value={quizTotal >= 5 ? `${Math.round(quizCorrect / quizTotal * 100)}%` : quizTotal > 0 ? `${quizCorrect}/${quizTotal}` : '—'}
             label={quizTotal >= 5 ? "Akurasi Kuis" : "Jawaban Kuis"}
             color="border-purple-200"
           />
@@ -271,7 +258,7 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
               <div className="mb-3">
                 <p className="text-[11px] font-bold text-gray-500 mb-1.5">Angka ({numbersTracedCount}/10)</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {['0','1','2','3','4','5','6','7','8','9'].map(d => (
+                  {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (
                     <span key={d} className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold border-2 transition-all
                       ${numbersTraced.includes(d)
                         ? 'bg-blue-100 border-blue-400 text-blue-700'

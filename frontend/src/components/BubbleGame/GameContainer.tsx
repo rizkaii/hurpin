@@ -71,6 +71,7 @@ export default function BubbleGameContainer() {
   useEffect(() => {
     setReady(true);
     newRound(saved.level);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newRound]);
 
   // Animate bubbles floating up
