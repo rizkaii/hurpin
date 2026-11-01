@@ -57,6 +57,26 @@ export default function MemahamiHurufPage() {
 
           {/* Menu cards */}
           <div className="flex flex-col gap-5 sm:gap-6">
+            {/* Mengenal Huruf */}
+            <Link
+              href="/memahami-huruf/mengenal"
+              className="group relative flex items-center gap-4 sm:gap-6 bg-gradient-to-br from-purple-400 to-pink-400 text-white font-extrabold rounded-3xl transition-all hover:scale-105 active:scale-95 shadow-xl hover:shadow-2xl border-4 border-purple-200 p-5 sm:p-6 w-full max-w-md"
+            >
+              <div className="absolute inset-0 bg-white/20 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <Image
+                src="/assets/icon/mengenali_huruf.png"
+                alt="Mengenal Huruf"
+                width={100}
+                height={100}
+                className="object-contain relative z-10 transform group-hover:scale-110 transition-transform drop-shadow-md w-[70px] h-[70px] sm:w-[100px] sm:h-[100px]"
+              />
+              <div className="relative z-10 flex-1">
+                <h2 className="text-xl sm:text-2xl mb-1">Mengenal Huruf</h2>
+                <p className="text-sm sm:text-base opacity-90">Temukan huruf dalam grid 3x3</p>
+              </div>
+              <div className="relative z-10 text-2xl sm:text-3xl">→</div>
+            </Link>
+
             {/* Belajar Menulis */}
             <Link
               href="/memahami-huruf/menulis"

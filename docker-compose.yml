@@ -53,6 +53,8 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
       # Increase Node.js heap to prevent OOM during Turbopack compilation
       NODE_OPTIONS: "--max-old-space-size=2048"
+      # Turbopack: disable telemetry untuk sedikit lebih cepat
+      NEXT_TELEMETRY_DISABLED: "1"
     depends_on:
       - backend
 
