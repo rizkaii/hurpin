@@ -5,6 +5,7 @@ import Image from 'next/image';
 import TracingCanvas, { TracingCanvasHandle } from '@/components/TracingCanvas';
 import { DrawState, LCase } from './_storage';
 import { TracingToolbar } from './_TracingToolbar';
+import { Bee } from '@/components/Bee';
 
 interface TracingViewProps {
   canvasRef: RefObject<TracingCanvasHandle | null>;
@@ -59,6 +60,14 @@ export function TracingView({
 
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
+      {/* Background */}
+      <div className="absolute inset-0 z-0">
+        <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+      </div>
+
+      {/* Bees */}
+      <Bee seed={0} size={52} />
+      <Bee seed={1} size={52} />
       {/* ── Header ── */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-2 sm:pt-4 pb-1 sm:pb-2 flex-shrink-0">
         <button

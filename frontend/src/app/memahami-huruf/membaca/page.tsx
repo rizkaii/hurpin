@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getAllLetters, type LetterData } from '@/lib/letters';
 import { speakLetter } from '@/lib/sound';
+import { Bee } from '@/components/Bee';
 
 type View = 'menu' | 'learning';
 type LetterDataWithExample = LetterData & { example?: string };
@@ -91,6 +92,10 @@ export default function MembacaPage() {
         <div className="absolute inset-0 z-0">
           <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
         </div>
+
+        {/* Bees */}
+        <Bee seed={0} size={52} />
+        <Bee seed={1} size={52} />
 
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 pb-2 flex-shrink-0">
@@ -187,6 +192,10 @@ export default function MembacaPage() {
       <div className="absolute inset-0 z-0">
         <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
       </div>
+
+      {/* Bees */}
+      <Bee seed={0} size={52} />
+      <Bee seed={1} size={52} />
 
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 pb-2 flex-shrink-0">

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getAllLetters } from '@/lib/letters';
+import { Bee } from '@/components/Bee';
 
 // ─── Shuffle helper ──────────────────────────────────────────────────────────
 function shuffle<T>(array: T[]): T[] {
@@ -225,6 +226,10 @@ export default function MengenalHurufPage() {
       <div className="absolute inset-0 z-0">
         <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
       </div>
+
+      {/* Bees */}
+      <Bee seed={0} size={52} />
+      <Bee seed={1} size={52} />
 
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">

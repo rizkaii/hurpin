@@ -77,18 +77,61 @@ export default function HomePage() {
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-10 w-full max-w-5xl">
 
-          {/* Owl */}
-          <div className="flex-shrink-0 pointer-events-none sm:-ml-8 lg:-ml-32">
+          {/* Owl + speech bubble */}
+          <div className="flex flex-col items-center flex-shrink-0 sm:-ml-8 lg:-ml-32 pointer-events-none">
+
+            {/* Speech bubble */}
+            <div
+              className="relative bg-white rounded-2xl sm:rounded-3xl border-2 border-yellow-300 shadow-xl px-4 py-2 sm:px-5 sm:py-3 mb-1 sm:mb-2"
+              style={{
+                fontFamily: '"Fredoka", sans-serif',
+                animation: 'bubblePop 0.5s cubic-bezier(0.34,1.56,0.64,1) both',
+                maxWidth: 260,
+              }}
+            >
+              <p className="text-center font-extrabold text-gray-700 text-sm sm:text-base lg:text-lg leading-snug">
+                Hiii aku Hurpin,<br />yuk belajar huruf bersama!
+              </p>
+              {/* Tail pointing down – border colour */}
+              <span
+                className="absolute left-1/2 -bottom-[13px] -translate-x-1/2"
+                style={{
+                  width: 0, height: 0,
+                  borderLeft: '10px solid transparent',
+                  borderRight: '10px solid transparent',
+                  borderTop: '12px solid #fde047',
+                }}
+              />
+              {/* Tail pointing down – white fill */}
+              <span
+                className="absolute left-1/2 -bottom-[9px] -translate-x-1/2"
+                style={{
+                  width: 0, height: 0,
+                  borderLeft: '8px solid transparent',
+                  borderRight: '8px solid transparent',
+                  borderTop: '10px solid white',
+                }}
+              />
+            </div>
+
+            {/* Owl */}
             <Image
               src="/assets/owl/owl_draw_teach.png"
               alt="Hurpin Owl"
               width={460}
               height={460}
-              className="object-contain drop-shadow-2xl w-[110px] h-[110px] sm:w-[320px] sm:h-[320px] lg:w-[460px] lg:h-[460px] max-h-[30vh] sm:max-h-[50vh] lg:max-h-[65vh]"
+              className="object-contain drop-shadow-2xl w-[110px] h-[110px] sm:w-[320px] sm:h-[320px] lg:w-[460px] lg:h-[460px] max-h-[30vh] sm:max-h-[50vh] lg:max-h-[55vh]"
               priority
               style={{ filter: 'drop-shadow(0 12px 24px rgba(0,0,0,0.18))' }}
             />
           </div>
+
+          <style>{`
+            @keyframes bubblePop {
+              from { transform: scale(0.5); opacity: 0; }
+              to   { transform: scale(1);   opacity: 1; }
+            }
+          `}</style>
 
           {/* Menu cards grid 2x2 */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8">

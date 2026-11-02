@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { LCase } from './_storage';
+import { Bee } from '@/components/Bee';
 
 interface CompletionViewProps {
   letterCase: LCase;
@@ -22,6 +23,10 @@ export function CompletionView({ letterCase, onRestart, onBackToSelect }: Comple
       <div className="absolute inset-0 z-0">
         <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
       </div>
+
+      {/* Bees */}
+      <Bee seed={0} size={52} />
+      <Bee seed={1} size={52} />
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-6 px-6">
         <div className="text-[6rem] drop-shadow-2xl" style={{ animation: 'pop 0.3s ease-out' }}>🎉</div>

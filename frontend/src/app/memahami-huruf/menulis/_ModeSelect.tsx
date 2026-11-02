@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { LCase, numberList } from './_storage';
 import type { LetterData } from '@/lib/types';
+import { Bee } from '@/components/Bee';
 
 interface ModeSelectProps {
   allLetters: LetterData[];
@@ -17,6 +18,14 @@ interface ModeSelectProps {
 export function ModeSelect({ allLetters, savedLower, savedUpper, savedNumber, onSelect }: ModeSelectProps) {
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col select-none">
+      {/* Background */}
+      <div className="absolute inset-0 z-0">
+        <Image src="/assets/background.png" alt="bg" fill className="object-cover object-bottom" priority />
+      </div>
+
+      {/* Bees */}
+      <Bee seed={0} size={52} />
+      <Bee seed={1} size={52} />
       <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex-shrink-0">
         <Link
           href="/memahami-huruf"
