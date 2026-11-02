@@ -1,103 +1,211 @@
-# Hurpin - Platform Edukasi Membaca Interaktif
+# Hurpin
 
-Aplikasi pembelajaran alfabet interaktif untuk anak usia 4-7 tahun. Hurpin dirancang untuk membantu anak belajar membaca dengan cara yang menyenangkan, visual, dan terstruktur melalui aktivitas seperti mengenal huruf, melafalkan bunyi, menebak kata, serta melatih kemampuan menulis dasar.
+<div align="center">
 
-## Ringkasan Proyek
+![GitHub repo size](https://img.shields.io/github/repo-size/rizkaii/hurpin)
+![GitHub last commit](https://img.shields.io/github/last-commit/rizkaii/hurpin)
+![GitHub issues](https://img.shields.io/github/issues/rizkaii/hurpin)
+![GitHub pull requests](https://img.shields.io/github/issues-pr/rizkaii/hurpin)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-Hurpin adalah platform edukasi yang menggabungkan pendekatan belajar berbasis game, interaksi visual, dan monitoring progres orang tua. Proyek ini dibuat untuk membantu anak usia dini memahami huruf, bunyi, dan kosakata dengan cara yang lebih natural dan menyenangkan dibanding metode belajar konvensional.
+</div>
 
-### Tujuan utama
-- Membantu anak belajar huruf dan bunyi alfabet
-- Meningkatkan kemampuan membaca dasar sejak usia dini
-- Menyediakan aktivitas belajar yang interaktif dan ringan
-- Menjaga progres belajar per anak secara terstruktur
-- Memudahkan orang tua memantau perkembangan belajar anak
+Hurpin adalah platform edukasi membaca interaktif untuk anak usia 4-7 tahun. Aplikasi ini dirancang untuk membantu anak belajar alfabet, pengenalan huruf, bunyi vokal, dan membaca dasar melalui pengalaman yang menyenangkan, visual, dan mudah dipahami.
 
-## Fitur Utama
+## Demo
 
-- Pembelajaran huruf dan bunyi alfabet secara interaktif
-- Aktivitas menulis sederhana untuk melatih motorik dan pengenalan huruf
-- Mode permainan seperti tebak huruf, tebak kata, dan latihan vokal
-- Progress tracking per anak
-- Dashboard orang tua untuk melihat perkembangan belajar
-- Autentikasi pengguna dan pemisahan data antar anak
-- Setup development dan deployment yang sudah disiapkan dengan Docker
+![Hurpin Demo Preview](https://via.placeholder.com/1200x700.png?text=Hurpin+Demo+Preview)
 
-## Stack Teknologi
+> Gunakan gambar ini sebagai placeholder demo. Untuk versi portfolio atau open source yang lebih rapi, ganti dengan screenshot riil aplikasi dari halaman utama, dashboard orang tua, atau aktivitas belajar anak.
+
+## Overview
+
+Hurpin menggabungkan konsep pembelajaran berbasis game dengan fitur progress tracking untuk orang tua. Setiap aktivitas belajar dapat dilihat, dipantau, dan disimpan sebagai data progres anak secara terstruktur. Dengan arsitektur frontend-backend yang terpisah, aplikasi lebih mudah dikembangkan, di-test, dan di-deploy secara mandiri.
+
+### Goals
+- Membantu anak belajar membaca sejak dini dengan cara yang menyenangkan
+- Mengurangi kesulitan memahami huruf, bunyi, dan kosakata dasar
+- Menyediakan pengalaman belajar yang seragam di berbagai perangkat
+- Menyediakan dashboard progres untuk orang tua dan pengajar
+- Mempermudah pengembangan dan deployment dengan Docker
+
+## Features
+
+### 1. Learning experience for children
+- Aktivitas belajar huruf, vokal, dan kata dasar
+- Antarmuka yang ramah anak dan mudah dipahami
+- Visual edukasi yang berfokus pada interaksi ringan dan tidak membebani
+
+### 2. Reading and writing exercises
+- Latihan menulis huruf sederhana
+- Aktivitas tebak huruf dan tebak kata
+- Simulasi membangun keterampilan membaca dasar secara bertahap
+
+### 3. Progress tracking
+- Progres per anak tersimpan secara terpisah
+- Setiap aktivitas dapat mencatat skor atau status penyelesaian
+- Kemampuan untuk melihat perkembangan dari waktu ke waktu
+
+### 4. Parent dashboard
+- Akses orang tua untuk melihat perkembangan anak
+- Data belajar dikelola berdasarkan akun pengguna dan data anak
+- Aktivitas lebih mudah ditindaklanjuti untuk pemberian pembelajaran lanjutan
+
+### 5. API-first backend
+- Backend dibuat dengan Go dan Fiber
+- API siap dipakai untuk frontend, dashboard, atau integrasi masa depan
+- Struktur modul dan route dibuat agar organisasi kode lebih teratur
+
+## Architecture
+
+### High-level architecture
+
+Hurpin terdiri dari tiga bagian utama:
+
+1. Frontend (Next.js)
+   - Menyediakan UI untuk pengguna dan anak
+   - Mengelola halaman belajar, dashboard, dan pengalaman interaktif
+
+2. Backend (Go + Fiber)
+   - Menyediakan API REST
+   - Mengatur autentikasi, data pengguna, data anak, dan progress
+
+3. Database (PostgreSQL)
+   - Menyimpan data user, data anak, progress belajar, dan hasil aktivitas
+
+### Request flow
+
+```text
+User / Parent / Child
+        |
+        v
+Frontend (Next.js)
+        |
+        v
+Backend API (Go + Fiber)
+        |
+        v
+PostgreSQL Database
+```
+
+### Typical flow
+- User mendaftar atau login
+- User menambahkan data anak
+- Anak memilih aktivitas belajar
+- Frontend memanggil backend API
+- Backend memvalidasi JWT dan memproses request
+- Data progress disimpan ke PostgreSQL
+- Frontend menampilkan hasil atau status pembelajaran kembali ke user
+
+## Tech Stack
 
 ### Frontend
 - Next.js 16
 - React
 - Tailwind CSS
-- TypeScript (jika digunakan sesuai struktur project)
+- TypeScript-ready project structure
 
 ### Backend
 - Go
 - Fiber
 - GORM
-- PostgreSQL
-- JWT untuk autentikasi
+- PostgreSQL driver
+- JWT authentication
 
-### Infrastruktur
+### Infrastructure
 - Docker
 - Docker Compose
 - PostgreSQL
 
-## Arsitektur Aplikasi
+## Quick Start
 
-Secara umum, alur aplikasi adalah sebagai berikut:
-
-1. Pengguna mendaftar atau login melalui backend API
-2. Data anak dibuat dan dikaitkan dengan akun pengguna
-3. Frontend memanggil API untuk menampilkan materi dan aktivitas belajar
-4. Hasil aktivitas disimpan ke database
-5. Orang tua dapat melihat laporan perkembangan melalui dashboard
-
-## Quick Start (Docker)
+### With Docker
 
 ```bash
 docker compose up --build
 ```
 
-Setelah berjalan:
+After startup:
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8080
 - Health check: http://localhost:8080/health
 
-> Catatan: `docker-compose.yml` ditujukan untuk development (hot reload, kredensial default). Untuk deploy ke produksi, lihat bagian [Deployment Produksi](#deployment-produksi) di bawah.
+> `docker-compose.yml` is intended for development (hot reload, default credentials). For production deployment, refer to the production section below.
 
-## Deployment Produksi
+## Production Deployment
 
-Gunakan `docker-compose.prod.yml` yang sudah disiapkan:
+Use the prepared production compose file:
 
 ```bash
 cp .env.prod.example .env.prod
-# Edit .env.prod, isi semua secret (JWT_SECRET, password DB, domain, dll.)
+# Edit .env.prod and fill required secrets (JWT_SECRET, DB password, domain, etc.)
 docker compose -f docker-compose.prod.yml --env-file .env.prod up --build -d
 ```
 
-Perbedaan utama dari setup development:
-- Frontend di-build dengan `Dockerfile` produksi (Next.js standalone), dan `NEXT_PUBLIC_API_URL` di-inject saat build sebagai build arg — ini wajib diset ke URL API publik yang dilihat browser (mis. `https://api.hurpin.id/api/v1`), bukan `localhost`.
-- Backend jalan dengan `APP_ENV=production`. Server akan menolak start bila `JWT_SECRET` masih default/pendek, `CORS_ALLOWED_ORIGINS` kosong/wildcard, atau `DB_SSLMODE=disable`.
-- Postgres tidak di-expose ke host; hanya backend yang mengaksesnya.
-- Backend punya healthcheck ke `/health`.
+Important differences from development:
+- Frontend is built with the production Dockerfile and `NEXT_PUBLIC_API_URL` is injected during build
+- Backend runs with `APP_ENV=production`
+- `JWT_SECRET` must not be default or too short
+- `CORS_ALLOWED_ORIGINS` must not be empty or wildcard
+- `DB_SSLMODE` must not be disabled in production
+- Postgres is not exposed to host; only backend connects to it
+- Backend exposes a health endpoint at `/health`
 
-> File ini tidak menangani TLS. Letakkan di belakang reverse proxy (Caddy/nginx/Traefik) atau load balancer terkelola untuk HTTPS.
+> TLS is not handled here. Put the app behind Caddy, Nginx, Traefik, or a managed load balancer for HTTPS termination.
+
+## Local Development
+
+For more detailed development instructions, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.local.example .env.local
+npm install
+npm run dev
+```
+
+Frontend runs at:
+- http://localhost:3000
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+# Make sure PostgreSQL is running on localhost:5432
+go run main.go
+```
+
+Backend runs at:
+- http://localhost:8080
+
+### Database
+
+Create PostgreSQL database:
+
+```bash
+createdb hurpin
+```
+
+Or run database with Docker:
+
+```bash
+docker compose up postgres
+```
 
 ## Environment Variables
 
 ### Frontend
-File contoh:
-- `frontend/.env.local.example`
-
-Variabel umum yang biasanya diperlukan:
-- `NEXT_PUBLIC_API_URL` → URL base API backend
+Common values:
+- `NEXT_PUBLIC_API_URL`
 
 ### Backend
-File contoh:
-- `backend/.env.example`
-
-Variabel yang biasanya diperlukan:
+Common values:
 - `APP_ENV`
 - `PORT`
 - `JWT_SECRET`
@@ -109,158 +217,104 @@ Variabel yang biasanya diperlukan:
 - `DB_SSLMODE`
 - `CORS_ALLOWED_ORIGINS`
 
-### Production
-File contoh:
-- `.env.prod.example`
-
-Pastikan semua variabel rahasia diisi sebelum deploy production. Jangan gunakan nilai default yang belum diubah.
-
-## Development (tanpa Docker)
-
-### Frontend
-
-```bash
-cd frontend
-cp .env.local.example .env.local
-npm install
-npm run dev
-```
-
-Frontend jalan di http://localhost:3000
-
-### Backend
-
-```bash
-cd backend
-cp .env.example .env
-# Pastikan PostgreSQL jalan di localhost:5432
-go run main.go
-```
-
-Backend jalan di http://localhost:8080
-
-### Database
-
-Buat database PostgreSQL:
-```bash
-createdb hurpin
-```
-
-Atau jalankan PostgreSQL via Docker saja:
-```bash
-docker compose up postgres
-```
-
-## Struktur Project
+## Project Structure
 
 ```text
-├── frontend/           Next.js 16 + Tailwind CSS
-│   ├── src/app/        Pages (belajar, menulis, tebak, vokal, parent)
-│   ├── src/components/ Reusable components
-│   ├── src/config/     Asset mapping & theme (untuk designer)
-│   └── src/lib/        Utilities, API client, types
-├── backend/            Go + Fiber + GORM
-│   ├── handlers/       Request handlers
-│   ├── models/         Database models
-│   ├── middleware/     JWT auth
-│   └── routes/         API route definitions
-├── docker-compose.yml  One-command setup
-├── docker-compose.prod.yml
-├── .env.example
-├── .env.prod.example
+├── frontend/                    Next.js frontend
+│   ├── public/assets/           Static assets and design assets
+│   ├── src/app/                App routes and pages
+│   ├── src/components/         Reusable UI components
+│   ├── src/config/             Asset mapping and design config
+│   └── src/lib/                Utility functions, API client, types
+├── backend/                     Go backend
+│   ├── handlers/               Request handlers
+│   ├── models/                 Database models
+│   ├── middleware/              JWT auth and middleware
+│   └── routes/                 API route definitions
+├── docs/                        Documentation files
+│   ├── DEVELOPMENT.md
+│   └── ARCHITECTURE.md
+├── docker-compose.yml           Development setup
+├── docker-compose.prod.yml      Production setup
+├── .env.example                 Example backend environment file
+├── .env.prod.example            Example production environment file
 ├── README.md
 ├── .gitignore
-└── frontend/public/assets/
+└── LICENSE (if added later)
 ```
 
-## Untuk Designer (Asset)
+## API Overview
 
-Lihat panduan lengkap di `frontend/public/assets/ASSET_GUIDE.md`.
-
-Intinya:
-1. Taruh asset di folder `frontend/public/assets/`
-2. Nama file harus sesuai mapping di `frontend/src/config/assets.json`
-3. Restart dev server
-
-## API Endpoints
-
-| Method | Endpoint | Fungsi |
-|--------|----------|--------|
-| POST | /api/v1/auth/register | Register |
-| POST | /api/v1/auth/login | Login |
-| GET | /api/v1/me | Current user |
-| POST | /api/v1/children/ | Tambah anak |
-| GET | /api/v1/children/ | List anak |
-| GET | /api/v1/children/:id | Detail anak |
-| GET | /api/v1/children/:childId/progress/ | Get progress |
+| Method | Endpoint | Function |
+|--------|----------|----------|
+| POST | /api/v1/auth/register | Register user |
+| POST | /api/v1/auth/login | Login user |
+| GET | /api/v1/me | Current logged-in user |
+| POST | /api/v1/children/ | Add child |
+| GET | /api/v1/children/ | List children |
+| GET | /api/v1/children/:id | Child detail |
+| GET | /api/v1/children/:childId/progress/ | Get child progress |
 | PUT | /api/v1/children/:childId/progress/ | Sync progress |
-| POST | /api/v1/children/:childId/progress/quiz | Record quiz |
+| POST | /api/v1/children/:childId/progress/quiz | Record quiz result |
 
-### Alur API Umum
+## Design Assets
 
-- Autentikasi menggunakan JWT
-- Setelah login, token disimpan di client dan dikirim pada request berikutnya
-- Data anak dan progres disimpan berdasarkan user dan child id
-- Progress dapat diupdate secara berkala setiap aktivitas selesai
+For designers and front-end contributors, see:
+- `frontend/public/assets/ASSET_GUIDE.md`
+- `frontend/src/config/assets.json`
 
-## Flow Penggunaan Aplikasi
+Basic rule:
+1. Place new assets inside `frontend/public/assets/`
+2. Match the naming and mapping in `assets.json`
+3. Restart the dev server after adding new assets
 
-1. Orang tua membuat akun dan login
-2. Orang tua menambahkan data anak
-3. Anak mulai belajar melalui halaman edukasi
-4. Setiap aktivitas menyimpan score atau progres
-5. Orang tua dapat melihat perkembangan lewat dashboard
+## Documentation
 
-## Keamanan dan Produksi
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — setup and local development workflow
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — project structure and architecture overview
 
-Beberapa poin penting sebelum deploy produksi:
+## Contributing
 
-- Pastikan `JWT_SECRET` unik dan panjang cukup
-- Jangan mengekspos credential database di repo publik
-- Batasi `CORS_ALLOWED_ORIGINS` ke domain yang benar
-- Gunakan reverse proxy untuk HTTPS dan TLS termination
-- Jalankan aplikasi di lingkungan yang aman dan tidak menampilkan debug detail saat production
+Contributions are welcome. Suggested workflow:
+
+1. Fork the repository
+2. Create a new feature branch
+3. Implement your changes
+4. Run relevant checks or manual validation
+5. Open a pull request with a clear description
+
+## Roadmap
+
+Planned improvements:
+- leaderboard and learning competition
+- audio narration for letters and words
+- richer parent analytics dashboard
+- age-based learning modules
+- PDF or report export for progress
+- additional learning games and quiz modes
 
 ## Troubleshooting
 
-### Docker tidak bisa start
-- Pastikan Docker dan Docker Compose sudah terinstall
-- Cek apakah port 3000, 8080, atau 5432 sudah dipakai oleh proses lain
-- Hapus container lama jika diperlukan
+### Docker is not starting
+- Check that Docker and Docker Compose are installed
+- Ensure ports 3000, 8080, and 5432 are not occupied
+- Remove old containers if needed
 
-### API tidak bisa terhubung dari frontend
-- Pastikan `NEXT_PUBLIC_API_URL` sudah benar
-- Cek backend berjalan di port yang sesuai
-- Pastikan CORS pada backend diatur benar
+### Frontend cannot connect to API
+- Verify `NEXT_PUBLIC_API_URL` is correct
+- Ensure backend is running
+- Check CORS configuration on the backend
 
-### Database gagal konek
-- Periksa `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
-- Pastikan PostgreSQL sudah aktif
-- Pastikan server backend tidak menggunakan `DB_SSLMODE=disable` saat production
+### Database connection failed
+- Verify DB environment variables are correct
+- Confirm PostgreSQL is active
+- Avoid `DB_SSLMODE=disable` in production environments
 
-## Kontribusi
+## License
 
-Kontribusi sangat diterima. Jika ingin mengembangkan project ini:
-
-1. Fork repository
-2. Buat branch baru
-3. Implementasikan perubahan
-4. Jalankan validasi manual atau test yang relevan
-5. Buat pull request dengan deskripsi jelas
-
-## Lisensi
-
-Repositori ini dapat disesuaikan dengan lisensi yang dipilih oleh tim pengembang. Pastikan lisensi yang digunakan sudah sesuai dengan kebutuhan distribusi produk.
-
-## Catatan Tambahan
-
-Proyek ini masih dapat dikembangkan lebih lanjut untuk fitur seperti:
-- leaderboard / kompetisi belajar
-- audio narration per huruf
-- dashboard orang tua yang lebih detail
-- modul pembelajaran berdasarkan level usia
-- export progress PDF / laporan bulanan
+This project can be published under an appropriate license depending on the team or product decision. Add a `LICENSE` file if you plan to distribute it publicly or open-source it.
 
 ---
 
-Semoga README ini membantu tim lebih mudah memahami tujuan, arsitektur, dan setup proyek Hurpin.
+Hurpin is designed to be a usable, portfolio-friendly project that is easy to understand, easy to develop locally, and ready to scale into a more complete educational platform.
+
