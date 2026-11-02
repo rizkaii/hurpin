@@ -26,7 +26,7 @@ function Bee({ seed }: { seed: number }) {
     const H = () => window.innerHeight;
 
     // Gradually nudge velocity every few seconds for organic feel
-    let nudgeTimer = setInterval(() => {
+    const nudgeTimer = setInterval(() => {
       vx += (Math.random() - 0.5) * 0.15;
       vy += (Math.random() - 0.5) * 0.15;
       // Clamp speed
