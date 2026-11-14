@@ -55,7 +55,7 @@ export const EXTRA_WORDS: WordEntry[] = [
   { letter: 'K', word: 'KAKI', syllables: ['KA', 'KI'], emoji: '🦶', imageQuery: 'kaki manusia' },
   { letter: 'B', word: 'BURUNG', syllables: ['BU', 'RUNG'], emoji: '🐦', imageQuery: 'burung kartun' },
   { letter: 'K', word: 'KELAPA', syllables: ['KE', 'LA', 'PA'], emoji: '🥥', imageQuery: 'kelapa buah' },
-  { letter: 'S', word: 'SEPEDA', syllables: ['SE', 'PE', 'DA'], emoji: '🚲', imageQuery: 'sepeda anak' },
+  { letter: 'S', word: 'SATELIT', syllables: ['SA', 'TE', 'LIT'], emoji: '�️', imageQuery: 'satelit luar angkasa' },
   { letter: 'B', word: 'BONEKA', syllables: ['BO', 'NE', 'KA'], emoji: '🧸', imageQuery: 'boneka beruang' },
   { letter: 'P', word: 'PAYUNG', syllables: ['PA', 'YUNG'], emoji: '☂️', imageQuery: 'payung warna' },
   { letter: 'K', word: 'KAMBING', syllables: ['KAM', 'BING'], emoji: '🐐', imageQuery: 'kambing kartun' },

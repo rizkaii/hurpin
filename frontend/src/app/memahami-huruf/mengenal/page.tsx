@@ -39,8 +39,9 @@ function speakInstruction(text: string) {
   synth.cancel(); // stop any ongoing speech immediately
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'id-ID';
-  utterance.rate = 0.85;
-  utterance.pitch = 1.1;
+  utterance.rate = 0.8;   // Lebih lambat (0.8 vs 0.85) = lebih jelas untuk anak
+  utterance.pitch = 1.0;  // Normal pitch (1.0 vs 1.1) = lebih natural
+  utterance.volume = 1.0; // Full volume untuk kejelasan
   const voices = synth.getVoices();
   const idVoice = voices.find(v => v.lang.startsWith('id'));
   if (idVoice) utterance.voice = idVoice;
